@@ -1,0 +1,19 @@
+<div class="vertical_parent full_width fix_min_width">
+    <div class="horizontal_panel">
+        <span class="fill_width">{{ label }}</span>
+        @if (!disabled) {
+        <mat-icon (click)="askForEdit()" class="edit_icon">upload_file</mat-icon>
+        }
+        @if (getFileUrl() != null && !disabled) {
+        <mat-icon (click)="eraseBlob()" class="edit_icon">cancel</mat-icon>
+        }
+    </div>
+    @if (getFileUrl() != null) {
+    <div class="horizontal_panel full_width fix_min_width file_row">
+        <mat-icon>description</mat-icon>
+        <span class="fill_width file_name" [title]="getFileName()">{{ getFileName() }}</span>
+        <mat-icon (click)="download()" class="edit_icon">download</mat-icon>
+        <mat-icon (click)="openInNewTab()" class="edit_icon">open_in_new</mat-icon>
+    </div>
+    }
+</div>

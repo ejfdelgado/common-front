@@ -9,7 +9,10 @@ import { Subscription } from 'rxjs';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
 import { AsyncPipe } from '@angular/common';
 import { PhotoGallery } from 'src/app/components/photo-gallery/photo-gallery';
-import { ImageGalleryType } from 'src/types/fieldsTypes';
+import { FileDetailDataType, ImageGalleryType } from 'src/types/fieldsTypes';
+import { FormsModule } from '@angular/forms';
+import { ModalService } from '@services/modal.service';
+import { FileFieldComponent } from 'src/app/components/fields/file-field/file-field';
 
 @Component({
   selector: 'app-avatar-edit',
@@ -22,21 +25,38 @@ import { ImageGalleryType } from 'src/types/fieldsTypes';
     TranslatePipe,
     AsyncPipe,
     PhotoGallery,
+    FormsModule,
+    FileFieldComponent,
   ],
   templateUrl: './avatar-edit.html',
   styleUrl: './avatar-edit.scss',
 })
 export class AvatarEditComponent implements AfterViewInit, OnDestroy {
   @ViewChild(PhotoGallery) photoGallery?: PhotoGallery;
+  @ViewChild(FileFieldComponent) fileField?: FileFieldComponent;
+  saving = false;
   private keydownSub: Subscription;
   gallery: ImageGalleryType[] = [];
   selectedMeshPath: string | null;
+  customLoadedMesh: string | null = null;
+  filePickerConfig: FileDetailDataType = {
+    template:
+      'avatar/${user.uid}/${date.year}-${date.month}-${date.day}/custom_avatar/${random}.${extension}',
+    maxSizeMB: 10,
+    // Some OSes report .glb files as octet-stream (or leave the type empty)
+    mimeTypes: ['model/gltf-binary', 'application/octet-stream'],
+  };
 
   constructor(
     private dialogRef: MatDialogRef<AvatarEditComponent>,
     @Inject(MAT_DIALOG_DATA) public data: AvatarModel,
+    private modalSrv: ModalService,
   ) {
     this.selectedMeshPath = data.meshPath ?? null;
+    if (this.isCustomMeshPath(this.selectedMeshPath)) {
+      this.selectedMeshPath = 'custom';
+      this.customLoadedMesh = data.meshPath ? data.meshPath : null;
+    }
     this.keydownSub = this.dialogRef.keydownEvents().subscribe((event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -53,6 +73,14 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  isCustomMeshPath(meshPath: string | null) {
+    if (meshPath == null) {
+      return false;
+    }
+    const found = MESH_OPTIONS.find((el) => el.value == meshPath);
+    return !found;
+  }
+
   ngAfterViewInit(): void {
     // Preselect the current mesh; deferred to avoid ExpressionChangedAfterItHasBeenChecked
     const initial = this.data.meshPath;
@@ -61,8 +89,29 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  save(): void {
-    this.data.meshPath = this.selectedMeshPath ?? undefined;
+  async save(): Promise<void> {
+    if (this.saving) {
+      return;
+    }
+    this.saving = true;
+    try {
+      // Upload the picked file (if any) before storing its path
+      await this.fileField?.syncIfNeeded();
+    } catch (err: any) {
+      this.saving = false;
+      this.modalSrv.alert({
+        title: 'Ups!',
+        txt: err?.message ? err.message : String(err),
+      });
+      return;
+    }
+    if (this.selectedMeshPath == 'custom') {
+      if (this.customLoadedMesh != null) {
+        this.data.meshPath = this.customLoadedMesh;
+      }
+    } else {
+      this.data.meshPath = this.selectedMeshPath ?? undefined;
+    }
     this.dialogRef.close(this.data);
   }
 

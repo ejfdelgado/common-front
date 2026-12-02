@@ -18,6 +18,7 @@ export interface FieldDataType {
     | 'toggle'
     | 'rating'
     | 'image'
+    | 'file'
     | 'json'
     | 'json_raw'
     | 'phone'
@@ -42,6 +43,19 @@ export interface ImageDetailDataType extends TemplateDetailDataType {
   maxSizePixels?: number;
   thumbnailMaxSizePixels?: number;
   squareMaxSizePixels?: number;
+}
+
+// File
+
+export interface FieldFileDataType extends FieldDataType {
+  file: FileDetailDataType;
+}
+
+export interface FileDetailDataType extends TemplateDetailDataType {
+  // Allowed mime types, e.g. ['application/pdf', 'text/csv']. Empty or missing allows any type.
+  mimeTypes: string[];
+  // Max file size in megabytes. Missing or 0 means no limit.
+  maxSizeMB: number;
 }
 
 export interface AudioDetailDataType extends TemplateDetailDataType {

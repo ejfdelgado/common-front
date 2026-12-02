@@ -7,6 +7,10 @@
             <div class="tab_content">
                 <p>{{ "popup.avatar.tabs.general.character.label" | translate : "avatar" | async }}</p>
                 <app-photo-gallery [gallery]="gallery" (currentImage)="selectItem($event)"></app-photo-gallery>
+                @if (selectedMeshPath == 'custom') {
+                <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                    [config]="filePickerConfig" [(ngModel)]="customLoadedMesh"></app-file-field>
+                }
             </div>
         </mat-tab>
 
@@ -19,7 +23,7 @@
         {{ "buttons.cancel" | translate : "general" | async }}
     </button>
 
-    <button mat-flat-button color="primary" (click)="save()">
+    <button mat-flat-button color="primary" (click)="save()" [disabled]="saving">
         <mat-icon>check</mat-icon>
         {{ "buttons.save" | translate : "general" | async }}
     </button>

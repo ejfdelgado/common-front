@@ -45,6 +45,9 @@
           "title": "General",
           "character": {
             "label": "Personaje"
+          },
+          "file": {
+            "label": "Archivo"
           }
         }
       }

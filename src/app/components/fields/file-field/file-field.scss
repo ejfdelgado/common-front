@@ -1,0 +1,39 @@
+.vertical_parent {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.horizontal_panel {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.fill_width {
+    flex: 1;
+}
+
+.fix_min_width {
+    min-width: 0;
+}
+
+.full_width {
+    width: 100%;
+}
+
+.file_name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.edit_icon {
+    cursor: pointer;
+}
+
+.edit_icon:hover {
+    color: rgb(0, 39, 72);
+}
