@@ -217,7 +217,7 @@ export interface CharacterSpec {
 }
 
 export interface AvatarModel {
-  meshPath?: string;
+  meshPath?: string | null;
   texturePath?: string;
 }
 

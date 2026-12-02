@@ -1095,7 +1095,7 @@ export const angleDegreesBetween = (pA1: Point3D, pA2: Point3D, pA3: Point3D) =>
 
 export async function readMyAvatar(useDafault: boolean): Promise<AvatarModel | null> {
   const defaultValue: AvatarModel = {
-    meshPath: MESH_OPTIONS[0].value,
+    meshPath: MESH_OPTIONS[1].value,
   };
   // This file is also compiled for web workers (no DOM lib / no localStorage there)
   const storage: { getItem(key: string): string | null } | undefined = (globalThis as any)

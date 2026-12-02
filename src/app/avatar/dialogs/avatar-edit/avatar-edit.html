@@ -23,6 +23,11 @@
         {{ "buttons.cancel" | translate : "general" | async }}
     </button>
 
+    <button mat-button (click)="deleteModel()">
+        <mat-icon>delete</mat-icon>
+        {{ "buttons.delete" | translate : "general" | async }}
+    </button>
+
     <button mat-flat-button color="primary" (click)="save()" [disabled]="saving">
         <mat-icon>check</mat-icon>
         {{ "buttons.save" | translate : "general" | async }}

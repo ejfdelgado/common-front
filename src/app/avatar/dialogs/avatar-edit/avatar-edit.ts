@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Inject, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Inject, OnDestroy, ViewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,6 +13,7 @@ import { FileDetailDataType, ImageGalleryType } from 'src/types/fieldsTypes';
 import { FormsModule } from '@angular/forms';
 import { ModalService } from '@services/modal.service';
 import { FileFieldComponent } from 'src/app/components/fields/file-field/file-field';
+import { ConfirmDialogService } from 'src/app/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-avatar-edit',
@@ -51,6 +52,8 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
     private dialogRef: MatDialogRef<AvatarEditComponent>,
     @Inject(MAT_DIALOG_DATA) public data: AvatarModel,
     private modalSrv: ModalService,
+    public confirmSrv: ConfirmDialogService,
+    public cdr: ChangeDetectorRef,
   ) {
     this.selectedMeshPath = data.meshPath ?? null;
     if (this.isCustomMeshPath(this.selectedMeshPath)) {
@@ -74,7 +77,7 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
   }
 
   isCustomMeshPath(meshPath: string | null) {
-    if (meshPath == null) {
+    if (typeof meshPath !== "string") {
       return false;
     }
     const found = MESH_OPTIONS.find((el) => el.value == meshPath);
@@ -110,7 +113,7 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
         this.data.meshPath = this.customLoadedMesh;
       }
     } else {
-      this.data.meshPath = this.selectedMeshPath ?? undefined;
+      this.data.meshPath = this.selectedMeshPath ?? null;
     }
     this.dialogRef.close(this.data);
   }
@@ -125,5 +128,18 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
 
   selectItem(item: ImageGalleryType) {
     this.selectedMeshPath = item.id;
+  }
+
+  async deleteModel() {
+    const confirm = await this.confirmSrv.confirm({
+      title: 'Está seguro?',
+      message: 'Al borrar no se podrá deshacer',
+    });
+    if (!confirm) {
+      return;
+    }
+    this.selectedMeshPath = null;
+    this.customLoadedMesh = null;
+    this.cdr.detectChanges();
   }
 }

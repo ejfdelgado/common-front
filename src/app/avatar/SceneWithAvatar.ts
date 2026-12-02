@@ -189,7 +189,7 @@ export abstract class SceneWithAvatar extends THREE.Scene {
   ): Promise<THREE.Object3D<THREE.Object3DEventMap>> {
     return new Promise(async (resolve, reject) => {
       const url = item.url;
-      const partes = /([^.]+)$/.exec(item.url.toLocaleLowerCase());
+      const partes = /([^.]+)$/.exec(item.url.replaceAll(/\?.*/ig, "").toLocaleLowerCase());
       // gets extension
       if (partes != null) {
         const MAPEO_LOADERS: { [key: string]: any } = {
@@ -213,7 +213,9 @@ export abstract class SceneWithAvatar extends THREE.Scene {
           }
           resolve(object);
         } else {
-          console.error(`No loader for ${item.url}`);
+          const message = `No loader for ${item.url}`;
+          console.error(message);
+          reject(message);
         }
       }
     });
@@ -687,43 +689,20 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     orbitals: OrbitControls,
   ): Promise<THREE.Object3D<THREE.Object3DEventMap>> {
     return new Promise<THREE.Object3D<THREE.Object3DEventMap>>((resolve, reject) => {
-      this.addModel({ name: AVATAR_NAME, url: url }, true).then(async (object) => {
-        //this.setRotationBoneAnglesDegrees(object, "footR", 0, 0, 0);
-        //this.setRotationBoneAnglesDegrees(object, "legR", 0, 0, -90);
-        //this.setRotationBoneAnglesDegrees(object, "handR", 0, 0, 0);//Z: -150 -> 0
-        //this.setRotationBoneAnglesDegrees(object, "handL", 0, 0, -150);//Z: -150 -> 0
-
-        const skinnedMesh = getAvatarSkinnedMesh(object);
-        if (skinnedMesh && camera && renderer && orbitals) {
-          this.configureIK(object, skinnedMesh, false, camera, renderer, orbitals);
-          if (this.ikSolver) {
-            this.ikSolver.update();
+      this.addModel({ name: AVATAR_NAME, url: url }, true)
+        .then(async (object) => {
+          const skinnedMesh = getAvatarSkinnedMesh(object);
+          if (skinnedMesh && camera && renderer && orbitals) {
+            this.configureIK(object, skinnedMesh, false, camera, renderer, orbitals);
+            if (this.ikSolver) {
+              this.ikSolver.update();
+            }
           }
-        }
-
-        /*
-                //Piernas al frente y abiertas
-                this.setRotationBoneAnglesDegrees(object, "legL", 0, -45, -90);
-                this.setRotationBoneAnglesDegrees(object, "legR", 0, -45, 90);
-                // Rodillas flexionadas
-                this.setRotationBoneAnglesDegrees(object, "footL", 0, 0, 90);
-                this.setRotationBoneAnglesDegrees(object, "footR", 0, 0, -90);
-                // Antebrazo al frente
-                this.setRotationBoneAnglesDegrees(object, "armL", 0, 0, -90);
-                this.setRotationBoneAnglesDegrees(object, "armR", 0, 0, -90);
-                // Brasos flexionados
-                this.setRotationBoneAnglesDegrees(object, "handL", 0, 0, -90);
-                // Tronco
-                this.setRotationBoneAnglesDegrees(object, "trunk", 45, 0, 0);
-                //Cabeza
-                this.setRotationBoneAnglesDegrees(object, "head", 0, 0, 45);
-                // Pelvis
-                // Esto posiciona el cuerpo y lo rota?
-                this.setRotationBoneAnglesDegrees(object, "pelvis", 0, -45, 0);
-                */
-        //setRotationBoneLocation(object, "pelvis", 0, 0, 0);
-        resolve(object);
-      });
+          resolve(object);
+        })
+        .catch((err) => {
+          reject(err);
+        });
     });
   }
 
@@ -941,12 +920,12 @@ export abstract class SceneWithAvatar extends THREE.Scene {
         mesh = userAvatar.meshPath;
       }
 
-      await this.addAvatar(
-        BUCKET_PATH + 'avatar_meshes/' + mesh,
-        this.camera,
-        this.renderer,
-        this.orbitals,
-      );
+      let bucketPath = BUCKET_PATH + 'avatar_meshes/' + mesh;
+      if (mesh.indexOf('/') >= 0) {
+        bucketPath = BUCKET_ROOT + mesh;
+      }
+
+      await this.addAvatar(bucketPath, this.camera, this.renderer, this.orbitals);
       //this.replaceAvatarSkin(ROOT_PATH + "squeleton2.jpg");
     } catch (err) {
       console.log(err);
