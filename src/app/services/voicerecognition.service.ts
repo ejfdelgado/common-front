@@ -29,6 +29,8 @@ export interface CommandConfigType {
 export interface StartOptions {
   lang?: string;
   autorestart?: boolean;
+  /** Reload the page when the microphone permission is granted for the first time (default true). */
+  reloadOnFirstGrant?: boolean;
 }
 
 export interface RecognizedCommand {
@@ -124,6 +126,32 @@ export class VoiceRecognitionService {
     this.ngZone.run(fn);
   }
 
+  private permissionWatchStarted = false;
+
+  /**
+   * If the microphone permission has not been decided yet ('prompt'), wait for the
+   * user to grant it and then reload the page, so recognition starts from a clean state.
+   * Does nothing if the permission was already granted/denied or the Permissions API
+   * does not support 'microphone' (e.g. some Firefox/Safari versions).
+   */
+  private async watchMicPermissionForReload() {
+    if (this.permissionWatchStarted) return;
+    this.permissionWatchStarted = true;
+    try {
+      if (!navigator.permissions?.query) return;
+      const status = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+      if (status.state !== 'prompt') return;
+      status.onchange = () => {
+        if (status.state === 'granted') {
+          status.onchange = null;
+          window.location.reload();
+        }
+      };
+    } catch {
+      // 'microphone' is not a queryable permission in this browser; ignore.
+    }
+  }
+
   private handleError(ev: any) {
     // event structure varies by browser
     const message = ev?.error ? ev.error : ev?.message ? ev.message : JSON.stringify(ev);
@@ -186,6 +214,10 @@ export class VoiceRecognitionService {
     }
 
     if (options.lang) this.recognition.lang = options.lang;
+
+    if (options.reloadOnFirstGrant !== false) {
+      this.watchMicPermissionForReload();
+    }
 
     try {
       this.recognition.start();

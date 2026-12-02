@@ -102,10 +102,29 @@ export class CameraPickerDialogComponent implements OnInit, AfterViewInit, OnDes
     this.stopStream();
   }
 
+  /** Returns the camera permission state, or null if the browser cannot query it. */
+  private async getCameraPermissionState(): Promise<PermissionState | null> {
+    try {
+      if (!navigator.permissions?.query) return null;
+      const status = await navigator.permissions.query({ name: 'camera' as PermissionName });
+      return status.state;
+    } catch {
+      // 'camera' is not a queryable permission in this browser.
+      return null;
+    }
+  }
+
   async loadCameras() {
     try {
+      const permissionBefore = await this.getCameraPermissionState();
       const tempStream = await navigator.mediaDevices.getUserMedia({ video: true });
       tempStream.getTracks().forEach((t) => t.stop());
+
+      // Permission was just granted for the first time: reload so the app starts clean.
+      if (permissionBefore === 'prompt') {
+        window.location.reload();
+        return;
+      }
 
       const devices = await navigator.mediaDevices.enumerateDevices();
       this.cameras = devices
