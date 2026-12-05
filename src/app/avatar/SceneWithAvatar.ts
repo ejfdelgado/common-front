@@ -703,13 +703,16 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     name?: string,
   ): Promise<THREE.Object3D<THREE.Object3DEventMap>> {
     return new Promise<THREE.Object3D<THREE.Object3DEventMap>>((resolve, reject) => {
-      this.addModel({ name: typeof name == 'string' ? name : AVATAR_NAME, url: url }, true)
+      const computedName = typeof name == 'string' ? name : AVATAR_NAME;
+      this.addModel({ name: computedName, url: url }, true)
         .then(async (object) => {
-          const skinnedMesh = getAvatarSkinnedMesh(object);
-          if (skinnedMesh && camera && renderer && orbitals) {
-            this.configureIK(object, skinnedMesh, false, camera, renderer, orbitals);
-            if (this.ikSolver) {
-              this.ikSolver.update();
+          if (computedName == AVATAR_NAME) {
+            const skinnedMesh = getAvatarSkinnedMesh(object);
+            if (skinnedMesh && camera && renderer && orbitals) {
+              this.configureIK(object, skinnedMesh, false, camera, renderer, orbitals);
+              if (this.ikSolver) {
+                this.ikSolver.update();
+              }
             }
           }
           resolve(object);
@@ -765,11 +768,13 @@ export abstract class SceneWithAvatar extends THREE.Scene {
         }
         this.add(object);
 
-        const skinnedMesh = getAvatarSkinnedMesh(object);
-        if (skinnedMesh && camera && renderer && orbitals) {
-          this.configureIK(object, skinnedMesh, false, camera, renderer, orbitals);
-          if (this.ikSolver) {
-            this.ikSolver.update();
+        if (object.name == AVATAR_NAME) {
+          const skinnedMesh = getAvatarSkinnedMesh(object);
+          if (skinnedMesh && camera && renderer && orbitals) {
+            this.configureIK(object, skinnedMesh, false, camera, renderer, orbitals);
+            if (this.ikSolver) {
+              this.ikSolver.update();
+            }
           }
         }
         resolve(object);
