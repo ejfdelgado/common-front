@@ -32,6 +32,8 @@ import { AvatarBoneEnum, BodyPoseKey, DEFAULT_BOTTOM_VALUES } from '@mytypes/Bod
 import { RecognizedCommand } from '@services/voicerecognition.service';
 import { ControlProxy } from './workers/ControlProxy';
 import {
+  AvatarByParts,
+  AvatarModel,
   BUCKET_ROOT,
   CameraState,
   GameMode,
@@ -712,6 +714,39 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     });
   }
 
+  async addAvatarByParts(
+    parts: AvatarByParts,
+    camera: THREE.PerspectiveCamera,
+    renderer: THREE.WebGLRenderer,
+    orbitals: OrbitControls,
+  ): Promise<THREE.Object3D<THREE.Object3DEventMap>> {
+    return new Promise<THREE.Object3D<THREE.Object3DEventMap>>(async (resolve, reject) => {
+      try {
+        const promises: Promise<THREE.Object3D<THREE.Object3DEventMap>>[] = [];
+        promises.push(this.addModel({ name: '', url: parts.headMeshPath }, false));
+        promises.push(this.addModel({ name: '', url: parts.trunkMeshPath }, false));
+        promises.push(this.addModel({ name: '', url: parts.legsMeshPath }, false));
+        promises.push(this.addModel({ name: '', url: parts.footMeshPath }, false));
+
+        const all = await Promise.all(promises);
+
+        // Build this...
+        const object: any = null;
+
+        const skinnedMesh = getAvatarSkinnedMesh(object);
+        if (skinnedMesh && camera && renderer && orbitals) {
+          this.configureIK(object, skinnedMesh, false, camera, renderer, orbitals);
+          if (this.ikSolver) {
+            this.ikSolver.update();
+          }
+        }
+        resolve(object);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
   replaceAvatarSkin(url: string) {
     const avatar = this.getObjectByName(AVATAR_NAME);
     if (!avatar) {
@@ -924,23 +959,42 @@ export abstract class SceneWithAvatar extends THREE.Scene {
       }
 
       // 1. Global default
-      let mesh = MESH_OPTIONS[MESH_OPTIONS_DEFAULT].value;
+      let defaultAvatar: AvatarModel = {
+        type: 'ONE',
+        meshPath: MESH_OPTIONS[MESH_OPTIONS_DEFAULT].value,
+      };
 
       // 2. Game default
-      if (typeof mode.avatar?.meshPath == 'string') {
-        mesh = mode.avatar.meshPath;
+      if (mode.avatar) {
+        if (mode.avatar.type) {
+          defaultAvatar = mode.avatar;
+        }
       }
 
       // 3. User default
       const userAvatar = await readMyAvatar(false);
-      if (typeof userAvatar?.meshPath == 'string') {
-        mesh = userAvatar.meshPath;
+      if (userAvatar && userAvatar.type) {
+        defaultAvatar = userAvatar;
       }
 
-      const bucketPath = this.completeBucketPath(mesh);
-
-      await this.addAvatar(bucketPath, this.camera, this.renderer, this.orbitals);
-      //this.replaceAvatarSkin(ROOT_PATH + "squeleton2.jpg");
+      if (defaultAvatar.type == 'ONE') {
+        const bucketPath = this.completeBucketPath(
+          defaultAvatar.meshPath
+            ? defaultAvatar.meshPath
+            : MESH_OPTIONS[MESH_OPTIONS_DEFAULT].value,
+        );
+        await this.addAvatar(bucketPath, this.camera, this.renderer, this.orbitals);
+      } else if (defaultAvatar.type == 'PARTS') {
+        if (!defaultAvatar.parts) {
+          throw new Error("Malformed avatar parts");
+        }
+        await this.addAvatarByParts(
+          defaultAvatar.parts,
+          this.camera,
+          this.renderer,
+          this.orbitals,
+        );
+      }
     } catch (err) {
       console.log(err);
     } finally {

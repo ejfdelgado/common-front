@@ -223,6 +223,13 @@ export interface AvatarPart {
   preview: string;
 }
 
+export interface AvatarByParts {
+  headMeshPath: string;
+  trunkMeshPath: string;
+  legsMeshPath: string;
+  footMeshPath: string;
+}
+
 export interface AvatarModel {
   meshPath?: string | null;
   texturePath?: string;
