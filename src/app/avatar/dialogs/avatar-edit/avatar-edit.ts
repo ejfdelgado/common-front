@@ -11,7 +11,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AvatarBodyParts, AvatarModel, AvatarPart } from 'src/types/WorldAvatar';
-import { AVATAR_PARTS, AVATAR_PARTS_IDS, MESH_OPTIONS, MESH_PREVIEW } from 'src/types/WorldAvatarLibrary';
+import {
+  AVATAR_PARTS,
+  AVATAR_PARTS_IDS,
+  MESH_OPTIONS,
+  MESH_PREVIEW,
+} from 'src/types/WorldAvatarLibrary';
 import { Subscription } from 'rxjs';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
 import { AsyncPipe } from '@angular/common';
@@ -62,7 +67,11 @@ export class AvatarEditComponent implements OnDestroy {
   @ViewChild('photoGalleryTrunk') photoGalleryTrunk?: PhotoGallery;
   @ViewChild('photoGalleryLegs') photoGalleryLegs?: PhotoGallery;
   @ViewChild('photoGalleryFoot') photoGalleryFoot?: PhotoGallery;
-  @ViewChild(FileFieldComponent) fileField?: FileFieldComponent;
+  @ViewChild('fileFieldOne') fileFieldOne?: FileFieldComponent;
+  @ViewChild('fileFieldHead') fileFieldHead?: FileFieldComponent;
+  @ViewChild('fileFieldTrunk') fileFieldTrunk?: FileFieldComponent;
+  @ViewChild('fileFieldLegs') fileFieldLegs?: FileFieldComponent;
+  @ViewChild('fileFieldFoot') fileFieldFoot?: FileFieldComponent;
   saving = false;
   typeOptions = TYPE_OPTIONS;
   private keydownSub: Subscription;
@@ -245,6 +254,19 @@ export class AvatarEditComponent implements OnDestroy {
     }
   }
 
+  getPartFileField(part: AVATAR_PARTS_IDS): FileFieldComponent | undefined {
+    switch (part) {
+      case 'head':
+        return this.fileFieldHead;
+      case 'trunk':
+        return this.fileFieldTrunk;
+      case 'legs':
+        return this.fileFieldLegs;
+      case 'foot':
+        return this.fileFieldFoot;
+    }
+  }
+
   autoGalleryPart(part: AVATAR_PARTS_IDS) {
     requestAnimationFrame(() => {
       const parts = this.assureDataParts();
@@ -281,8 +303,17 @@ export class AvatarEditComponent implements OnDestroy {
     }
     this.saving = true;
     try {
-      // Upload the picked file (if any) before storing its path
-      await this.fileField?.syncIfNeeded();
+      // Upload the picked file(s) (if any) before storing their paths
+      if (this.avatarForm.value.type === 'PARTS') {
+        await Promise.all([
+          this.fileFieldHead?.syncIfNeeded(),
+          this.fileFieldTrunk?.syncIfNeeded(),
+          this.fileFieldLegs?.syncIfNeeded(),
+          this.fileFieldFoot?.syncIfNeeded(),
+        ]);
+      } else {
+        await this.fileFieldOne?.syncIfNeeded();
+      }
     } catch (err: any) {
       this.saving = false;
       this.modalSrv.alert({
@@ -296,6 +327,7 @@ export class AvatarEditComponent implements OnDestroy {
     const avatarValue = this.avatarForm.value;
     this.data.type = avatarValue.type;
 
+    // Custom ONE mesh
     if (this.selectedMeshPath == 'custom') {
       if (avatarValue.customLoadedMesh != null) {
         this.data.meshPath = avatarValue.customLoadedMesh;
@@ -305,6 +337,33 @@ export class AvatarEditComponent implements OnDestroy {
     } else {
       this.data.meshPath = this.selectedMeshPath ?? null;
     }
+
+    // Custom PARTS meshes
+    if (this.data.type == 'PARTS') {
+      const parts = this.assureDataParts();
+      if (this.selectedMeshPathParts.head == 'custom') {
+        if (this.avatarFormHead.value.customLoadedMesh != null) {
+          parts.headMeshPath = this.avatarFormHead.value.customLoadedMesh;
+        }
+      }
+      if (this.selectedMeshPathParts.trunk == 'custom') {
+        if (this.avatarFormTrunk.value.customLoadedMesh != null) {
+          parts.trunkMeshPath = this.avatarFormTrunk.value.customLoadedMesh;
+        }
+      }
+      if (this.selectedMeshPathParts.legs == 'custom') {
+        if (this.avatarFormLegs.value.customLoadedMesh != null) {
+          parts.legsMeshPath = this.avatarFormLegs.value.customLoadedMesh;
+        }
+      }
+      if (this.selectedMeshPathParts.foot == 'custom') {
+        if (this.avatarFormFoot.value.customLoadedMesh != null) {
+          parts.footMeshPath = this.avatarFormFoot.value.customLoadedMesh;
+        }
+      }
+    }
+
+    // Close
     this.dialogRef.close(this.data);
   }
 
@@ -328,10 +387,8 @@ export class AvatarEditComponent implements OnDestroy {
         legsMeshPath: AVATAR_PARTS.legs[0].meshPath,
         footMeshPath: AVATAR_PARTS.foot[0].meshPath,
       };
-      return this.data.parts;
-    } else {
-      return this.data.parts;
     }
+    return this.data.parts;
   }
 
   selectBodyPart(part: string, item: ImageGalleryType) {

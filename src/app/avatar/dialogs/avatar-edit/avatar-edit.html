@@ -19,7 +19,7 @@
                     <app-photo-gallery #photoGalleryOne [gallery]="gallery" (currentImage)="selectItem($event)"
                         (ngInit)="autoGalleryOne()"></app-photo-gallery>
                     @if (selectedMeshPath == 'custom') {
-                    <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                    <app-file-field #fileFieldOne [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
                         [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
                     }
                     }
@@ -33,7 +33,7 @@
                     <app-photo-gallery #photoGalleryHead [gallery]="galleryHead" (ngInit)="autoGalleryPart('head')"
                         (currentImage)="selectBodyPart('head', $event)"></app-photo-gallery>
                     @if (selectedMeshPathParts.head == 'custom') {
-                    <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                    <app-file-field #fileFieldHead [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
                         [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
                     }
                 </div>
@@ -45,7 +45,7 @@
                     <app-photo-gallery #photoGalleryTrunk [gallery]="galleryTrunk" (ngInit)="autoGalleryPart('trunk')"
                         (currentImage)="selectBodyPart('trunk', $event)"></app-photo-gallery>
                     @if (selectedMeshPathParts.trunk == 'custom') {
-                    <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                    <app-file-field #fileFieldTrunk [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
                         [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
                     }
                 </div>
@@ -57,7 +57,7 @@
                     <app-photo-gallery #photoGalleryLegs [gallery]="galleryLegs" (ngInit)="autoGalleryPart('legs')"
                         (currentImage)="selectBodyPart('legs', $event)"></app-photo-gallery>
                     @if (selectedMeshPathParts.legs == 'custom') {
-                    <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                    <app-file-field #fileFieldLegs [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
                         [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
                     }
                 </div>
@@ -69,7 +69,7 @@
                     <app-photo-gallery #photoGalleryFoot [gallery]="galleryFoot" (ngInit)="autoGalleryPart('foot')"
                         (currentImage)="selectBodyPart('foot', $event)"></app-photo-gallery>
                     @if (selectedMeshPathParts.foot == 'custom') {
-                    <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                    <app-file-field #fileFieldFoot [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
                         [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
                     }
                 </div>
