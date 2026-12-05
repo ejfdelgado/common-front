@@ -75,6 +75,7 @@ export class AvatarEditComponent implements OnDestroy {
   saving = false;
   typeOptions = TYPE_OPTIONS;
   private keydownSub: Subscription;
+  private typeSub: Subscription;
   gallery: ImageGalleryType[] = [];
   galleryHead: ImageGalleryType[] = [];
   galleryTrunk: ImageGalleryType[] = [];
@@ -138,30 +139,17 @@ export class AvatarEditComponent implements OnDestroy {
     });
 
     // Apply for parts 3d model
-    const parts = this.assureDataParts();
-    const PART_NAMES = ['head', 'trunk', 'legs', 'foot'];
-    for (let i = 0; i < PART_NAMES.length; i++) {
-      const partName = PART_NAMES[i];
-      const oldValue = (parts as any)[partName + 'MeshPath'];
-      const found = this.isCustomMeshPathPart(partName as any, oldValue);
-      if (!found) {
-        (this.selectedMeshPathParts as any)[partName] = 'custom';
-      } else {
-        (this.selectedMeshPathParts as any)[partName] = found.id;
-      }
-    }
+    this.avatarFormHead = this.fb.group({ customLoadedMesh: [null] });
+    this.avatarFormTrunk = this.fb.group({ customLoadedMesh: [null] });
+    this.avatarFormLegs = this.fb.group({ customLoadedMesh: [null] });
+    this.avatarFormFoot = this.fb.group({ customLoadedMesh: [null] });
+    this.syncPartsState();
 
-    this.avatarFormHead = this.fb.group({
-      customLoadedMesh: [this.selectedMeshPathParts.head == 'custom' ? parts.headMeshPath : null],
-    });
-    this.avatarFormTrunk = this.fb.group({
-      customLoadedMesh: [this.selectedMeshPathParts.trunk == 'custom' ? parts.trunkMeshPath : null],
-    });
-    this.avatarFormLegs = this.fb.group({
-      customLoadedMesh: [this.selectedMeshPathParts.legs == 'custom' ? parts.legsMeshPath : null],
-    });
-    this.avatarFormFoot = this.fb.group({
-      customLoadedMesh: [this.selectedMeshPathParts.foot == 'custom' ? parts.footMeshPath : null],
+    // Switching to PARTS starts from a consistent (default) set of parts
+    this.typeSub = this.avatarForm.get('type')!.valueChanges.subscribe((type) => {
+      if (type === 'PARTS') {
+        this.syncPartsState(true);
+      }
     });
 
     translateSelectOptions(
@@ -369,6 +357,7 @@ export class AvatarEditComponent implements OnDestroy {
 
   ngOnDestroy() {
     this.keydownSub.unsubscribe();
+    this.typeSub.unsubscribe();
   }
 
   cancel(): void {
@@ -379,8 +368,39 @@ export class AvatarEditComponent implements OnDestroy {
     this.selectedMeshPath = item.id;
   }
 
-  assureDataParts(): AvatarBodyParts {
-    if (!this.data.parts) {
+  /**
+   * Aligns selectedMeshPathParts and the part forms with data.parts.
+   * With force, data.parts is first reset to the default parts.
+   */
+  syncPartsState(force: boolean = false) {
+    const parts = this.assureDataParts(force);
+    const PART_NAMES: AVATAR_PARTS_IDS[] = ['head', 'trunk', 'legs', 'foot'];
+    for (const partName of PART_NAMES) {
+      const meshPath: string | null = (parts as any)[partName + 'MeshPath'];
+      const found = this.isCustomMeshPathPart(partName, meshPath);
+      const isCustom = !found;
+      (this.selectedMeshPathParts as any)[partName] = found ? found.id : 'custom';
+      this.getPartForm(partName).patchValue({
+        customLoadedMesh: isCustom ? meshPath : null,
+      });
+    }
+  }
+
+  getPartForm(part: AVATAR_PARTS_IDS): FormGroup {
+    switch (part) {
+      case 'head':
+        return this.avatarFormHead;
+      case 'trunk':
+        return this.avatarFormTrunk;
+      case 'legs':
+        return this.avatarFormLegs;
+      case 'foot':
+        return this.avatarFormFoot;
+    }
+  }
+
+  assureDataParts(force: boolean = false): AvatarBodyParts {
+    if (!this.data.parts || force) {
       this.data.parts = {
         headMeshPath: AVATAR_PARTS.head[0].meshPath,
         trunkMeshPath: AVATAR_PARTS.trunk[0].meshPath,
@@ -391,7 +411,7 @@ export class AvatarEditComponent implements OnDestroy {
     return this.data.parts;
   }
 
-  selectBodyPart(part: string, item: ImageGalleryType) {
+  selectBodyPart(part: AVATAR_PARTS_IDS, item: ImageGalleryType) {
     const parts = this.assureDataParts();
     const partList: AvatarPart[] = (AVATAR_PARTS as any)[part];
     const taken = partList.find((el) => el.id == item.id);
