@@ -147,7 +147,8 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
             this.emitToc();
             const response = await this.trackerComponent.editAvatar();
             if (response) {
-              await this.trackerComponent.applyAvatar();
+              await this.trackerComponent.applyAvatar(response);
+              await this.writeStoredModel(this.trackerComponent.world);
             }
           },
         },

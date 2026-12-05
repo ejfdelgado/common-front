@@ -10,7 +10,7 @@ import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
-import { AvatarModel } from 'src/types/WorldAvatar';
+import { AvatarModel, AvatarPart } from 'src/types/WorldAvatar';
 import { AVATAR_PARTS, MESH_OPTIONS, MESH_PREVIEW } from 'src/types/WorldAvatarLibrary';
 import { Subscription } from 'rxjs';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
@@ -223,6 +223,31 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
   }
 
   selectBodyPart(part: string, item: ImageGalleryType) {
-    this.selectedMeshPath = item.id;
+    if (!this.data.parts) {
+      this.data.parts = {
+        headMeshPath: AVATAR_PARTS.head[0].meshPath,
+        trunkMeshPath: AVATAR_PARTS.trunk[0].meshPath,
+        legsMeshPath: AVATAR_PARTS.legs[0].meshPath,
+        footMeshPath: AVATAR_PARTS.foot[0].meshPath,
+      };
+    }
+    const partList: AvatarPart[] = (AVATAR_PARTS as any)[part];
+    const taken = partList.find((el) => (el.id == item.id));
+    if (taken) {
+      switch (part) {
+        case 'head':
+          this.data.parts.headMeshPath = taken.meshPath;
+          break;
+        case 'trunk':
+          this.data.parts.trunkMeshPath = taken.meshPath;
+          break;
+        case 'legs':
+          this.data.parts.legsMeshPath = taken.meshPath;
+          break;
+        case 'foot':
+          this.data.parts.footMeshPath = taken.meshPath;
+          break;
+      }
+    }
   }
 }

@@ -728,10 +728,18 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     return new Promise<THREE.Object3D<THREE.Object3DEventMap>>(async (resolve, reject) => {
       try {
         const promises: Promise<THREE.Object3D<THREE.Object3DEventMap>>[] = [];
-        promises.push(this.addModel({ name: '', url: this.completeBucketPath(parts.headMeshPath) }, false));
-        promises.push(this.addModel({ name: '', url: this.completeBucketPath(parts.trunkMeshPath) }, false));
-        promises.push(this.addModel({ name: '', url: this.completeBucketPath(parts.legsMeshPath) }, false));
-        promises.push(this.addModel({ name: '', url: this.completeBucketPath(parts.footMeshPath) }, false));
+        promises.push(
+          this.addModel({ name: '', url: this.completeBucketPath(parts.headMeshPath) }, false),
+        );
+        promises.push(
+          this.addModel({ name: '', url: this.completeBucketPath(parts.trunkMeshPath) }, false),
+        );
+        promises.push(
+          this.addModel({ name: '', url: this.completeBucketPath(parts.legsMeshPath) }, false),
+        );
+        promises.push(
+          this.addModel({ name: '', url: this.completeBucketPath(parts.footMeshPath) }, false),
+        );
 
         const all = await Promise.all(promises);
 
@@ -1024,18 +1032,6 @@ export abstract class SceneWithAvatar extends THREE.Scene {
       if (!this.camera || !this.renderer || !this.orbitals) {
         return;
       }
-
-      /*
-      let defaultAvatar: AvatarModel = {
-        type: 'PARTS',
-        parts: {
-          headMeshPath: AVATAR_PARTS.head[1].meshPath,
-          trunkMeshPath: AVATAR_PARTS.trunk[0].meshPath,
-          legsMeshPath: AVATAR_PARTS.legs[1].meshPath,
-          footMeshPath: AVATAR_PARTS.foot[0].meshPath,
-        },
-      };
-      */
 
       // 1. Global default
       let defaultAvatar: AvatarModel = {

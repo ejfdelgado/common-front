@@ -695,10 +695,13 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
     scene.forceAvatarState(position, mode.mirror);
   }
 
-  public async applyAvatar() {
+  public async applyAvatar(avatar?: AvatarModel) {
     const avatarContainer = this.getAvatarContainer();
     if (!this.mode || !avatarContainer.scene) {
       return;
+    }
+    if (avatar) {
+      this.mode.avatar = avatar;
     }
     await avatarContainer.scene.initializeAvatar(this.mode);
     await this.configureAvatarPose(avatarContainer.scene, this.mode);
