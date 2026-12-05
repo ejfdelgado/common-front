@@ -72,7 +72,22 @@ export class AvatarEditComponent implements OnDestroy {
   galleryLegs: ImageGalleryType[] = [];
   galleryFoot: ImageGalleryType[] = [];
   selectedMeshPath: string | null;
+  selectedMeshPathParts: {
+    head: string | null;
+    trunk: string | null;
+    legs: string | null;
+    foot: string | null;
+  } = {
+    head: null,
+    trunk: null,
+    legs: null,
+    foot: null,
+  };
   avatarForm: FormGroup;
+  avatarFormHead: FormGroup;
+  avatarFormTrunk: FormGroup;
+  avatarFormLegs: FormGroup;
+  avatarFormFoot: FormGroup;
   filePickerConfig: FileDetailDataType = {
     template:
       'avatar/${user.uid}/${date.year}-${date.month}-${date.day}/custom_avatar/${random}.${extension}',
@@ -110,6 +125,18 @@ export class AvatarEditComponent implements OnDestroy {
     this.avatarForm = this.fb.group({
       type: [data.type ?? 'ONE'],
       customLoadedMesh: [customLoadedMesh],
+    });
+    this.avatarFormHead = this.fb.group({
+      customLoadedMesh: [''],
+    });
+    this.avatarFormTrunk = this.fb.group({
+      customLoadedMesh: [''],
+    });
+    this.avatarFormLegs = this.fb.group({
+      customLoadedMesh: [''],
+    });
+    this.avatarFormFoot = this.fb.group({
+      customLoadedMesh: [''],
     });
 
     translateSelectOptions(
@@ -287,6 +314,7 @@ export class AvatarEditComponent implements OnDestroy {
     const parts = this.assureDataParts();
     const partList: AvatarPart[] = (AVATAR_PARTS as any)[part];
     const taken = partList.find((el) => el.id == item.id);
+    (this.selectedMeshPathParts as any)[part] = item.id;
     if (taken) {
       switch (part) {
         case 'head':

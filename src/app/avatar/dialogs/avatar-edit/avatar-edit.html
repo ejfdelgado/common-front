@@ -16,7 +16,8 @@
                         </mat-select>
                     </mat-form-field>
                     @if (avatarForm.get('type')?.value === 'ONE') {
-                    <app-photo-gallery #photoGalleryOne [gallery]="gallery" (currentImage)="selectItem($event)" (ngInit)="autoGalleryOne()"></app-photo-gallery>
+                    <app-photo-gallery #photoGalleryOne [gallery]="gallery" (currentImage)="selectItem($event)"
+                        (ngInit)="autoGalleryOne()"></app-photo-gallery>
                     @if (selectedMeshPath == 'custom') {
                     <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
                         [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
@@ -27,28 +28,52 @@
         </mat-tab>
         @if (avatarForm.get('type')?.value === 'PARTS') {
         <mat-tab [label]="('popup.avatar.tabs.head.title' | translate : 'avatar' | async) ?? ''">
-            <div class="tab_content">
-                <app-photo-gallery #photoGalleryHead [gallery]="galleryHead" (ngInit)="autoGalleryPart('head')"
-                    (currentImage)="selectBodyPart('head', $event)"></app-photo-gallery>
-            </div>
+            <form [formGroup]="avatarFormHead" class="tab_content">
+                <div class="tab_content">
+                    <app-photo-gallery #photoGalleryHead [gallery]="galleryHead" (ngInit)="autoGalleryPart('head')"
+                        (currentImage)="selectBodyPart('head', $event)"></app-photo-gallery>
+                    @if (selectedMeshPathParts.head == 'custom') {
+                    <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                        [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
+                    }
+                </div>
+            </form>
         </mat-tab>
         <mat-tab [label]="('popup.avatar.tabs.trunk.title' | translate : 'avatar' | async) ?? ''">
-            <div class="tab_content">
-                <app-photo-gallery #photoGalleryTrunk [gallery]="galleryTrunk" (ngInit)="autoGalleryPart('trunk')"
-                    (currentImage)="selectBodyPart('trunk', $event)"></app-photo-gallery>
-            </div>
+            <form [formGroup]="avatarFormTrunk" class="tab_content">
+                <div class="tab_content">
+                    <app-photo-gallery #photoGalleryTrunk [gallery]="galleryTrunk" (ngInit)="autoGalleryPart('trunk')"
+                        (currentImage)="selectBodyPart('trunk', $event)"></app-photo-gallery>
+                    @if (selectedMeshPathParts.trunk == 'custom') {
+                    <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                        [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
+                    }
+                </div>
+            </form>
         </mat-tab>
         <mat-tab [label]="('popup.avatar.tabs.legs.title' | translate : 'avatar' | async) ?? ''">
-            <div class="tab_content">
-                <app-photo-gallery #photoGalleryLegs [gallery]="galleryLegs" (ngInit)="autoGalleryPart('legs')"
-                    (currentImage)="selectBodyPart('legs', $event)"></app-photo-gallery>
-            </div>
+            <form [formGroup]="avatarFormLegs" class="tab_content">
+                <div class="tab_content">
+                    <app-photo-gallery #photoGalleryLegs [gallery]="galleryLegs" (ngInit)="autoGalleryPart('legs')"
+                        (currentImage)="selectBodyPart('legs', $event)"></app-photo-gallery>
+                    @if (selectedMeshPathParts.legs == 'custom') {
+                    <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                        [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
+                    }
+                </div>
+            </form>
         </mat-tab>
         <mat-tab [label]="('popup.avatar.tabs.foot.title' | translate : 'avatar' | async) ?? ''">
-            <div class="tab_content">
-                <app-photo-gallery #photoGalleryFoot [gallery]="galleryFoot" (ngInit)="autoGalleryPart('foot')"
-                    (currentImage)="selectBodyPart('foot', $event)"></app-photo-gallery>
-            </div>
+            <form [formGroup]="avatarFormFoot" class="tab_content">
+                <div class="tab_content">
+                    <app-photo-gallery #photoGalleryFoot [gallery]="galleryFoot" (ngInit)="autoGalleryPart('foot')"
+                        (currentImage)="selectBodyPart('foot', $event)"></app-photo-gallery>
+                    @if (selectedMeshPathParts.foot == 'custom') {
+                    <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                        [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
+                    }
+                </div>
+            </form>
         </mat-tab>
         }
     </mat-tab-group>

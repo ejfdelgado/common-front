@@ -48,6 +48,12 @@ export const AVATAR_PARTS: {
       meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_head_grey/mesh.glb',
       preview: 'avatar_assets/avatar_meshes/parts/female_cat_head_grey/gallery.png',
     },
+    {
+      id: 'custom',
+      label: 'Custom',
+      meshPath: '',
+      preview: 'avatar_assets/avatar_meshes/preview/nn.png',
+    },
   ],
   trunk: [
     {
@@ -61,6 +67,12 @@ export const AVATAR_PARTS: {
       label: 'Female Cat Grey',
       meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_trunk_grey/mesh.glb',
       preview: 'avatar_assets/avatar_meshes/parts/female_cat_trunk_grey/gallery.png',
+    },
+    {
+      id: 'custom',
+      label: 'Custom',
+      meshPath: '',
+      preview: 'avatar_assets/avatar_meshes/preview/nn.png',
     },
   ],
   legs: [
@@ -76,6 +88,12 @@ export const AVATAR_PARTS: {
       meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_legs_grey/mesh.glb',
       preview: 'avatar_assets/avatar_meshes/parts/female_cat_legs_grey/gallery.png',
     },
+    {
+      id: 'custom',
+      label: 'Custom',
+      meshPath: '',
+      preview: 'avatar_assets/avatar_meshes/preview/nn.png',
+    },
   ],
   foot: [
     {
@@ -89,6 +107,12 @@ export const AVATAR_PARTS: {
       label: 'Female Cat Grey',
       meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_foot_grey/mesh.glb',
       preview: 'avatar_assets/avatar_meshes/parts/female_cat_foot_grey/gallery.png',
+    },
+    {
+      id: 'custom',
+      label: 'Custom',
+      meshPath: '',
+      preview: 'avatar_assets/avatar_meshes/preview/nn.png',
     },
   ],
 };
