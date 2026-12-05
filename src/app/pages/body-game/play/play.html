@@ -5,6 +5,9 @@
             <app-body-tracker #tracker_component (events)="notifications($event)"></app-body-tracker>
         </div>
         <app-statusbar [config]="statusBarConfig" [title]="''"></app-statusbar>
+        <div class="left_bottom_buttons">
+            <div class="leader_board_buton" (click)="openLeaderBoard()">🏆</div>
+        </div>
     </div>
     <div class="chat_button_parent" [ngClass]="{'invisible': isAssistantOpened}">
         <div class="chat_button" (click)="openAssistant()">💬</div>

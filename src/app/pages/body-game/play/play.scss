@@ -1,37 +1,52 @@
 .main_container {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    flex-direction: row;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: row;
 }
 
 .secondary_parent {
-    display: flex;
-    flex-direction: column;
-    padding: 10px 10px;
-    width: 100%;
-    flex: 1;
-    gap: 10px;
-    position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px;
+  width: 100%;
+  flex: 1;
+  gap: 10px;
+  position: relative;
 }
 
 .dynamic_content {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    flex-direction: column;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 app-body-tracker {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.left_bottom_buttons {
+  position: absolute;
+  bottom: 25px;
+  left: 25px;
+  display: flex;
+  flex-direction: column;
+}
+
+.leader_board_buton {
+  font-size: 45px;
+  line-height: 45px;
+  cursor: pointer;
+  display: inline;
 }

@@ -33,6 +33,8 @@ import { FileService } from 'src/app/services/file.srv';
 import { getAssistanteIframeSrc, getClientRef } from '../../alterego/common';
 import { ANALYTICS_ID, ASISTANT_ID } from 'src/types/WorldAvatar';
 import { AnalyticsService } from 'src/app/services/analytics.service';
+import { LeaderBoardService } from 'src/app/services/leaderboard.service';
+import { getRoomData } from 'src/app/avatar/utils/AvatarUtilities';
 
 const MODEL_NAME_PARENT = 'room-public';
 
@@ -67,6 +69,7 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
     private router: Router,
     public p2pSrv: P2PService,
     private analyticsSrv: AnalyticsService,
+    private leaderBoardSrv: LeaderBoardService,
   ) {
     super(sanitizer, fullScreenSrv, authSrv, cdr, dialog, configSrv, fileSrv, firestoreSrv);
     this.analyticsSrv.gtagConfig(ANALYTICS_ID);
@@ -346,6 +349,11 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
 
   openAssistant() {
     this.isAssistantOpened = true;
+  }
+
+  openLeaderBoard() {
+    const { leaderBoardRoomId } = getRoomData();
+    this.leaderBoardSrv.openDialog(leaderBoardRoomId);
   }
 
   getIframeSrc() {

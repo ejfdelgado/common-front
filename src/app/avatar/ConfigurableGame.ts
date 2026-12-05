@@ -191,7 +191,7 @@ export abstract class ConfigurableGame extends AuthenticatedComponent {
               await this.getTrackerComponent().applyMode(modeId, scenarioId, true);
               this.emitToc();
               scenariosMenu.children?.forEach((m) => {
-                m.inUse = m.name === name;
+                m.inUse = m.name === modeId;
               });
             },
           };
@@ -319,7 +319,6 @@ export abstract class ConfigurableGame extends AuthenticatedComponent {
             children.forEach((menu) => {
               menu.inUse = modeId == menu.metaId;
             });
-            console.log(JSON.stringify(children, null, 4));
           }
         } else {
           console.log('No scenario!');
