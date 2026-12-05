@@ -217,7 +217,6 @@ export class AvatarEditComponent implements OnDestroy {
       if (!meshPart) {
         return;
       }
-      console.log(`autoGalleryPart ${part}`, gallery);
       const taken = partList.find((el) => el.meshPath == meshPart);
       if (taken) {
         gallery?.gotToId(taken.id);
