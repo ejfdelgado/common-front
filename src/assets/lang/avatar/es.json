@@ -48,6 +48,13 @@
           },
           "file": {
             "label": "Archivo"
+          },
+          "type": {
+            "label": "Tipo"
+          },
+          "types": {
+            "one": "Sencillo",
+            "parts": "Compuesto"
           }
         }
       }

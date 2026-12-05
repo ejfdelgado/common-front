@@ -2,18 +2,27 @@
 
 <mat-dialog-content class="dialog_content text_size_x2">
     <mat-tab-group class="full-width">
-
         <mat-tab [label]="('popup.avatar.tabs.general.title' | translate : 'avatar' | async) ?? ''">
-            <div class="tab_content">
-                <p>{{ "popup.avatar.tabs.general.character.label" | translate : "avatar" | async }}</p>
-                <app-photo-gallery [gallery]="gallery" (currentImage)="selectItem($event)"></app-photo-gallery>
-                @if (selectedMeshPath == 'custom') {
-                <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
-                    [config]="filePickerConfig" [(ngModel)]="customLoadedMesh"></app-file-field>
-                }
-            </div>
+            <form [formGroup]="avatarForm" class="tab_content">
+                <div class="tab_content">
+                    <p>{{ "popup.avatar.tabs.general.character.label" | translate : "avatar" | async }}</p>
+                    <mat-form-field class="full-width" appearance="outline">
+                        <mat-label>{{ "popup.avatar.tabs.general.type.label" | translate : "avatar" | async
+                            }}</mat-label>
+                        <mat-select formControlName="type">
+                            @for (option of typeOptions; track option.value) {
+                            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                    <app-photo-gallery [gallery]="gallery" (currentImage)="selectItem($event)"></app-photo-gallery>
+                    @if (selectedMeshPath == 'custom') {
+                    <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
+                        [config]="filePickerConfig" [(ngModel)]="customLoadedMesh"></app-file-field>
+                    }
+                </div>
+            </form>
         </mat-tab>
-
     </mat-tab-group>
 </mat-dialog-content>
 

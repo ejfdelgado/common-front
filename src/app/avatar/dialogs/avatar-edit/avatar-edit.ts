@@ -16,18 +16,30 @@ import { Subscription } from 'rxjs';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
 import { AsyncPipe } from '@angular/common';
 import { PhotoGallery } from 'src/app/components/photo-gallery/photo-gallery';
-import { FileDetailDataType, ImageGalleryType } from 'src/types/fieldsTypes';
-import { FormsModule } from '@angular/forms';
+import { FileDetailDataType, ImageGalleryType, SelectOptionString } from 'src/types/fieldsTypes';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ModalService } from '@services/modal.service';
 import { FileFieldComponent } from 'src/app/components/fields/file-field/file-field';
 import { ConfirmDialogService } from 'src/app/services/confirm-dialog.service';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+
+const TYPE_OPTIONS: SelectOptionString[] = [
+  { label: '', label_key: 'popup.avatar.tabs.general.types.one', value: 'ONE' },
+  { label: '', label_key: 'popup.avatar.tabs.general.types.parts', value: 'PARTS' },
+];
 
 @Component({
   selector: 'app-avatar-edit',
   standalone: true,
   imports: [
+    ReactiveFormsModule,
+    MatSelectModule,
     MatDialogModule,
     MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
     MatIconModule,
     MatTabsModule,
     TranslatePipe,
@@ -43,10 +55,12 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
   @ViewChild(PhotoGallery) photoGallery?: PhotoGallery;
   @ViewChild(FileFieldComponent) fileField?: FileFieldComponent;
   saving = false;
+  typeOptions = TYPE_OPTIONS;
   private keydownSub: Subscription;
   gallery: ImageGalleryType[] = [];
   selectedMeshPath: string | null;
   customLoadedMesh: string | null = null;
+  avatarForm: FormGroup;
   filePickerConfig: FileDetailDataType = {
     template:
       'avatar/${user.uid}/${date.year}-${date.month}-${date.day}/custom_avatar/${random}.${extension}',
@@ -61,6 +75,7 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
     private modalSrv: ModalService,
     public confirmSrv: ConfirmDialogService,
     public cdr: ChangeDetectorRef,
+    private fb: FormBuilder,
   ) {
     this.selectedMeshPath = data.meshPath ?? null;
     if (this.isCustomMeshPath(this.selectedMeshPath)) {
@@ -83,6 +98,10 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
         description: option.label,
       });
     }
+
+    this.avatarForm = this.fb.group({
+      type: [data.type ?? 'ONE'],
+    });
   }
 
   isCustomMeshPath(meshPath: string | null) {
@@ -122,6 +141,11 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
       });
       return;
     }
+    
+    // Mesh:
+    const avatarValue = this.avatarForm.value;
+    this.data.type = avatarValue.type;
+
     if (this.selectedMeshPath == 'custom') {
       if (this.customLoadedMesh != null) {
         this.data.meshPath = this.customLoadedMesh;
