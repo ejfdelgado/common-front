@@ -59,6 +59,7 @@ import { Subscription } from 'rxjs';
 import { getBucketFilePath } from '../tools/BucketPaths';
 import { ModeDiscovery } from './ModeDiscovery';
 import { SceneWithComposer } from './SceneWithComposer';
+import { getUrlQueryParams } from '../tools/UrlUtil';
 
 @Directive()
 export abstract class ComponentBodyTracker extends CommonSpeech {
@@ -707,8 +708,21 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
     await this.configureAvatarPose(avatarContainer.scene, this.mode);
   }
 
+  private updateModeOnHash(modeId: string) {
+    const params = getUrlQueryParams();
+    if (params.get('mode') === modeId) {
+      return;
+    }
+    params.set('mode', modeId);
+    const hashPath = location.hash.split('?')[0] || '#/';
+    const newUrl = `${location.pathname}${location.search}${hashPath}?${params.toString()}`;
+    // replaceState avoids firing hashchange, so the router does not re-navigate
+    history.replaceState(history.state, '', newUrl);
+  }
+
   public async applyMode(modeId: string, scenarioId?: string, notifyPeers?: boolean) {
     this.mode = this.world.modes[modeId];
+    this.updateModeOnHash(modeId);
     const avatarContainer = this.getAvatarContainer();
 
     if (!this.mode || !avatarContainer.scene) {

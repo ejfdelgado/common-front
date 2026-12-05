@@ -1121,6 +1121,7 @@ export function getRoomData() {
   const params = getUrlQueryParams();
   const col = params.get('col');
   const id = params.get('id');
-  const leaderBoardRoomId = `{col}_${id}`;
+  const mode = params.get('mode');
+  const leaderBoardRoomId = `${col}_${id}_${mode}`;
   return { col, id, leaderBoardRoomId };
 }
