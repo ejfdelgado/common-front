@@ -11,7 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AvatarBodyParts, AvatarModel, AvatarPart } from 'src/types/WorldAvatar';
-import { AVATAR_PARTS, MESH_OPTIONS, MESH_PREVIEW } from 'src/types/WorldAvatarLibrary';
+import { AVATAR_PARTS, AVATAR_PARTS_IDS, MESH_OPTIONS, MESH_PREVIEW } from 'src/types/WorldAvatarLibrary';
 import { Subscription } from 'rxjs';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
 import { AsyncPipe } from '@angular/common';
@@ -105,6 +105,7 @@ export class AvatarEditComponent implements OnDestroy {
     private fb: FormBuilder,
     public translateSrv: TranslateService,
   ) {
+    // Apply for single 3d model
     this.selectedMeshPath = data.meshPath ?? null;
     let customLoadedMesh: string | null = null;
     if (this.isCustomMeshPath(this.selectedMeshPath)) {
@@ -126,17 +127,32 @@ export class AvatarEditComponent implements OnDestroy {
       type: [data.type ?? 'ONE'],
       customLoadedMesh: [customLoadedMesh],
     });
+
+    // Apply for parts 3d model
+    const parts = this.assureDataParts();
+    const PART_NAMES = ['head', 'trunk', 'legs', 'foot'];
+    for (let i = 0; i < PART_NAMES.length; i++) {
+      const partName = PART_NAMES[i];
+      const oldValue = (parts as any)[partName + 'MeshPath'];
+      const found = this.isCustomMeshPathPart(partName as any, oldValue);
+      if (!found) {
+        (this.selectedMeshPathParts as any)[partName] = 'custom';
+      } else {
+        (this.selectedMeshPathParts as any)[partName] = found.id;
+      }
+    }
+
     this.avatarFormHead = this.fb.group({
-      customLoadedMesh: [''],
+      customLoadedMesh: [this.selectedMeshPathParts.head == 'custom' ? parts.headMeshPath : null],
     });
     this.avatarFormTrunk = this.fb.group({
-      customLoadedMesh: [''],
+      customLoadedMesh: [this.selectedMeshPathParts.trunk == 'custom' ? parts.trunkMeshPath : null],
     });
     this.avatarFormLegs = this.fb.group({
-      customLoadedMesh: [''],
+      customLoadedMesh: [this.selectedMeshPathParts.legs == 'custom' ? parts.legsMeshPath : null],
     });
     this.avatarFormFoot = this.fb.group({
-      customLoadedMesh: [''],
+      customLoadedMesh: [this.selectedMeshPathParts.foot == 'custom' ? parts.footMeshPath : null],
     });
 
     translateSelectOptions(
@@ -198,6 +214,15 @@ export class AvatarEditComponent implements OnDestroy {
     return !found;
   }
 
+  isCustomMeshPathPart(part: AVATAR_PARTS_IDS, meshPath: string | null) {
+    if (typeof meshPath !== 'string') {
+      return false;
+    }
+    const list: AvatarPart[] = (AVATAR_PARTS as any)[part];
+    const found = list.find((el) => el.meshPath == meshPath);
+    return found;
+  }
+
   autoGalleryOne(): void {
     requestAnimationFrame(() => {
       const initial = this.selectedMeshPath;
@@ -207,7 +232,7 @@ export class AvatarEditComponent implements OnDestroy {
     });
   }
 
-  getPartGallery(part: string): PhotoGallery | undefined {
+  getPartGallery(part: AVATAR_PARTS_IDS): PhotoGallery | undefined {
     switch (part) {
       case 'head':
         return this.photoGalleryHead;
@@ -218,10 +243,9 @@ export class AvatarEditComponent implements OnDestroy {
       case 'foot':
         return this.photoGalleryFoot;
     }
-    return undefined;
   }
 
-  autoGalleryPart(part: string) {
+  autoGalleryPart(part: AVATAR_PARTS_IDS) {
     requestAnimationFrame(() => {
       const parts = this.assureDataParts();
       const gallery = this.getPartGallery(part);

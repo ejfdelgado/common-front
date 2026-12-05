@@ -29,6 +29,8 @@ export const MESH_PREVIEW: { [key: string]: string } = {
   none: 'avatar_assets/avatar_meshes/preview/none.png',
 };
 
+export type AVATAR_PARTS_IDS = 'head' | 'trunk' | 'legs' | 'foot';
+
 export const AVATAR_PARTS: {
   head: AvatarPart[];
   trunk: AvatarPart[];
