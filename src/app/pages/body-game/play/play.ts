@@ -147,7 +147,7 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
             this.emitToc();
             const response = await this.trackerComponent.editAvatar();
             if (response) {
-              await this.saveAndApplyAvatar(response);
+              await this.trackerComponent.applyAvatar();
             }
           },
         },
@@ -163,7 +163,10 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
           children: [],
           callback: async () => {
             this.emitToc();
-            await this.trackerComponent.editMyAvatar();
+            const response = await this.trackerComponent.editMyAvatar();
+            if (response) {
+              await this.trackerComponent.applyAvatar();
+            }
           },
         },
         {

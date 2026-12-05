@@ -58,6 +58,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { getBucketFilePath } from '../tools/BucketPaths';
 import { ModeDiscovery } from './ModeDiscovery';
+import { SceneWithComposer } from './SceneWithComposer';
 
 @Directive()
 export abstract class ComponentBodyTracker extends CommonSpeech {
@@ -672,6 +673,37 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
     );
   }
 
+  private async configureAvatarPose(
+    scene: SceneWithComposer,
+    mode: GameMode,
+  ) {
+    // Place the avatar
+    const position = mode.defaultPosition;
+    // Search the correct height
+    let postY = scene.getFirstHitFromTopToDown(
+      position.positionX,
+      position.positionZ,
+    );
+    if (!postY) {
+      postY = 0;
+    }
+    position.positionY = postY + AVATAR_PELVIS_HEIGHT;
+    await scene.waitForAvatar();
+    // Restore T pose transformation
+    scene.restoreTBoneBackup(AVATAR_NAME);
+    // Clean old transformation
+    scene.forceAvatarState(position, mode.mirror);
+  }
+
+  public async applyAvatar() {
+    const avatarContainer = this.getAvatarContainer();
+    if (!this.mode || !avatarContainer.scene) {
+      return;
+    }
+    await avatarContainer.scene.initializeAvatar(this.mode);
+    await this.configureAvatarPose(avatarContainer.scene, this.mode);
+  }
+
   public async applyMode(modeId: string, scenarioId?: string, notifyPeers?: boolean) {
     this.mode = this.world.modes[modeId];
     const avatarContainer = this.getAvatarContainer();
@@ -691,16 +723,16 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
     avatarContainer.setCursorState({ type: 'L', state: 'invisible' });
     avatarContainer.setCursorState({ type: 'R', state: 'invisible' });
     // Reset hud values
-    avatarContainer.setHudDisplay({key: "life", value: null});
-    avatarContainer.setHudDisplay({key: "score", value: null});
-    avatarContainer.setHudDisplay({key: "percentage", value: null});
-    avatarContainer.setHudDisplay({key: "bottom", value: null});
-    avatarContainer.setHudDisplay({key: "kcal", value: null});
-    avatarContainer.setHudDisplay({key: "left", value: null});
-    avatarContainer.setHudDisplay({key: "right", value: null});
-    avatarContainer.setHudDisplay({key: "left_bottom", value: null});
-    avatarContainer.setHudDisplay({key: "right_bottom", value: null});
-    avatarContainer.setHudDisplay({key: "top", value: null});
+    avatarContainer.setHudDisplay({ key: 'life', value: null });
+    avatarContainer.setHudDisplay({ key: 'score', value: null });
+    avatarContainer.setHudDisplay({ key: 'percentage', value: null });
+    avatarContainer.setHudDisplay({ key: 'bottom', value: null });
+    avatarContainer.setHudDisplay({ key: 'kcal', value: null });
+    avatarContainer.setHudDisplay({ key: 'left', value: null });
+    avatarContainer.setHudDisplay({ key: 'right', value: null });
+    avatarContainer.setHudDisplay({ key: 'left_bottom', value: null });
+    avatarContainer.setHudDisplay({ key: 'right_bottom', value: null });
+    avatarContainer.setHudDisplay({ key: 'top', value: null });
 
     // Set general config
     this.mirror = this.mode.mirror;
@@ -728,22 +760,7 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
       this.broadcastBinaryData(command);
     }
 
-    // Place the avatar
-    const position = this.mode.defaultPosition;
-    // Search the correct height
-    let postY = avatarContainer.scene.getFirstHitFromTopToDown(
-      position.positionX,
-      position.positionZ,
-    );
-    if (!postY) {
-      postY = 0;
-    }
-    position.positionY = postY + AVATAR_PELVIS_HEIGHT;
-    await avatarContainer.scene.waitForAvatar();
-    // Restore T pose transformation
-    avatarContainer.scene.restoreTBoneBackup(AVATAR_NAME);
-    // Clean old transformation
-    avatarContainer.scene.forceAvatarState(position, this.mode.mirror);
+    await this.configureAvatarPose(avatarContainer.scene, this.mode);
 
     // Update controllers
     avatarContainer.controllers.forEach((controller) => {

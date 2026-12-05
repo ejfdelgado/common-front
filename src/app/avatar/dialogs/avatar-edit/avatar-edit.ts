@@ -143,7 +143,6 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
   }
 
   selectItem(item: ImageGalleryType) {
-    console.log(`selectItem = ${item.id}`);
     this.selectedMeshPath = item.id;
   }
 

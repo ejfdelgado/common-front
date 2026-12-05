@@ -207,6 +207,7 @@ export abstract class ComponentP2P extends ComponentBodyTracker {
     if (response) {
       this.avatarSrv.writeMyAvatar(response);
     }
+    return response;
   }
 
   public async editPerformance() {

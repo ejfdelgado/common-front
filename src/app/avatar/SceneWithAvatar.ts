@@ -183,6 +183,12 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     }
   }
 
+  /**
+   * 
+   * @param item Model definition
+   * @param autoAdd Auto add the model and remove previous matching name if exists
+   * @returns 
+   */
   async addModel(
     item: ItemModelRef,
     autoAdd: boolean = true,
