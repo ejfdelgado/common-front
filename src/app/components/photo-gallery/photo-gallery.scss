@@ -1,129 +1,141 @@
 .panel_embbed {
-    max-width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .panel_embbed.full {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 100% !important;
-    z-index: 2;
-    background-color: black;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100% !important;
+  z-index: 2;
+  background-color: black;
 }
 
 .big_image {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-    border-radius: 5px;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid;
+  border-color: #d7d7d7;
+  border-radius: 10px;
 }
 
 .thumbnails_scroll {
-    max-width: 100%;
-    overflow-x: scroll;
-    overflow-y: hidden;
-    padding-bottom: 5px;
-    padding-left: 5px;
+  max-width: 100%;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  padding-bottom: 5px;
+  padding-left: 5px;
 }
 
 .thumbnails {
-    display: flex;
-    flex-direction: row;
-    gap: 5px;
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
 }
 
 .thumbnails img {
-    height: 70px;
-    border-radius: 5px;
-    cursor: pointer;
-    opacity: 0.3;
+  height: 70px;
+  border-radius: 5px;
+  cursor: pointer;
+  opacity: 0.3;
 }
 
 .thumbnails img.actual {
-    opacity: 1;
+  opacity: 1;
 }
 
 .view_background {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center;
-    filter: blur(5px);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  filter: blur(5px);
 }
 
 .view {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: center;
-    background-color: #ffffff5c;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  background-color: #ffffff5c;
 }
 
 .control_panel {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .control_panel:hover {
-    cursor: pointer;
+  cursor: pointer;
 }
 
 .left_control {
-    left: 0;
+  left: 0;
 }
 
 .right_control {
-    right: 0;
+  right: 0;
 }
 
 .control_panel mat-icon {
-    font-size: 60px;
-    width: 60px;
-    height: 60px;
+  font-size: 60px;
+  width: 60px;
+  height: 60px;
 }
 
 .close_control mat-icon {
-    font-size: 30px;
-    width: 30px;
-    height: 30px;
+  font-size: 30px;
+  width: 30px;
+  height: 30px;
 }
 
 .description_container {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 0 10%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0 10%;
+  display: flex;
+  justify-content: center;
 }
 
 .description_container p {
-    text-align: center;
+  text-align: center;
 }
 
 .panel_embbed.full .description_container p {
-    font-size: 1.5em;
+  font-size: 1.5em;
 }
 
 .close_control {
-    cursor: pointer;
-    position: absolute;
-    right: 20px;
-    top: 20px;
+  cursor: pointer;
+  position: absolute;
+  right: 20px;
+  top: 20px;
+}
+
+.my_subtitle {
+  padding: 8px;
+  background-color: white;
+  border: 1px solid;
+  border-color: lightgray;
+  border-radius: 10px;
 }

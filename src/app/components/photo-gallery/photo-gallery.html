@@ -7,7 +7,7 @@
         <div class="view" [style.background-image]="'url(' + getPhoto(img1) + ')'">
         </div>
         <div class="description_container">
-            <p class="white_subtitle" [innerHTML]="sanitizeText(img1?.description)"></p>
+            <p class="my_subtitle" [innerHTML]="sanitizeText(img1?.description)"></p>
         </div>
         @if (gallery.length > 1 && index > 0) {
         <div class="control_panel left_control" (click)="backward()">
