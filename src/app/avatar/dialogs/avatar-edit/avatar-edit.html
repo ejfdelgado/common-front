@@ -34,7 +34,7 @@
                         (currentImage)="selectBodyPart('head', $event)"></app-photo-gallery>
                     @if (selectedMeshPathParts.head == 'custom') {
                     <app-file-field #fileFieldHead [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
-                        [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
+                        [config]="filePickerConfigPart" formControlName="customLoadedMesh"></app-file-field>
                     }
                 </div>
             </form>
@@ -46,7 +46,7 @@
                         (currentImage)="selectBodyPart('trunk', $event)"></app-photo-gallery>
                     @if (selectedMeshPathParts.trunk == 'custom') {
                     <app-file-field #fileFieldTrunk [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
-                        [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
+                        [config]="filePickerConfigPart" formControlName="customLoadedMesh"></app-file-field>
                     }
                 </div>
             </form>
@@ -58,7 +58,7 @@
                         (currentImage)="selectBodyPart('legs', $event)"></app-photo-gallery>
                     @if (selectedMeshPathParts.legs == 'custom') {
                     <app-file-field #fileFieldLegs [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
-                        [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
+                        [config]="filePickerConfigPart" formControlName="customLoadedMesh"></app-file-field>
                     }
                 </div>
             </form>
@@ -70,7 +70,7 @@
                         (currentImage)="selectBodyPart('foot', $event)"></app-photo-gallery>
                     @if (selectedMeshPathParts.foot == 'custom') {
                     <app-file-field #fileFieldFoot [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
-                        [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
+                        [config]="filePickerConfigPart" formControlName="customLoadedMesh"></app-file-field>
                     }
                 </div>
             </form>

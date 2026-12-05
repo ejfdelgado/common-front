@@ -107,6 +107,13 @@ export class AvatarEditComponent implements OnDestroy {
     // Some OSes report .glb files as octet-stream (or leave the type empty)
     mimeTypes: ['model/gltf-binary', 'application/octet-stream'],
   };
+  filePickerConfigPart: FileDetailDataType = {
+    template:
+      'avatar/${user.uid}/${date.year}-${date.month}-${date.day}/custom_avatar_part/${random}.${extension}',
+    maxSizeMB: 3,
+    // Some OSes report .glb files as octet-stream (or leave the type empty)
+    mimeTypes: ['model/gltf-binary', 'application/octet-stream'],
+  };
 
   constructor(
     private dialogRef: MatDialogRef<AvatarEditComponent>,
