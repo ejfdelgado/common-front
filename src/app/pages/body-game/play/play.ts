@@ -140,7 +140,7 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
           autovisible: true,
           roles: ['body_game_editor', 'owner', 'logged'],
           isPlainIcon: true,
-          icon: '🎭',
+          icon: '🕶️',
           visible: true,
           children: [],
           callback: async () => {

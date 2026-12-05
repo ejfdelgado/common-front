@@ -16,7 +16,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Landmark, NormalizedLandmark } from '@mediapipe/tasks-vision';
 import { clamp } from 'src/app/tools/NumberUtils';
 import { AvatarModel } from 'src/types/WorldAvatar';
-import { MESH_OPTIONS } from 'src/types/WorldAvatarLibrary';
+import { MESH_OPTIONS, MESH_OPTIONS_DEFAULT } from 'src/types/WorldAvatarLibrary';
 import { getUrlQueryParams } from 'src/app/tools/UrlUtil';
 
 const textureLoader = new TextureLoader();
@@ -1095,7 +1095,7 @@ export const angleDegreesBetween = (pA1: Point3D, pA2: Point3D, pA3: Point3D) =>
 
 export async function readMyAvatar(useDafault: boolean): Promise<AvatarModel | null> {
   const defaultValue: AvatarModel = {
-    meshPath: MESH_OPTIONS[2].value,
+    meshPath: MESH_OPTIONS[MESH_OPTIONS_DEFAULT].value,
   };
   // This file is also compiled for web workers (no DOM lib / no localStorage there)
   const storage: { getItem(key: string): string | null } | undefined = (globalThis as any)

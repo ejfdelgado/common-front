@@ -5,17 +5,19 @@ const BUCKET_ROOT = "https://storage.googleapis.com/pro-ejflab-assets/avatar_ass
 
 // https://storage.googleapis.com/pro-ejflab-assets/avatar_assets/avatar_meshes/
 export const MESH_OPTIONS: SelectOptionString[] = [
-    { label: 'None', value: "none" },
-    { label: 'Custom', value: "custom" },
-    { label: 'Huesos', value: "esqueleto009_1_web.glb" },
-    { label: 'Bruno', value: "skeleton_male_dog_joined3_better01.glb" },
-    { label: 'Brenda', value: "female_dog_joined_3.glb" },
+    { label: 'None', value: "none" },// 0
+    { label: 'Custom', value: "custom" },// 1
+    { label: 'Huesos', value: "esqueleto009_1_web.glb" },// 2
+    { label: 'Bruno', value: "skeleton_male_dog_joined3_better01.glb" },// 3
+    { label: 'Brenda', value: "female_dog_joined_3.glb" },// 4
     //{ label: 'Tigresa', value: "tigresa009_1_web.glb" },
     //{ label: 'Coco', value: "cocodrilo009_1_web.glb" },
     //{ label: 'Bender', value: "bender2_web.glb" },
     //{ label: 'Steve', value: "steve_raw_web.glb" },
     //{ label: 'Star Wars', value: "starwars_decimate_web.glb" },
 ];
+
+export const MESH_OPTIONS_DEFAULT = 2;
 
 export const MESH_PREVIEW: {[key: string]: string} = {
     "tigresa009_1_web.glb": "avatar_assets/avatar_meshes/preview/tigresa.jpg",

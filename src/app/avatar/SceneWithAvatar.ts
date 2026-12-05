@@ -40,7 +40,7 @@ import {
 } from '@mytypes/WorldAvatar';
 import { waitFor } from '../tools/AsyncUtils';
 import { Wait } from '../services/indicator.service';
-import { ABCDSet } from 'src/types/WorldAvatarLibrary';
+import { ABCDSet, MESH_OPTIONS, MESH_OPTIONS_DEFAULT } from 'src/types/WorldAvatarLibrary';
 
 export const BUCKET_PATH = BUCKET_ROOT + 'avatar_assets/';
 export const ROOT_PATH = '/assets/models/';
@@ -184,10 +184,10 @@ export abstract class SceneWithAvatar extends THREE.Scene {
   }
 
   /**
-   * 
+   *
    * @param item Model definition
    * @param autoAdd Auto add the model and remove previous matching name if exists
-   * @returns 
+   * @returns
    */
   async addModel(
     item: ItemModelRef,
@@ -195,7 +195,7 @@ export abstract class SceneWithAvatar extends THREE.Scene {
   ): Promise<THREE.Object3D<THREE.Object3DEventMap>> {
     return new Promise(async (resolve, reject) => {
       const url = item.url;
-      const partes = /([^.]+)$/.exec(item.url.replaceAll(/\?.*/ig, "").toLocaleLowerCase());
+      const partes = /([^.]+)$/.exec(item.url.replaceAll(/\?.*/gi, '').toLocaleLowerCase());
       // gets extension
       if (partes != null) {
         const MAPEO_LOADERS: { [key: string]: any } = {
@@ -907,29 +907,37 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     orbitals.enabled = true;
   }
 
+  private completeBucketPath(mesh: string) {
+    let bucketPath = BUCKET_PATH + 'avatar_meshes/' + mesh;
+    if (mesh.indexOf('/') >= 0) {
+      // When it is stored by the user, the bucket location is different
+      bucketPath = BUCKET_ROOT + mesh;
+    }
+    return bucketPath;
+  }
+
   async initializeAvatar(mode: GameMode) {
     const loading = this.startActivityIndicator();
     try {
       if (!this.camera || !this.renderer || !this.orbitals) {
         return;
       }
-      // *** This is the main character ***
-      // Default
-      let mesh = 'esqueleto009_1_web.glb';
-      // Default game
-      if (mode.avatar?.meshPath) {
+
+      // 1. Global default
+      let mesh = MESH_OPTIONS[MESH_OPTIONS_DEFAULT].value;
+
+      // 2. Game default
+      if (typeof mode.avatar?.meshPath == 'string') {
         mesh = mode.avatar.meshPath;
       }
 
+      // 3. User default
       const userAvatar = await readMyAvatar(false);
-      if (userAvatar && userAvatar.meshPath) {
+      if (typeof userAvatar?.meshPath == 'string') {
         mesh = userAvatar.meshPath;
       }
 
-      let bucketPath = BUCKET_PATH + 'avatar_meshes/' + mesh;
-      if (mesh.indexOf('/') >= 0) {
-        bucketPath = BUCKET_ROOT + mesh;
-      }
+      const bucketPath = this.completeBucketPath(mesh);
 
       await this.addAvatar(bucketPath, this.camera, this.renderer, this.orbitals);
       //this.replaceAvatarSkin(ROOT_PATH + "squeleton2.jpg");
