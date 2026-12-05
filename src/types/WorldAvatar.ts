@@ -230,16 +230,18 @@ export interface AvatarByParts {
   footMeshPath: string;
 }
 
+export interface AvatarBodyParts {
+  headMeshPath: string;
+  trunkMeshPath: string;
+  legsMeshPath: string;
+  footMeshPath: string;
+}
+
 export interface AvatarModel {
   meshPath?: string | null;
   texturePath?: string;
-  type?: 'PARTS' | 'ONE',
-  parts?: {
-    headMeshPath: string,
-    trunkMeshPath: string,
-    legsMeshPath: string,
-    footMeshPath: string,
-  }
+  type?: 'PARTS' | 'ONE';
+  parts?: AvatarBodyParts;
 }
 
 export interface AvatarStoredDataType extends AssistantDataType {

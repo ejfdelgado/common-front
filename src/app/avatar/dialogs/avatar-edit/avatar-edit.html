@@ -15,7 +15,7 @@
                             }
                         </mat-select>
                     </mat-form-field>
-                    <app-photo-gallery [gallery]="gallery" (currentImage)="selectItem($event)"></app-photo-gallery>
+                    <app-photo-gallery #photoGalleryOne [gallery]="gallery" (currentImage)="selectItem($event)" (ngInit)="autoGalleryOne()"></app-photo-gallery>
                     @if (selectedMeshPath == 'custom') {
                     <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
                         [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
@@ -25,25 +25,25 @@
         </mat-tab>
         <mat-tab [label]="('popup.avatar.tabs.head.title' | translate : 'avatar' | async) ?? ''">
             <div class="tab_content">
-                <app-photo-gallery [gallery]="galleryHead"
+                <app-photo-gallery #photoGalleryHead [gallery]="galleryHead" (ngInit)="autoGalleryPart('head')"
                     (currentImage)="selectBodyPart('head', $event)"></app-photo-gallery>
             </div>
         </mat-tab>
         <mat-tab [label]="('popup.avatar.tabs.trunk.title' | translate : 'avatar' | async) ?? ''">
             <div class="tab_content">
-                <app-photo-gallery [gallery]="galleryTrunk"
+                <app-photo-gallery #photoGalleryTrunk [gallery]="galleryTrunk" (ngInit)="autoGalleryPart('trunk')"
                     (currentImage)="selectBodyPart('trunk', $event)"></app-photo-gallery>
             </div>
         </mat-tab>
         <mat-tab [label]="('popup.avatar.tabs.legs.title' | translate : 'avatar' | async) ?? ''">
             <div class="tab_content">
-                <app-photo-gallery [gallery]="galleryLegs"
+                <app-photo-gallery #photoGalleryLegs [gallery]="galleryLegs" (ngInit)="autoGalleryPart('legs')"
                     (currentImage)="selectBodyPart('legs', $event)"></app-photo-gallery>
             </div>
         </mat-tab>
         <mat-tab [label]="('popup.avatar.tabs.foot.title' | translate : 'avatar' | async) ?? ''">
             <div class="tab_content">
-                <app-photo-gallery [gallery]="galleryFoot"
+                <app-photo-gallery #photoGalleryFoot [gallery]="galleryFoot" (ngInit)="autoGalleryPart('foot')"
                     (currentImage)="selectBodyPart('foot', $event)"></app-photo-gallery>
             </div>
         </mat-tab>

@@ -10,7 +10,7 @@ import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
-import { AvatarModel, AvatarPart } from 'src/types/WorldAvatar';
+import { AvatarBodyParts, AvatarModel, AvatarPart } from 'src/types/WorldAvatar';
 import { AVATAR_PARTS, MESH_OPTIONS, MESH_PREVIEW } from 'src/types/WorldAvatarLibrary';
 import { Subscription } from 'rxjs';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
@@ -26,6 +26,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { translateSelectOptions } from 'src/app/tools/SelectOptionUtils';
 import { TranslateService } from 'src/app/services/translate.service';
+import { NgInit } from 'src/app/directives/NgInit';
 
 const TYPE_OPTIONS: SelectOptionString[] = [
   { label: '', label_key: 'one', value: 'ONE' },
@@ -49,12 +50,18 @@ const TYPE_OPTIONS: SelectOptionString[] = [
     PhotoGallery,
     FormsModule,
     FileFieldComponent,
+    NgInit,
   ],
   templateUrl: './avatar-edit.html',
   styleUrl: './avatar-edit.scss',
 })
-export class AvatarEditComponent implements AfterViewInit, OnDestroy {
-  @ViewChild(PhotoGallery) photoGallery?: PhotoGallery;
+export class AvatarEditComponent implements OnDestroy {
+  // Tab content is rendered lazily, so a gallery is only defined while its tab has been rendered
+  @ViewChild('photoGalleryOne') photoGalleryOne?: PhotoGallery;
+  @ViewChild('photoGalleryHead') photoGalleryHead?: PhotoGallery;
+  @ViewChild('photoGalleryTrunk') photoGalleryTrunk?: PhotoGallery;
+  @ViewChild('photoGalleryLegs') photoGalleryLegs?: PhotoGallery;
+  @ViewChild('photoGalleryFoot') photoGalleryFoot?: PhotoGallery;
   @ViewChild(FileFieldComponent) fileField?: FileFieldComponent;
   saving = false;
   typeOptions = TYPE_OPTIONS;
@@ -164,17 +171,58 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
     return !found;
   }
 
-  ngAfterViewInit(): void {
-    // Preselect the current mesh; deferred to avoid ExpressionChangedAfterItHasBeenChecked
-    const initial = this.selectedMeshPath;
-    if (initial) {
-      setTimeout(() => {
-        const gallery = this.photoGallery;
-        if (gallery) {
-          gallery.gotToId(initial);
-        }
-      });
+  autoGalleryOne(): void {
+    requestAnimationFrame(() => {
+      const initial = this.selectedMeshPath;
+      if (initial) {
+        this.photoGalleryOne?.gotToId(initial);
+      }
+    });
+  }
+
+  getPartGallery(part: string): PhotoGallery | undefined {
+    switch (part) {
+      case 'head':
+        return this.photoGalleryHead;
+      case 'trunk':
+        return this.photoGalleryTrunk;
+      case 'legs':
+        return this.photoGalleryLegs;
+      case 'foot':
+        return this.photoGalleryFoot;
     }
+    return undefined;
+  }
+
+  autoGalleryPart(part: string) {
+    requestAnimationFrame(() => {
+      const parts = this.assureDataParts();
+      const gallery = this.getPartGallery(part);
+      const partList: AvatarPart[] = (AVATAR_PARTS as any)[part];
+      let meshPart: string | null = null;
+      switch (part) {
+        case 'head':
+          meshPart = parts.headMeshPath;
+          break;
+        case 'trunk':
+          meshPart = parts.trunkMeshPath;
+          break;
+        case 'legs':
+          meshPart = parts.legsMeshPath;
+          break;
+        case 'foot':
+          meshPart = parts.footMeshPath;
+          break;
+      }
+      if (!meshPart) {
+        return;
+      }
+      console.log(`autoGalleryPart ${part}`, gallery);
+      const taken = partList.find((el) => el.meshPath == meshPart);
+      if (taken) {
+        gallery?.gotToId(taken.id);
+      }
+    });
   }
 
   async save(): Promise<void> {
@@ -222,7 +270,7 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
     this.selectedMeshPath = item.id;
   }
 
-  selectBodyPart(part: string, item: ImageGalleryType) {
+  assureDataParts(): AvatarBodyParts {
     if (!this.data.parts) {
       this.data.parts = {
         headMeshPath: AVATAR_PARTS.head[0].meshPath,
@@ -230,22 +278,29 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
         legsMeshPath: AVATAR_PARTS.legs[0].meshPath,
         footMeshPath: AVATAR_PARTS.foot[0].meshPath,
       };
+      return this.data.parts;
+    } else {
+      return this.data.parts;
     }
+  }
+
+  selectBodyPart(part: string, item: ImageGalleryType) {
+    const parts = this.assureDataParts();
     const partList: AvatarPart[] = (AVATAR_PARTS as any)[part];
-    const taken = partList.find((el) => (el.id == item.id));
+    const taken = partList.find((el) => el.id == item.id);
     if (taken) {
       switch (part) {
         case 'head':
-          this.data.parts.headMeshPath = taken.meshPath;
+          parts.headMeshPath = taken.meshPath;
           break;
         case 'trunk':
-          this.data.parts.trunkMeshPath = taken.meshPath;
+          parts.trunkMeshPath = taken.meshPath;
           break;
         case 'legs':
-          this.data.parts.legsMeshPath = taken.meshPath;
+          parts.legsMeshPath = taken.meshPath;
           break;
         case 'foot':
-          this.data.parts.footMeshPath = taken.meshPath;
+          parts.footMeshPath = taken.meshPath;
           break;
       }
     }
