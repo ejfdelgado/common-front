@@ -33,6 +33,8 @@ import { translateSelectOptions } from 'src/app/tools/SelectOptionUtils';
 import { TranslateService } from 'src/app/services/translate.service';
 import { NgInit } from 'src/app/directives/NgInit';
 
+const PART_NAMES: AVATAR_PARTS_IDS[] = ['head', 'trunk', 'legs', 'foot'];
+
 const TYPE_OPTIONS: SelectOptionString[] = [
   { label: '', label_key: 'one', value: 'ONE' },
   { label: '', label_key: 'parts', value: 'PARTS' },
@@ -215,7 +217,7 @@ export class AvatarEditComponent implements OnDestroy {
     if (typeof meshPath !== 'string') {
       return false;
     }
-    const list: AvatarPart[] = (AVATAR_PARTS as any)[part];
+    const list: AvatarPart[] = AVATAR_PARTS[part];
     const found = list.find((el) => el.meshPath == meshPath);
     return found;
   }
@@ -257,30 +259,10 @@ export class AvatarEditComponent implements OnDestroy {
 
   autoGalleryPart(part: AVATAR_PARTS_IDS) {
     requestAnimationFrame(() => {
-      const parts = this.assureDataParts();
-      const gallery = this.getPartGallery(part);
-      const partList: AvatarPart[] = (AVATAR_PARTS as any)[part];
-      let meshPart: string | null = null;
-      switch (part) {
-        case 'head':
-          meshPart = parts.headMeshPath;
-          break;
-        case 'trunk':
-          meshPart = parts.trunkMeshPath;
-          break;
-        case 'legs':
-          meshPart = parts.legsMeshPath;
-          break;
-        case 'foot':
-          meshPart = parts.footMeshPath;
-          break;
-      }
-      if (!meshPart) {
-        return;
-      }
-      const taken = partList.find((el) => el.meshPath == meshPart);
-      if (taken) {
-        gallery?.gotToId(taken.id);
+      // selectedMeshPathParts already resolves custom uploads to the 'custom' id
+      const id = this.selectedMeshPathParts[part];
+      if (id) {
+        this.getPartGallery(part)?.gotToId(id);
       }
     });
   }
@@ -329,25 +311,13 @@ export class AvatarEditComponent implements OnDestroy {
     // Custom PARTS meshes
     if (this.data.type == 'PARTS') {
       const parts = this.assureDataParts();
-      if (this.selectedMeshPathParts.head == 'custom') {
-        if (this.avatarFormHead.value.customLoadedMesh != null) {
-          parts.headMeshPath = this.avatarFormHead.value.customLoadedMesh;
+      for (const partName of PART_NAMES) {
+        if (this.selectedMeshPathParts[partName] != 'custom') {
+          continue;
         }
-      }
-      if (this.selectedMeshPathParts.trunk == 'custom') {
-        if (this.avatarFormTrunk.value.customLoadedMesh != null) {
-          parts.trunkMeshPath = this.avatarFormTrunk.value.customLoadedMesh;
-        }
-      }
-      if (this.selectedMeshPathParts.legs == 'custom') {
-        if (this.avatarFormLegs.value.customLoadedMesh != null) {
-          parts.legsMeshPath = this.avatarFormLegs.value.customLoadedMesh;
-        }
-      }
-      if (this.selectedMeshPathParts.foot == 'custom') {
-        if (this.avatarFormFoot.value.customLoadedMesh != null) {
-          parts.footMeshPath = this.avatarFormFoot.value.customLoadedMesh;
-        }
+        const uploaded: string | null = this.getPartForm(partName).value.customLoadedMesh;
+        // Custom without an uploaded file falls back to the default part
+        (parts as any)[partName + 'MeshPath'] = uploaded ? uploaded : this.getDefaultPartMeshPath(partName);
       }
     }
 
@@ -374,9 +344,13 @@ export class AvatarEditComponent implements OnDestroy {
    */
   syncPartsState(force: boolean = false) {
     const parts = this.assureDataParts(force);
-    const PART_NAMES: AVATAR_PARTS_IDS[] = ['head', 'trunk', 'legs', 'foot'];
     for (const partName of PART_NAMES) {
-      const meshPath: string | null = (parts as any)[partName + 'MeshPath'];
+      const key = partName + 'MeshPath';
+      // Missing or empty paths (e.g. old data) fall back to the default part
+      if (typeof (parts as any)[key] !== 'string' || (parts as any)[key] === '') {
+        (parts as any)[key] = this.getDefaultPartMeshPath(partName);
+      }
+      const meshPath: string = (parts as any)[key];
       const found = this.isCustomMeshPathPart(partName, meshPath);
       const isCustom = !found;
       (this.selectedMeshPathParts as any)[partName] = found ? found.id : 'custom';
@@ -399,13 +373,17 @@ export class AvatarEditComponent implements OnDestroy {
     }
   }
 
+  getDefaultPartMeshPath(part: AVATAR_PARTS_IDS): string {
+    return AVATAR_PARTS[part][0].meshPath;
+  }
+
   assureDataParts(force: boolean = false): AvatarBodyParts {
     if (!this.data.parts || force) {
       this.data.parts = {
-        headMeshPath: AVATAR_PARTS.head[0].meshPath,
-        trunkMeshPath: AVATAR_PARTS.trunk[0].meshPath,
-        legsMeshPath: AVATAR_PARTS.legs[0].meshPath,
-        footMeshPath: AVATAR_PARTS.foot[0].meshPath,
+        headMeshPath: this.getDefaultPartMeshPath('head'),
+        trunkMeshPath: this.getDefaultPartMeshPath('trunk'),
+        legsMeshPath: this.getDefaultPartMeshPath('legs'),
+        footMeshPath: this.getDefaultPartMeshPath('foot'),
       };
     }
     return this.data.parts;
@@ -413,9 +391,9 @@ export class AvatarEditComponent implements OnDestroy {
 
   selectBodyPart(part: AVATAR_PARTS_IDS, item: ImageGalleryType) {
     const parts = this.assureDataParts();
-    const partList: AvatarPart[] = (AVATAR_PARTS as any)[part];
+    const partList: AvatarPart[] = AVATAR_PARTS[part];
     const taken = partList.find((el) => el.id == item.id);
-    (this.selectedMeshPathParts as any)[part] = item.id;
+    this.selectedMeshPathParts[part] = item.id;
     if (taken) {
       switch (part) {
         case 'head':
