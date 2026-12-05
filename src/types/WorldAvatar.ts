@@ -211,7 +211,7 @@ export interface GameController {
 
 export interface CharacterSpec {
   name: string;
-  meshName?: string;
+  mesh?: AvatarModel;
   defaultAnimation?: string;
   animations: { [key: string]: AnimationSpecType };
 }

@@ -700,9 +700,10 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     camera: THREE.PerspectiveCamera,
     renderer: THREE.WebGLRenderer,
     orbitals: OrbitControls,
+    name?: string,
   ): Promise<THREE.Object3D<THREE.Object3DEventMap>> {
     return new Promise<THREE.Object3D<THREE.Object3DEventMap>>((resolve, reject) => {
-      this.addModel({ name: AVATAR_NAME, url: url }, true)
+      this.addModel({ name: typeof name == 'string' ? name : AVATAR_NAME, url: url }, true)
         .then(async (object) => {
           const skinnedMesh = getAvatarSkinnedMesh(object);
           if (skinnedMesh && camera && renderer && orbitals) {
@@ -724,27 +725,40 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     camera: THREE.PerspectiveCamera,
     renderer: THREE.WebGLRenderer,
     orbitals: OrbitControls,
+    name?: string,
   ): Promise<THREE.Object3D<THREE.Object3DEventMap>> {
     return new Promise<THREE.Object3D<THREE.Object3DEventMap>>(async (resolve, reject) => {
       try {
         const promises: Promise<THREE.Object3D<THREE.Object3DEventMap>>[] = [];
         promises.push(
-          this.addModel({ name: '', url: this.completeBucketPath(parts.headMeshPath) }, false),
+          this.addModel(
+            { name: '', url: SceneWithAvatar.completeBucketPath(parts.headMeshPath) },
+            false,
+          ),
         );
         promises.push(
-          this.addModel({ name: '', url: this.completeBucketPath(parts.trunkMeshPath) }, false),
+          this.addModel(
+            { name: '', url: SceneWithAvatar.completeBucketPath(parts.trunkMeshPath) },
+            false,
+          ),
         );
         promises.push(
-          this.addModel({ name: '', url: this.completeBucketPath(parts.legsMeshPath) }, false),
+          this.addModel(
+            { name: '', url: SceneWithAvatar.completeBucketPath(parts.legsMeshPath) },
+            false,
+          ),
         );
         promises.push(
-          this.addModel({ name: '', url: this.completeBucketPath(parts.footMeshPath) }, false),
+          this.addModel(
+            { name: '', url: SceneWithAvatar.completeBucketPath(parts.footMeshPath) },
+            false,
+          ),
         );
 
         const all = await Promise.all(promises);
 
         const object = this.mergeAvatarParts(all);
-        object.name = AVATAR_NAME;
+        object.name = typeof name == 'string' ? name : AVATAR_NAME;
         const old = this.getObjectByName(AVATAR_NAME);
         if (old) {
           this.remove(old);
@@ -1017,7 +1031,7 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     orbitals.enabled = true;
   }
 
-  private completeBucketPath(mesh: string) {
+  static completeBucketPath(mesh: string) {
     let bucketPath = BUCKET_PATH + 'avatar_meshes/' + mesh;
     if (mesh.indexOf('/') >= 0) {
       // When it is stored by the user, the bucket location is different
@@ -1053,7 +1067,7 @@ export abstract class SceneWithAvatar extends THREE.Scene {
       }
 
       if (defaultAvatar.type == 'ONE') {
-        const bucketPath = this.completeBucketPath(
+        const bucketPath = SceneWithAvatar.completeBucketPath(
           defaultAvatar.meshPath
             ? defaultAvatar.meshPath
             : MESH_OPTIONS[MESH_OPTIONS_DEFAULT].value,

@@ -105,14 +105,10 @@ export class RecordPoseController extends SceneControllerAbstractRecord {
   override async destroy(): Promise<void> {}
 
   async assureCharacter() {
-    let selectedMesh = MESH_OPTIONS[0].value;
-    if (this.mode?.avatar?.meshPath) {
-      selectedMesh = this.mode.avatar.meshPath;
-    }
     await this.scene.loadCharacter(
       {
         name: NPC_NAME,
-        meshName: selectedMesh,
+        mesh: this.mode?.avatar,
         animations: {},
       },
       false,

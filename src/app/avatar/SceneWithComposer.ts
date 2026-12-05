@@ -17,6 +17,7 @@ import { HttpClient } from '@angular/common/http';
 import { CharacterSpec, GameMode, GameScenario } from '@mytypes/WorldAvatar';
 import { loadAnimationFromBucket, loadNextChunkIfNeeded } from './utils/AnimationUtiles';
 import { EventEmitter } from '@angular/core';
+import { MESH_OPTIONS, MESH_OPTIONS_DEFAULT } from 'src/types/WorldAvatarLibrary';
 
 interface TerrainTriangle {
   a: THREE.Vector3;
@@ -233,16 +234,34 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     const autoAdd: boolean = true;
     let model3d = this.getObjectByName(detail.name);
     if (!model3d || forceReload) {
-      model3d = await this.addModel(
-        {
-          name: detail.name,
-          url:
-            BUCKET_PATH +
-            'avatar_meshes/' +
-            (detail.meshName ? detail.meshName : DEFAULT_AVATAR_MESH),
-        },
-        autoAdd,
-      );
+      const defaultAvatar = detail.mesh;
+      if (defaultAvatar && this.camera && this.renderer && this.orbitals) {
+        if (defaultAvatar.type == 'ONE') {
+          const bucketPath = SceneWithAvatar.completeBucketPath(
+            defaultAvatar.meshPath
+              ? defaultAvatar.meshPath
+              : MESH_OPTIONS[MESH_OPTIONS_DEFAULT].value,
+          );
+          await this.addAvatar(
+            bucketPath, 
+            this.camera, 
+            this.renderer, 
+            this.orbitals, 
+            detail.name,
+          );
+        } else if (defaultAvatar.type == 'PARTS') {
+          if (!defaultAvatar.parts) {
+            throw new Error('Malformed avatar parts');
+          }
+          await this.addAvatarByParts(
+            defaultAvatar.parts,
+            this.camera,
+            this.renderer,
+            this.orbitals,
+            detail.name,
+          );
+        }
+      }
     }
     this.characterList.push(detail);
     // TODO, preload animations?
