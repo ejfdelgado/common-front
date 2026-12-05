@@ -728,15 +728,20 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     return new Promise<THREE.Object3D<THREE.Object3DEventMap>>(async (resolve, reject) => {
       try {
         const promises: Promise<THREE.Object3D<THREE.Object3DEventMap>>[] = [];
-        promises.push(this.addModel({ name: '', url: parts.headMeshPath }, false));
-        promises.push(this.addModel({ name: '', url: parts.trunkMeshPath }, false));
-        promises.push(this.addModel({ name: '', url: parts.legsMeshPath }, false));
-        promises.push(this.addModel({ name: '', url: parts.footMeshPath }, false));
+        promises.push(this.addModel({ name: '', url: this.completeBucketPath(parts.headMeshPath) }, false));
+        promises.push(this.addModel({ name: '', url: this.completeBucketPath(parts.trunkMeshPath) }, false));
+        promises.push(this.addModel({ name: '', url: this.completeBucketPath(parts.legsMeshPath) }, false));
+        promises.push(this.addModel({ name: '', url: this.completeBucketPath(parts.footMeshPath) }, false));
 
         const all = await Promise.all(promises);
 
-        // Build this...
-        const object: any = null;
+        const object = this.mergeAvatarParts(all);
+        object.name = AVATAR_NAME;
+        const old = this.getObjectByName(AVATAR_NAME);
+        if (old) {
+          this.remove(old);
+        }
+        this.add(object);
 
         const skinnedMesh = getAvatarSkinnedMesh(object);
         if (skinnedMesh && camera && renderer && orbitals) {
@@ -750,6 +755,63 @@ export abstract class SceneWithAvatar extends THREE.Scene {
         reject(err);
       }
     });
+  }
+
+  /**
+   * Merges avatar parts that share the same skeleton into a single object.
+   * The first part is used as the base: its armature (bones) is kept, and the
+   * meshes of the other parts are moved into it and re-bound to the base bones
+   * (matched by name), so a single set of bones drives every part.
+   */
+  mergeAvatarParts(
+    parts: THREE.Object3D<THREE.Object3DEventMap>[],
+  ): THREE.Object3D<THREE.Object3DEventMap> {
+    if (parts.length == 0) {
+      throw new Error('No avatar parts to merge');
+    }
+    const base = parts[0];
+
+    const baseBones: { [name: string]: THREE.Bone } = {};
+    base.traverse((child: any) => {
+      if (child.isBone) {
+        baseBones[child.name] = child;
+      }
+    });
+
+    for (let i = 1; i < parts.length; i++) {
+      const part = parts[i];
+      // Collect first: re-parenting while traversing would skip nodes
+      const meshes: THREE.Mesh[] = [];
+      part.traverse((child: any) => {
+        if (child.isMesh) {
+          meshes.push(child);
+        }
+      });
+
+      for (const mesh of meshes) {
+        const parentName = mesh.parent && mesh.parent !== part ? mesh.parent.name : null;
+        const newParent = (parentName && base.getObjectByName(parentName)) || base;
+        // add() keeps the local transform; both armatures are identical
+        newParent.add(mesh);
+
+        if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) {
+          const skinned = mesh as THREE.SkinnedMesh;
+          const partSkeleton = skinned.skeleton;
+          // Same order as the part's own skeleton, so skinIndex and boneInverses stay valid
+          const remappedBones = partSkeleton.bones.map((bone) => {
+            const baseBone = baseBones[bone.name];
+            if (!baseBone) {
+              throw new Error(`Bone "${bone.name}" of part ${i} not found in base skeleton`);
+            }
+            return baseBone;
+          });
+          const skeleton = new THREE.Skeleton(remappedBones, partSkeleton.boneInverses);
+          skinned.bind(skeleton, skinned.bindMatrix);
+        }
+      }
+    }
+
+    return base;
   }
 
   replaceAvatarSkin(url: string) {
@@ -963,17 +1025,18 @@ export abstract class SceneWithAvatar extends THREE.Scene {
         return;
       }
 
+      /*
       let defaultAvatar: AvatarModel = {
         type: 'PARTS',
         parts: {
-          headMeshPath: AVATAR_PARTS.head[0].meshPath,
+          headMeshPath: AVATAR_PARTS.head[1].meshPath,
           trunkMeshPath: AVATAR_PARTS.trunk[0].meshPath,
-          legsMeshPath: AVATAR_PARTS.legs[0].meshPath,
+          legsMeshPath: AVATAR_PARTS.legs[1].meshPath,
           footMeshPath: AVATAR_PARTS.foot[0].meshPath,
         },
       };
+      */
 
-      /*
       // 1. Global default
       let defaultAvatar: AvatarModel = {
         type: 'ONE',
@@ -992,7 +1055,6 @@ export abstract class SceneWithAvatar extends THREE.Scene {
       if (userAvatar && userAvatar.type) {
         defaultAvatar = userAvatar;
       }
-      */
 
       if (defaultAvatar.type == 'ONE') {
         const bucketPath = this.completeBucketPath(
