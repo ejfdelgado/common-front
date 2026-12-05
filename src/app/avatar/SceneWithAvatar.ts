@@ -42,7 +42,12 @@ import {
 } from '@mytypes/WorldAvatar';
 import { waitFor } from '../tools/AsyncUtils';
 import { Wait } from '../services/indicator.service';
-import { ABCDSet, MESH_OPTIONS, MESH_OPTIONS_DEFAULT } from 'src/types/WorldAvatarLibrary';
+import {
+  ABCDSet,
+  AVATAR_PARTS,
+  MESH_OPTIONS,
+  MESH_OPTIONS_DEFAULT,
+} from 'src/types/WorldAvatarLibrary';
 
 export const BUCKET_PATH = BUCKET_ROOT + 'avatar_assets/';
 export const ROOT_PATH = '/assets/models/';
@@ -958,6 +963,17 @@ export abstract class SceneWithAvatar extends THREE.Scene {
         return;
       }
 
+      let defaultAvatar: AvatarModel = {
+        type: 'PARTS',
+        parts: {
+          headMeshPath: AVATAR_PARTS.head[0].meshPath,
+          trunkMeshPath: AVATAR_PARTS.trunk[0].meshPath,
+          legsMeshPath: AVATAR_PARTS.legs[0].meshPath,
+          footMeshPath: AVATAR_PARTS.foot[0].meshPath,
+        },
+      };
+
+      /*
       // 1. Global default
       let defaultAvatar: AvatarModel = {
         type: 'ONE',
@@ -976,6 +992,7 @@ export abstract class SceneWithAvatar extends THREE.Scene {
       if (userAvatar && userAvatar.type) {
         defaultAvatar = userAvatar;
       }
+      */
 
       if (defaultAvatar.type == 'ONE') {
         const bucketPath = this.completeBucketPath(
@@ -986,14 +1003,9 @@ export abstract class SceneWithAvatar extends THREE.Scene {
         await this.addAvatar(bucketPath, this.camera, this.renderer, this.orbitals);
       } else if (defaultAvatar.type == 'PARTS') {
         if (!defaultAvatar.parts) {
-          throw new Error("Malformed avatar parts");
+          throw new Error('Malformed avatar parts');
         }
-        await this.addAvatarByParts(
-          defaultAvatar.parts,
-          this.camera,
-          this.renderer,
-          this.orbitals,
-        );
+        await this.addAvatarByParts(defaultAvatar.parts, this.camera, this.renderer, this.orbitals);
       }
     } catch (err) {
       console.log(err);
