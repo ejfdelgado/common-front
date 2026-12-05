@@ -11,7 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { AvatarModel } from 'src/types/WorldAvatar';
-import { MESH_OPTIONS, MESH_PREVIEW } from 'src/types/WorldAvatarLibrary';
+import { AVATAR_PARTS, MESH_OPTIONS, MESH_PREVIEW } from 'src/types/WorldAvatarLibrary';
 import { Subscription } from 'rxjs';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
 import { AsyncPipe } from '@angular/common';
@@ -60,6 +60,10 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
   typeOptions = TYPE_OPTIONS;
   private keydownSub: Subscription;
   gallery: ImageGalleryType[] = [];
+  galleryHead: ImageGalleryType[] = [];
+  galleryTrunk: ImageGalleryType[] = [];
+  galleryLegs: ImageGalleryType[] = [];
+  galleryFoot: ImageGalleryType[] = [];
   selectedMeshPath: string | null;
   avatarForm: FormGroup;
   filePickerConfig: FileDetailDataType = {
@@ -94,13 +98,7 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
       }
     });
     //Build the gallery
-    for (let option of MESH_OPTIONS) {
-      this.gallery.push({
-        id: option.value,
-        image: MESH_PREVIEW[option.value],
-        description: option.label,
-      });
-    }
+    this.buildGalleries();
 
     this.avatarForm = this.fb.group({
       type: [data.type ?? 'ONE'],
@@ -114,6 +112,48 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
       this.translateSrv,
       'popup.avatar.tabs.general.types.',
     );
+  }
+
+  buildGalleries() {
+    for (let option of MESH_OPTIONS) {
+      this.gallery.push({
+        id: option.value,
+        image: MESH_PREVIEW[option.value],
+        description: option.label,
+      });
+    }
+
+    for (let option of AVATAR_PARTS.head) {
+      this.galleryHead.push({
+        id: option.id,
+        image: option.preview,
+        description: option.label,
+      });
+    }
+
+    for (let option of AVATAR_PARTS.trunk) {
+      this.galleryTrunk.push({
+        id: option.id,
+        image: option.preview,
+        description: option.label,
+      });
+    }
+
+    for (let option of AVATAR_PARTS.legs) {
+      this.galleryLegs.push({
+        id: option.id,
+        image: option.preview,
+        description: option.label,
+      });
+    }
+
+    for (let option of AVATAR_PARTS.foot) {
+      this.galleryFoot.push({
+        id: option.id,
+        image: option.preview,
+        description: option.label,
+      });
+    }
   }
 
   isCustomMeshPath(meshPath: string | null) {
@@ -153,7 +193,7 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
       });
       return;
     }
-    
+
     // Mesh:
     const avatarValue = this.avatarForm.value;
     this.data.type = avatarValue.type;
@@ -179,6 +219,10 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
   }
 
   selectItem(item: ImageGalleryType) {
+    this.selectedMeshPath = item.id;
+  }
+
+  selectBodyPart(part: string, item: ImageGalleryType) {
     this.selectedMeshPath = item.id;
   }
 }
