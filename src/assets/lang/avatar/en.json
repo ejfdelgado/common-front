@@ -56,6 +56,18 @@
             "one": "Simple",
             "parts": "Compound"
           }
+        },
+        "head": {
+          "title": "Head"
+        },
+        "trunk": {
+          "title": "Trunk"
+        },
+        "legs": {
+          "title": "Legs"
+        },
+        "foot": {
+          "title": "Foot"
         }
       }
     },

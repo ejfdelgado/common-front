@@ -56,6 +56,18 @@
             "one": "Sencillo",
             "parts": "Compuesto"
           }
+        },
+        "head": {
+          "title": "Cabeza"
+        },
+        "trunk": {
+          "title": "Tronco"
+        },
+        "legs": {
+          "title": "Piernas"
+        },
+        "foot": {
+          "title": "Pies"
         }
       }
     },
