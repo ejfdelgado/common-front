@@ -231,7 +231,6 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   }
 
   async loadCharacter(detail: CharacterSpec, forceReload: boolean = false) {
-    const autoAdd: boolean = true;
     let model3d = this.getObjectByName(detail.name);
     if (!model3d || forceReload) {
       const defaultAvatar = detail.mesh;
@@ -242,13 +241,7 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
               ? defaultAvatar.meshPath
               : MESH_OPTIONS[MESH_OPTIONS_DEFAULT].value,
           );
-          await this.addAvatar(
-            bucketPath, 
-            this.camera, 
-            this.renderer, 
-            this.orbitals, 
-            detail.name,
-          );
+          await this.addAvatar(bucketPath, this.camera, this.renderer, this.orbitals, detail.name);
         } else if (defaultAvatar.type == 'PARTS') {
           if (!defaultAvatar.parts) {
             throw new Error('Malformed avatar parts');

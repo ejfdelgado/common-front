@@ -759,7 +759,7 @@ export abstract class SceneWithAvatar extends THREE.Scene {
 
         const object = this.mergeAvatarParts(all);
         object.name = typeof name == 'string' ? name : AVATAR_NAME;
-        const old = this.getObjectByName(AVATAR_NAME);
+        const old = this.getObjectByName(object.name);
         if (old) {
           this.remove(old);
         }
