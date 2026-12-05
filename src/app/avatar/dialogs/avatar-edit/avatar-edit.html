@@ -18,7 +18,7 @@
                     <app-photo-gallery [gallery]="gallery" (currentImage)="selectItem($event)"></app-photo-gallery>
                     @if (selectedMeshPath == 'custom') {
                     <app-file-field [label]="'popup.avatar.tabs.general.file.label' | translate : 'avatar' | async"
-                        [config]="filePickerConfig" [(ngModel)]="customLoadedMesh"></app-file-field>
+                        [config]="filePickerConfig" formControlName="customLoadedMesh"></app-file-field>
                     }
                 </div>
             </form>
@@ -31,12 +31,6 @@
         <mat-icon>close</mat-icon>
         {{ "buttons.cancel" | translate : "general" | async }}
     </button>
-
-    <button mat-button (click)="deleteModel()">
-        <mat-icon>delete</mat-icon>
-        {{ "buttons.delete" | translate : "general" | async }}
-    </button>
-
     <button mat-flat-button color="primary" (click)="save()" [disabled]="saving">
         <mat-icon>check</mat-icon>
         {{ "buttons.save" | translate : "general" | async }}

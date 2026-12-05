@@ -24,10 +24,12 @@ import { ConfirmDialogService } from 'src/app/services/confirm-dialog.service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { translateSelectOptions } from 'src/app/tools/SelectOptionUtils';
+import { TranslateService } from 'src/app/services/translate.service';
 
 const TYPE_OPTIONS: SelectOptionString[] = [
-  { label: '', label_key: 'popup.avatar.tabs.general.types.one', value: 'ONE' },
-  { label: '', label_key: 'popup.avatar.tabs.general.types.parts', value: 'PARTS' },
+  { label: '', label_key: 'one', value: 'ONE' },
+  { label: '', label_key: 'parts', value: 'PARTS' },
 ];
 
 @Component({
@@ -59,7 +61,6 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
   private keydownSub: Subscription;
   gallery: ImageGalleryType[] = [];
   selectedMeshPath: string | null;
-  customLoadedMesh: string | null = null;
   avatarForm: FormGroup;
   filePickerConfig: FileDetailDataType = {
     template:
@@ -76,11 +77,13 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
     public confirmSrv: ConfirmDialogService,
     public cdr: ChangeDetectorRef,
     private fb: FormBuilder,
+    public translateSrv: TranslateService,
   ) {
     this.selectedMeshPath = data.meshPath ?? null;
+    let customLoadedMesh: string | null = null;
     if (this.isCustomMeshPath(this.selectedMeshPath)) {
       this.selectedMeshPath = 'custom';
-      this.customLoadedMesh = data.meshPath ? data.meshPath : null;
+      customLoadedMesh = data.meshPath ? data.meshPath : null;
     } else if (this.selectedMeshPath == null) {
       this.selectedMeshPath = 'none';
     }
@@ -101,7 +104,16 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
 
     this.avatarForm = this.fb.group({
       type: [data.type ?? 'ONE'],
+      customLoadedMesh: [customLoadedMesh],
     });
+
+    translateSelectOptions(
+      'avatar',
+      this.typeOptions,
+      this.cdr,
+      this.translateSrv,
+      'popup.avatar.tabs.general.types.',
+    );
   }
 
   isCustomMeshPath(meshPath: string | null) {
@@ -147,8 +159,8 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
     this.data.type = avatarValue.type;
 
     if (this.selectedMeshPath == 'custom') {
-      if (this.customLoadedMesh != null) {
-        this.data.meshPath = this.customLoadedMesh;
+      if (avatarValue.customLoadedMesh != null) {
+        this.data.meshPath = avatarValue.customLoadedMesh;
       }
     } else if (this.selectedMeshPath == 'none') {
       this.data.meshPath = null;
@@ -168,18 +180,5 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
 
   selectItem(item: ImageGalleryType) {
     this.selectedMeshPath = item.id;
-  }
-
-  async deleteModel() {
-    const confirm = await this.confirmSrv.confirm({
-      title: 'Está seguro?',
-      message: 'Al borrar no se podrá deshacer',
-    });
-    if (!confirm) {
-      return;
-    }
-    this.selectedMeshPath = null;
-    this.customLoadedMesh = null;
-    this.cdr.detectChanges();
   }
 }
