@@ -216,9 +216,23 @@ export interface CharacterSpec {
   animations: { [key: string]: AnimationSpecType };
 }
 
+export interface AvatarPart {
+  id: string;
+  label: string;
+  meshPath: string;
+  preview: string;
+}
+
 export interface AvatarModel {
   meshPath?: string | null;
   texturePath?: string;
+  type?: 'PARTS' | 'ONE',
+  parts?: {
+    headMeshPath: string,
+    trunkMeshPath: string,
+    legsMeshPath: string,
+    footMeshPath: string,
+  }
 }
 
 export interface AvatarStoredDataType extends AssistantDataType {

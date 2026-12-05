@@ -1,130 +1,194 @@
-import { SelectOptionString } from "./fieldsTypes";
-import { FeatureObjectAssetSet } from "./WorldAvatar";
+import { SelectOptionString } from './fieldsTypes';
+import { AvatarPart, FeatureObjectAssetSet } from './WorldAvatar';
 
-const BUCKET_ROOT = "https://storage.googleapis.com/pro-ejflab-assets/avatar_assets/";
+const BUCKET_ROOT = 'https://storage.googleapis.com/pro-ejflab-assets/avatar_assets/';
 
 // https://storage.googleapis.com/pro-ejflab-assets/avatar_assets/avatar_meshes/
 export const MESH_OPTIONS: SelectOptionString[] = [
-    { label: 'None', value: "none" },// 0
-    { label: 'Custom', value: "custom" },// 1
-    { label: 'Huesos', value: "esqueleto009_1_web.glb" },// 2
-    { label: 'Bruno', value: "skeleton_male_dog_joined3_better01.glb" },// 3
-    { label: 'Brenda', value: "female_dog_joined_3.glb" },// 4
-    //{ label: 'Tigresa', value: "tigresa009_1_web.glb" },
-    //{ label: 'Coco', value: "cocodrilo009_1_web.glb" },
-    //{ label: 'Bender', value: "bender2_web.glb" },
-    //{ label: 'Steve', value: "steve_raw_web.glb" },
-    //{ label: 'Star Wars', value: "starwars_decimate_web.glb" },
+  { label: 'None', value: 'none' }, // 0
+  { label: 'Custom', value: 'custom' }, // 1
+  { label: 'Huesos', value: 'esqueleto009_1_web.glb' }, // 2
+  { label: 'Bruno', value: 'skeleton_male_dog_joined3_better01.glb' }, // 3
+  { label: 'Brenda', value: 'female_dog_joined_3.glb' }, // 4
+  //{ label: 'Tigresa', value: "tigresa009_1_web.glb" },
+  //{ label: 'Coco', value: "cocodrilo009_1_web.glb" },
+  //{ label: 'Bender', value: "bender2_web.glb" },
+  //{ label: 'Steve', value: "steve_raw_web.glb" },
+  //{ label: 'Star Wars', value: "starwars_decimate_web.glb" },
 ];
 
 export const MESH_OPTIONS_DEFAULT = 2;
 
-export const MESH_PREVIEW: {[key: string]: string} = {
-    "tigresa009_1_web.glb": "avatar_assets/avatar_meshes/preview/tigresa.jpg",
-    "cocodrilo009_1_web.glb": "avatar_assets/avatar_meshes/preview/coco.jpg",
-    "esqueleto009_1_web.glb": "avatar_assets/avatar_meshes/preview/esqueleto.png",
-    "skeleton_male_dog_joined3_better01.glb": "avatar_assets/avatar_meshes/preview/mini_boy-dog.png",
-    "female_dog_joined_3.glb": "avatar_assets/avatar_meshes/preview/female-dog.png",
-    "custom": "avatar_assets/avatar_meshes/preview/nn.png",
-    "none": "avatar_assets/avatar_meshes/preview/none.png",
+export const MESH_PREVIEW: { [key: string]: string } = {
+  'tigresa009_1_web.glb': 'avatar_assets/avatar_meshes/preview/tigresa.jpg',
+  'cocodrilo009_1_web.glb': 'avatar_assets/avatar_meshes/preview/coco.jpg',
+  'esqueleto009_1_web.glb': 'avatar_assets/avatar_meshes/preview/esqueleto.png',
+  'skeleton_male_dog_joined3_better01.glb': 'avatar_assets/avatar_meshes/preview/mini_boy-dog.png',
+  'female_dog_joined_3.glb': 'avatar_assets/avatar_meshes/preview/female-dog.png',
+  custom: 'avatar_assets/avatar_meshes/preview/nn.png',
+  none: 'avatar_assets/avatar_meshes/preview/none.png',
 };
 
-export type ABCDType = "cube" | "futbol" | "fruits" | "minecraft";
+export const AVATAR_PARTS: {
+  head: AvatarPart[];
+  trunk: AvatarPart[];
+  legs: AvatarPart[];
+  foot: AvatarPart[];
+} = {
+  head: [
+    {
+      id: 'female_cat',
+      label: 'Female Cat',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_head/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_cat_head/gallery.png',
+    },
+    {
+      id: 'female_cat_grey',
+      label: 'Female Cat Grey',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_head_grey/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_cat_head_grey/gallery.png',
+    },
+  ],
+  trunk: [
+    {
+      id: 'female_cat',
+      label: 'Female Cat',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_trunk/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_cat_trunk/gallery.png',
+    },
+    {
+      id: 'female_cat_grey',
+      label: 'Female Cat Grey',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_trunk_grey/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_cat_trunk_grey/gallery.png',
+    },
+  ],
+  legs: [
+    {
+      id: 'female_cat',
+      label: 'Female Cat',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_legs/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_cat_legs/gallery.png',
+    },
+    {
+      id: 'female_cat_grey',
+      label: 'Female Cat Grey',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_legs_grey/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_cat_legs_grey/gallery.png',
+    },
+  ],
+  foot: [
+    {
+      id: 'female_cat',
+      label: 'Female Cat',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_foot/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_cat_foot/gallery.png',
+    },
+    {
+      id: 'female_cat_grey',
+      label: 'Female Cat Grey',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_foot_grey/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_cat_foot_grey/gallery.png',
+    },
+  ],
+};
+
+export type ABCDType = 'cube' | 'futbol' | 'fruits' | 'minecraft';
 
 export const ABCDSet: FeatureObjectAssetSet = {
-    name: "abcd",
-    set: [
+  name: 'abcd',
+  set: [
+    {
+      name: 'cube',
+      objects: [
         {
-            name: "cube",
-            objects: [
-                {
-                    name: "cube_a",
-                    meshUrl: BUCKET_ROOT + "accessories/cube001.glb",
-                    diffuseUrl: BUCKET_ROOT + "accessories/textures/a_cube.jpg"
-                },
-                {
-                    name: "cube_b",
-                    meshUrl: BUCKET_ROOT + "accessories/cube001.glb",
-                    diffuseUrl: BUCKET_ROOT + "accessories/textures/b_cube3.jpg"
-                },
-                {
-                    name: "cube_c",
-                    meshUrl: BUCKET_ROOT + "accessories/cube001.glb",
-                    diffuseUrl: BUCKET_ROOT + "accessories/textures/c_cube.jpg"
-                },
-                {
-                    name: "cube_d",
-                    meshUrl: BUCKET_ROOT + "accessories/cube001.glb",
-                    diffuseUrl: BUCKET_ROOT + "accessories/textures/d_cube.jpg"
-                }
-            ],
+          name: 'cube_a',
+          meshUrl: BUCKET_ROOT + 'accessories/cube001.glb',
+          diffuseUrl: BUCKET_ROOT + 'accessories/textures/a_cube.jpg',
         },
         {
-            name: "futbol",
-            objects: [
-                {
-                    name: "cube_a",
-                    meshUrl: BUCKET_ROOT + "accessories/ball_web.glb",
-                    diffuseUrl: BUCKET_ROOT + "accessories/textures/a_ball.jpg"
-                },
-                {
-                    name: "cube_b",
-                    meshUrl: BUCKET_ROOT + "accessories/ball_web.glb",
-                    diffuseUrl: BUCKET_ROOT + "accessories/textures/b_ball.jpg"
-                },
-                {
-                    name: "cube_c",
-                    meshUrl: BUCKET_ROOT + "accessories/ball_web.glb",
-                    diffuseUrl: BUCKET_ROOT + "accessories/textures/c_ball.jpg"
-                },
-                {
-                    name: "cube_d",
-                    meshUrl: BUCKET_ROOT + "accessories/ball_web.glb",
-                    diffuseUrl: BUCKET_ROOT + "accessories/textures/d_ball.jpg"
-                }
-            ],
+          name: 'cube_b',
+          meshUrl: BUCKET_ROOT + 'accessories/cube001.glb',
+          diffuseUrl: BUCKET_ROOT + 'accessories/textures/b_cube3.jpg',
         },
         {
-            name: "fruits",
-            objects: [
-                {
-                    name: "cube_a",
-                    meshUrl: BUCKET_ROOT + "accessories/apple_web.glb"
-                },
-                {
-                    name: "cube_b",
-                    meshUrl: BUCKET_ROOT + "accessories/banana_web2.glb"
-                },
-                {
-                    name: "cube_c",
-                    meshUrl: BUCKET_ROOT + "accessories/mora_web.glb"
-                },
-                {
-                    name: "cube_d",
-                    meshUrl: BUCKET_ROOT + "accessories/pinia_web.glb"
-                }
-            ],
+          name: 'cube_c',
+          meshUrl: BUCKET_ROOT + 'accessories/cube001.glb',
+          diffuseUrl: BUCKET_ROOT + 'accessories/textures/c_cube.jpg',
         },
         {
-            name: "minecraft",
-            objects: [
-                {
-                    name: "cube_a",
-                    meshUrl: BUCKET_ROOT + "accessories/mine01_1.glb"
-                },
-                {
-                    name: "cube_b",
-                    meshUrl: BUCKET_ROOT + "accessories/mine02_1.glb"
-                },
-                {
-                    name: "cube_c",
-                    meshUrl: BUCKET_ROOT + "accessories/mine03_1.glb"
-                },
-                {
-                    name: "cube_d",
-                    meshUrl: BUCKET_ROOT + "accessories/mine04_1.glb"
-                }
-            ],
-        }
-    ]
-}
+          name: 'cube_d',
+          meshUrl: BUCKET_ROOT + 'accessories/cube001.glb',
+          diffuseUrl: BUCKET_ROOT + 'accessories/textures/d_cube.jpg',
+        },
+      ],
+    },
+    {
+      name: 'futbol',
+      objects: [
+        {
+          name: 'cube_a',
+          meshUrl: BUCKET_ROOT + 'accessories/ball_web.glb',
+          diffuseUrl: BUCKET_ROOT + 'accessories/textures/a_ball.jpg',
+        },
+        {
+          name: 'cube_b',
+          meshUrl: BUCKET_ROOT + 'accessories/ball_web.glb',
+          diffuseUrl: BUCKET_ROOT + 'accessories/textures/b_ball.jpg',
+        },
+        {
+          name: 'cube_c',
+          meshUrl: BUCKET_ROOT + 'accessories/ball_web.glb',
+          diffuseUrl: BUCKET_ROOT + 'accessories/textures/c_ball.jpg',
+        },
+        {
+          name: 'cube_d',
+          meshUrl: BUCKET_ROOT + 'accessories/ball_web.glb',
+          diffuseUrl: BUCKET_ROOT + 'accessories/textures/d_ball.jpg',
+        },
+      ],
+    },
+    {
+      name: 'fruits',
+      objects: [
+        {
+          name: 'cube_a',
+          meshUrl: BUCKET_ROOT + 'accessories/apple_web.glb',
+        },
+        {
+          name: 'cube_b',
+          meshUrl: BUCKET_ROOT + 'accessories/banana_web2.glb',
+        },
+        {
+          name: 'cube_c',
+          meshUrl: BUCKET_ROOT + 'accessories/mora_web.glb',
+        },
+        {
+          name: 'cube_d',
+          meshUrl: BUCKET_ROOT + 'accessories/pinia_web.glb',
+        },
+      ],
+    },
+    {
+      name: 'minecraft',
+      objects: [
+        {
+          name: 'cube_a',
+          meshUrl: BUCKET_ROOT + 'accessories/mine01_1.glb',
+        },
+        {
+          name: 'cube_b',
+          meshUrl: BUCKET_ROOT + 'accessories/mine02_1.glb',
+        },
+        {
+          name: 'cube_c',
+          meshUrl: BUCKET_ROOT + 'accessories/mine03_1.glb',
+        },
+        {
+          name: 'cube_d',
+          meshUrl: BUCKET_ROOT + 'accessories/mine04_1.glb',
+        },
+      ],
+    },
+  ],
+};
