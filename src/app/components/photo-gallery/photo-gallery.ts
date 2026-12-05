@@ -30,10 +30,13 @@ export class PhotoGallery extends CommonComponent {
   @Input() mode: "full" | "embedded" = "embedded";
   @Input() height: string = "400px";
   @Input() thumbnailType: ImageTypeData = "thumbnail";
+  @Input() autoSelect: boolean = false;
   @Input()
   set gallery(value: ImageGalleryType[]) {
     this._gallery = value;
-    this.gotTo(0);
+    if (this.autoSelect) {
+      this.gotTo(0);
+    }
   }
   get gallery() {
     return this._gallery;

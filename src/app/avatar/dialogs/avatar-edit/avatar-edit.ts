@@ -1,4 +1,11 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Inject, OnDestroy, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  Inject,
+  OnDestroy,
+  ViewChild,
+} from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -59,6 +66,8 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
     if (this.isCustomMeshPath(this.selectedMeshPath)) {
       this.selectedMeshPath = 'custom';
       this.customLoadedMesh = data.meshPath ? data.meshPath : null;
+    } else if (this.selectedMeshPath == null) {
+      this.selectedMeshPath = 'none';
     }
     this.keydownSub = this.dialogRef.keydownEvents().subscribe((event) => {
       if (event.key === 'Escape') {
@@ -77,7 +86,7 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
   }
 
   isCustomMeshPath(meshPath: string | null) {
-    if (typeof meshPath !== "string") {
+    if (typeof meshPath !== 'string') {
       return false;
     }
     const found = MESH_OPTIONS.find((el) => el.value == meshPath);
@@ -86,9 +95,14 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     // Preselect the current mesh; deferred to avoid ExpressionChangedAfterItHasBeenChecked
-    const initial = this.data.meshPath;
+    const initial = this.selectedMeshPath;
     if (initial) {
-      setTimeout(() => this.photoGallery?.gotToId(initial));
+      setTimeout(() => {
+        const gallery = this.photoGallery;
+        if (gallery) {
+          gallery.gotToId(initial);
+        }
+      });
     }
   }
 
@@ -112,6 +126,8 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
       if (this.customLoadedMesh != null) {
         this.data.meshPath = this.customLoadedMesh;
       }
+    } else if (this.selectedMeshPath == 'none') {
+      this.data.meshPath = null;
     } else {
       this.data.meshPath = this.selectedMeshPath ?? null;
     }
@@ -127,6 +143,7 @@ export class AvatarEditComponent implements AfterViewInit, OnDestroy {
   }
 
   selectItem(item: ImageGalleryType) {
+    console.log(`selectItem = ${item.id}`);
     this.selectedMeshPath = item.id;
   }
 
