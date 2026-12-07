@@ -93,6 +93,22 @@ export class DynamicVariableSelectorComponent implements ControlValueAccessor {
         this.update({ constant });
     }
 
+    // JSON.stringify of the value found at the selected path inside json
+    previewValue(): string {
+        const path = this.value.variable;
+        if (!path) {
+            return '';
+        }
+        let current: any = this.json;
+        for (const key of path.split('.')) {
+            if (current === null || typeof current !== 'object' || !(key in current)) {
+                return 'undefined';
+            }
+            current = current[key];
+        }
+        return JSON.stringify(current);
+    }
+
     changeVariable(variable: string | null) {
         this.update({ variable: variable ?? '' });
         this.onTouched();

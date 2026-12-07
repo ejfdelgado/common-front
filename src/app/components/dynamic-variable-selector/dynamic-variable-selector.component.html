@@ -14,4 +14,7 @@
             [placeholder]="placeholder" [disabled]="disabled"></json-leaf-editor>
         }
     </div>
+    @if (value.type == 'VAR') {
+    <div class="value_preview" [title]="previewValue()">{{ previewValue() }}</div>
+    }
 </div>
