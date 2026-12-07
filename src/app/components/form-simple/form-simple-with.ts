@@ -34,6 +34,7 @@ import { AsyncPipe, CommonModule } from '@angular/common';
 import { JsonEditorComponent } from '@components/json-editor/json-editor.component';
 import { JsonPathEditorComponent } from '@components/json-path-editor/json-path-editor.component';
 import { DynamicVariableSelectorComponent } from '@components/dynamic-variable-selector/dynamic-variable-selector.component';
+import { ConditionEditorComponent } from '@components/condition-editor/condition-editor.component';
 import { CameraPicker } from '@components/fields/camera-picker/camera-picker';
 import { MicPicker } from '@components/fields/mic-picker/mic-picker';
 import { SliderComponent } from '@components/fields/slider/slider';
@@ -63,6 +64,7 @@ import { TranslatePipe } from 'src/app/pipes/translate.pipe';
     JsonEditorComponent,
     JsonPathEditorComponent,
     DynamicVariableSelectorComponent,
+    ConditionEditorComponent,
     CameraPicker,
     MicPicker,
     SliderComponent,

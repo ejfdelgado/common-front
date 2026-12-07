@@ -14,6 +14,7 @@ import { JsonPathEditorComponent } from '@components/json-path-editor/json-path-
 import { JsonLeafEditorComponent } from '@components/json-editor/json-leaf-editor/json-leaf-editor.component';
 import { JSON_LEAF_TYPES } from '@components/json-editor/json-value-tools';
 import { DynamicVariableRef, DynamicVariableType, VARIABLE_TYPE } from 'types/DynamicVariables';
+import { resolveJsonPath, stringifyValue } from './dynamic-variable-tools';
 
 @Component({
     selector: 'dynamic-variable-selector',
@@ -99,14 +100,7 @@ export class DynamicVariableSelectorComponent implements ControlValueAccessor {
         if (!path) {
             return '';
         }
-        let current: any = this.json;
-        for (const key of path.split('.')) {
-            if (current === null || typeof current !== 'object' || !(key in current)) {
-                return 'undefined';
-            }
-            current = current[key];
-        }
-        return JSON.stringify(current);
+        return stringifyValue(resolveJsonPath(this.json, path));
     }
 
     changeVariable(variable: string | null) {

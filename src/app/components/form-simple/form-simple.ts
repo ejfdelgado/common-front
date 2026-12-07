@@ -14,6 +14,7 @@ import {
   FieldJSONPathDataType,
   FieldJSONPathDetailDataType,
   FieldDynamicVariableDataType,
+  FieldConditionDataType,
   FieldSelectDataType,
   FieldSelectDetailDataType,
   FieldToggleDataType,
@@ -224,6 +225,14 @@ export abstract class FormSimple implements DifferedStore {
 
   getDynamicVariableSource(el: FieldDataType): any {
     return this.resolveJsonSource(this.castDynamicVariableType(el).dynamicVariable);
+  }
+
+  castConditionType(el: FieldDataType): FieldConditionDataType {
+    return (el as FieldConditionDataType);
+  }
+
+  getConditionSource(el: FieldDataType): any {
+    return this.resolveJsonSource(this.castConditionType(el).condition);
   }
 
   castChipType(el: FieldDataType): ChipDataType {

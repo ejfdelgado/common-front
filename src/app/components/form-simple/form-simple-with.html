@@ -91,6 +91,9 @@
         } @else if (field.type=='dynamic_variable') {
         <dynamic-variable-selector [formControl]="formControlMap[field.key]" [json]="getDynamicVariableSource(field)"
             [placeholder]="field.label | translate : languageFolder | async"></dynamic-variable-selector>
+        } @else if (field.type=='condition') {
+        <app-condition-editor [formControl]="formControlMap[field.key]" [json]="getConditionSource(field)"
+            [placeholder]="field.label | translate : languageFolder | async"></app-condition-editor>
         }
         }
     </div>

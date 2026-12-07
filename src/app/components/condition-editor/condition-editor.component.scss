@@ -1,0 +1,43 @@
+.condition-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.condition_label {
+    color: gray;
+    font-size: 0.9em;
+}
+
+.condition_row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.operand {
+    flex: 1;
+    min-width: 250px;
+}
+
+.condition_type {
+    padding: 5px;
+    border-radius: 5px;
+    border: 1px solid gray;
+    font-weight: bold;
+}
+
+.condition_result {
+    flex: none;
+    cursor: default;
+}
+
+.condition_result.is_true {
+    color: rgb(46, 160, 67);
+}
+
+.condition_result.is_false {
+    color: rgb(218, 54, 51);
+}

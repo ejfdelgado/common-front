@@ -1,0 +1,23 @@
+<div class="condition-editor">
+    @if (placeholder) {
+    <div class="condition_label">{{ placeholder }}</div>
+    }
+    <div class="condition_row">
+        <dynamic-variable-selector class="operand operand_a" [ngModel]="value.a" (ngModelChange)="changeA($event)"
+            [json]="json" placeholder="A" [disabled]="disabled"></dynamic-variable-selector>
+
+        <select class="condition_type" [ngModel]="value.type" (ngModelChange)="changeType($event)"
+            [disabled]="disabled">
+            @for (option of conditionTypes; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+            }
+        </select>
+
+        <dynamic-variable-selector class="operand operand_b" [ngModel]="value.b" (ngModelChange)="changeB($event)"
+            [json]="json" placeholder="B" [disabled]="disabled"></dynamic-variable-selector>
+
+        <mat-icon class="condition_result" [ngClass]="isTrue() ? 'is_true' : 'is_false'" [title]="resultDetail()">
+            {{ isTrue() ? 'check_circle' : 'cancel' }}
+        </mat-icon>
+    </div>
+</div>
