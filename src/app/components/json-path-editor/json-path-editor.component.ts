@@ -1,4 +1,5 @@
 import {
+    ChangeDetectorRef,
     Component,
     Input,
     forwardRef
@@ -41,7 +42,10 @@ export class JsonPathEditorComponent implements ControlValueAccessor {
     onChange: any = () => { };
     onTouched: any = () => { };
 
-    constructor(private dialog: MatDialog) { }
+    constructor(
+        private dialog: MatDialog,
+        private cdr: ChangeDetectorRef,
+    ) { }
 
     writeValue(obj: any): void {
         this.value = typeof obj === 'string' && obj.length > 0 ? obj : null;
@@ -76,10 +80,15 @@ export class JsonPathEditorComponent implements ControlValueAccessor {
         dialogRef.afterClosed().subscribe((result: { path: string | null } | undefined) => {
             this.onTouched();
             if (!result) {
+                this.cdr.markForCheck();
                 return;
             }
             this.value = result.path;
             this.onChange(this.value);
+            // afterClosed runs outside any template event and the app is zoneless:
+            // mark this view and all its ancestors dirty so the next tick refreshes them
+            // (detectChanges would only refresh this subtree, leaving parents stale -> NG0100)
+            this.cdr.markForCheck();
         });
     }
 

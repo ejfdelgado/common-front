@@ -119,7 +119,13 @@ export class Index implements AfterViewInit {
   ];
   model: FlatJsonDataType = {
     "gallery": [],
-    "raw": null,
+    "raw": {
+      "person": {
+        "name": "Edgar",
+        "age": 41,
+        "profession": "Engineer"
+      }
+    },
     "camera": null,
   };
 

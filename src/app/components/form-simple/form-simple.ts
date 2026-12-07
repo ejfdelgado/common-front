@@ -22,6 +22,9 @@ import {
   SliderDataType
 } from 'types/fieldsTypes';
 
+// Shared empty json so template bindings keep a stable reference (avoids NG0100)
+const EMPTY_JSON = Object.freeze({});
+
 export type FlatJsonDataType = { [key: string]: any };
 
 export type ChangeFieldType = {
@@ -200,11 +203,11 @@ export abstract class FormSimple implements DifferedStore {
 
   // Json to pick the path from: the live value of the referenced field (jsonKey) or the static json
   getJsonPathSource(el: FieldDataType): any {
-    const detail = this.castJSONPathType(el).jsonPath ?? {};
+    const detail = this.castJSONPathType(el).jsonPath ?? EMPTY_JSON as any;
     if (detail.jsonKey && detail.jsonKey in this.formControlMap) {
-      return this.formControlMap[detail.jsonKey].value ?? {};
+      return this.formControlMap[detail.jsonKey].value ?? EMPTY_JSON;
     }
-    return detail.json ?? {};
+    return detail.json ?? EMPTY_JSON;
   }
 
   castChipType(el: FieldDataType): ChipDataType {
