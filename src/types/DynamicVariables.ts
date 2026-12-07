@@ -12,3 +12,19 @@ export interface DynamicVariableRef {
     constant: any;
     variable: string;
 }
+
+export const CONDITION_TYPE: SelectOptionString[] = [
+    { label: '==', value: '==' },
+    { label: '>', value: '>' },
+    { label: '>=', value: '>=' },
+    { label: '<', value: '<' },
+    { label: '<=', value: '<=' },
+];
+
+export type ConditionType = "==" | ">" | ">=" | "<" | "<=";
+
+export interface ConditionDataType {
+    a: DynamicVariableRef,
+    type: ConditionType,
+    b: DynamicVariableRef,
+}
