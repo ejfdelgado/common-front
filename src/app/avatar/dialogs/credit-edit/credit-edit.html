@@ -1,0 +1,78 @@
+<h2 mat-dialog-title>{{ "popup.credits.edit_title" | translate : "avatar" | async }}</h2>
+
+<mat-dialog-content class="dialog_content text_size_x2">
+    <form [formGroup]="generalForm" class="tab_content">
+        <div formArrayName="credits" class="credit_list">
+            @for (creditGroup of credits.controls; track creditGroup; let creditIndex = $index) {
+            <mat-card class="step_card" [formGroupName]="creditIndex">
+                <mat-card-header class="mat_car_header_title_centered">
+                    <mat-card-title class="step_title highligted_text">
+                        <span>{{ "popup.credits.item_prefix" | translate : "avatar" | async }} {{ creditIndex + 1 }}</span>
+                    </mat-card-title>
+                    <div class="full_width"></div>
+                    @if (creditIndex != (credits.controls.length - 1)) {
+                    <button mat-icon-button color="warn" type="button"
+                        [matTooltip]="('popup.credits.tooltip.move_down' | translate : 'avatar' | async) ?? ''"
+                        (click)="moveCreditDown(creditIndex)">
+                        <mat-icon>keyboard_double_arrow_down</mat-icon>
+                    </button>
+                    }
+                    @if (creditIndex > 0) {
+                    <button mat-icon-button color="warn" type="button"
+                        [matTooltip]="('popup.credits.tooltip.move_up' | translate : 'avatar' | async) ?? ''"
+                        (click)="moveCreditUp(creditIndex)">
+                        <mat-icon>keyboard_double_arrow_up</mat-icon>
+                    </button>
+                    }
+                    <button mat-icon-button color="warn" type="button"
+                        [matTooltip]="('popup.credits.tooltip.delete' | translate : 'avatar' | async) ?? ''"
+                        (click)="removeCredit(creditIndex)">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </mat-card-header>
+                <mat-card-content class="card_fields">
+                    <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+                        <mat-label>{{ "popup.credits.fields.title" | translate : "avatar" | async }}</mat-label>
+                        <input matInput formControlName="title" />
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+                        <mat-label>{{ "popup.credits.fields.author" | translate : "avatar" | async }}</mat-label>
+                        <input matInput formControlName="author" />
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+                        <mat-label>{{ "popup.credits.fields.source_url" | translate : "avatar" | async }}</mat-label>
+                        <input matInput type="url" formControlName="sourceUrl" />
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+                        <mat-label>{{ "popup.credits.fields.license" | translate : "avatar" | async }}</mat-label>
+                        <mat-select formControlName="licenseRights">
+                            @for (option of licenseOptions; track option.value) {
+                            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
+                </mat-card-content>
+            </mat-card>
+            } @empty {
+            <p class="empty_message">{{ "popup.credits.empty" | translate : "avatar" | async }}</p>
+            }
+        </div>
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions>
+    <button mat-flat-button color="primary" type="button" (click)="addCredit()">
+        <mat-icon>add</mat-icon>
+        {{ "buttons.add" | translate : "general" | async }}
+    </button>
+
+    <button mat-button (click)="cancel()">
+        <mat-icon>close</mat-icon>
+        {{ "buttons.cancel" | translate : "general" | async }}
+    </button>
+
+    <button mat-flat-button color="primary" (click)="save()">
+        <mat-icon>check</mat-icon>
+        {{ "buttons.save" | translate : "general" | async }}
+    </button>
+</mat-dialog-actions>

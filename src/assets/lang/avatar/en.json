@@ -6,6 +6,7 @@
   },
   "menu": {
     "friends": "Friends",
+    "credits": "Credits",
     "config": "Configuration",
     "camera": "Camera",
     "scenarios": "Scenarios",
@@ -247,6 +248,24 @@
             "ch_back": "Back"
           }
         }
+      }
+    },
+    "credits": {
+      "edit_title": "Edit credits",
+      "show_title": "Credits",
+      "item_prefix": "Credit",
+      "by": "By",
+      "empty": "There are no credits yet",
+      "tooltip": {
+        "move_down": "Move down",
+        "move_up": "Move up",
+        "delete": "Delete credit"
+      },
+      "fields": {
+        "title": "Title",
+        "author": "Author",
+        "source_url": "Source URL",
+        "license": "License"
       }
     },
     "world": {

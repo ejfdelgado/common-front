@@ -22,6 +22,8 @@ import { PerformanceEditComponent } from '../avatar/dialogs/performance-edit/per
 import { sortify } from 'ejfdelgado-common-ts';
 import { MESH_OPTIONS } from 'src/types/WorldAvatarLibrary';
 import { readMyAvatar } from '../avatar/utils/AvatarUtilities';
+import { CreditEditComponent } from '../avatar/dialogs/credit-edit/credit-edit';
+import { CreditShowComponent } from '../avatar/dialogs/credit-show/credit-show';
 
 @Injectable({
   providedIn: 'root',
@@ -144,16 +146,17 @@ export class AvatarService {
   }
 
   async editCredits(scenario: GameScenario): Promise<GameScenario | null> {
-    /*
     const dialogRef = this.dialog.open(CreditEditComponent, {
-      //width: '80vw',
       disableClose: true,
       data: JSON.parse(JSON.stringify(scenario)),
     });
     return firstValueFrom(dialogRef.afterClosed());
-    */
-   return null;
   }
 
-  async showCredits(scenario: GameScenario): Promise<void> {}
+  async showCredits(scenario: GameScenario): Promise<void> {
+    const dialogRef = this.dialog.open(CreditShowComponent, {
+      data: JSON.parse(JSON.stringify(scenario)),
+    });
+    await firstValueFrom(dialogRef.afterClosed());
+  }
 }

@@ -42,11 +42,13 @@ app-body-tracker {
   left: 25px;
   display: flex;
   flex-direction: column;
+  padding: 15px;
 }
 
-.leader_board_buton {
+.leader_board_button {
   font-size: 45px;
   line-height: 45px;
   cursor: pointer;
   display: inline;
+  padding-top: 15px;
 }

@@ -1,6 +1,18 @@
 import { SelectOptionString } from './fieldsTypes';
 
-export type LicenseRights = 'CC0' | 'PDM';
+export type LicenseRights =
+  | 'CC0'
+  | 'PDM'
+  | 'CCBY'
+  | 'CCBYSA'
+  | 'CCBYND'
+  | 'CCBYNC'
+  | 'CCBYNCSA'
+  | 'CCBYNCND'
+  | 'COL'
+  | 'ARR'
+  | 'SL'
+  | 'ESL';
 
 export const LICENSE_RIGHTS_SELECT_OPTIONS: SelectOptionString[] = [
   { label: 'Creative Commons Zero', value: 'CC0' },

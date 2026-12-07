@@ -213,4 +213,18 @@ export abstract class ComponentP2P extends ComponentBodyTracker {
   public async editPerformance() {
     return this.avatarSrv.editPerformance(this.performance);
   }
+
+  public async editCredits() {
+    if (this.scenario) {
+      return this.avatarSrv.editCredits(this.scenario);
+    }
+    return null;
+  }
+
+  public async showCredits() {
+    if (this.scenario) {
+      return this.avatarSrv.showCredits(this.scenario);
+    }
+    return null;
+  }
 }

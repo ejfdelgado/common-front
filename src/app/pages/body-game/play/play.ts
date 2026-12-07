@@ -242,6 +242,24 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
             this.openPermissions();
           },
         },
+        {
+          label: 'menu.credits',
+          translateFolder: 'avatar',
+          name: 'credits',
+          autovisible: true,
+          roles: ['logged', 'owner'],
+          isPlainIcon: true,
+          icon: '©️',
+          visible: false,
+          children: [],
+          callback: async () => {
+            this.emitToc();
+            const response = await this.trackerComponent.editCredits();
+            if (response) {
+              await this.saveAndApplyScenario(response);
+            }
+          },
+        },
       ],
     });
 
@@ -354,6 +372,10 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
   openLeaderBoard() {
     const { leaderBoardRoomId } = getRoomData();
     this.leaderBoardSrv.openDialog(leaderBoardRoomId);
+  }
+
+  openCredits() {
+    this.trackerComponent.showCredits();
   }
 
   getIframeSrc() {

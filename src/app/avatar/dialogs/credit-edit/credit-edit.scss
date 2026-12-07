@@ -1,0 +1,37 @@
+.full-width {
+    width: 100%;
+}
+
+.full_width {
+    flex: 1;
+}
+
+.dialog_content {
+    min-width: 500px;
+    max-width: 90vw;
+}
+
+.tab_content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 4px;
+}
+
+.credit_list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.card_fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px;
+}
+
+.empty_message {
+    text-align: center;
+    opacity: 0.7;
+}

@@ -6,7 +6,8 @@
         </div>
         <app-statusbar [config]="statusBarConfig" [title]="''"></app-statusbar>
         <div class="left_bottom_buttons">
-            <div class="leader_board_buton" (click)="openLeaderBoard()">🏆</div>
+            <div class="leader_board_button" (click)="openCredits()">©️</div>
+            <div class="leader_board_button" (click)="openLeaderBoard()">🏆</div>
         </div>
     </div>
     <div class="chat_button_parent" [ngClass]="{'invisible': isAssistantOpened}">

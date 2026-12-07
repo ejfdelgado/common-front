@@ -898,6 +898,8 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
     // Apply
     this.scenario.useComposer = data.useComposer;
     this.scenario.videoPreviewType = data.videoPreviewType;
+    // Credits
+    this.scenario.credits = data.credits;
   }
 
   async applyAvatarBeforeSave(data: AvatarModel) {
