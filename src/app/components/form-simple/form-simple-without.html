@@ -81,6 +81,9 @@
             [saveName]="getMD(field).saveName"></app-md-input>
         } @else if (field.type=='json_raw') {
         <json-editor [formControl]="formControlMap[field.key]" [placeholder]="field.label | translate : languageFolder | async"></json-editor>
+        } @else if (field.type=='json_path') {
+        <json-path-editor [formControl]="formControlMap[field.key]" [json]="getJsonPathSource(field)"
+            [placeholder]="field.label | translate : languageFolder | async"></json-path-editor>
         }
         }
     </div>

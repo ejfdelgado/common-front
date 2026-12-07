@@ -32,6 +32,7 @@ import { Subscription } from 'rxjs';
 import { MatSelectModule } from '@angular/material/select';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { JsonEditorComponent } from '@components/json-editor/json-editor.component';
+import { JsonPathEditorComponent } from '@components/json-path-editor/json-path-editor.component';
 import { CameraPicker } from '@components/fields/camera-picker/camera-picker';
 import { MicPicker } from '@components/fields/mic-picker/mic-picker';
 import { SliderComponent } from '@components/fields/slider/slider';
@@ -59,6 +60,7 @@ import { TranslatePipe } from 'src/app/pipes/translate.pipe';
     MDInput,
     MatSelectModule,
     JsonEditorComponent,
+    JsonPathEditorComponent,
     CameraPicker,
     MicPicker,
     SliderComponent,

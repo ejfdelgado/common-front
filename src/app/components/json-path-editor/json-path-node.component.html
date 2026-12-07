@@ -1,0 +1,64 @@
+<div class="node">
+    @if (isObject(node) || isArray(node)) {
+    @if (!isRoot()) {
+    <div class="header">
+        <button type="button" class="action_collapse rounded" (click)="toggle()" [ngClass]="{'collapsed': collapsed}">
+            <mat-icon class="action_open">add</mat-icon>
+            <mat-icon class="action_close">remove</mat-icon>
+        </button>
+    </div>
+    }
+
+    @if (!collapsed) {
+    <div class="children" [ngClass]="{'root': isRoot()}">
+        @if (isObject(node)) {
+        @for (k of objectKeys(); track k) {
+        <div class="row">
+            <div class="one_row" [ngClass]="{'in_selected_path': containsSelected(childPath(k))}">
+                @if (isPrimitive(node[k])) {
+                <label class="leaf">
+                    <input type="checkbox" [checked]="isSelected(k)"
+                        (change)="toggleLeaf(k, $any($event.target).checked)" />
+                    <span class="key">{{k}}</span>
+                    <span class="value" [title]="detectType(node[k])">{{previewValue(node[k])}}</span>
+                </label>
+                } @else {
+                <span class="key">{{k}}</span>
+                <span class="type">{{detectType(node[k])}}</span>
+                }
+            </div>
+            @if (isObject(node[k]) || isArray(node[k])) {
+            <json-path-node [node]="node[k]" [path]="childPath(k)" [selectedPath]="selectedPath"
+                (pathSelected)="pathSelected.emit($event)">
+            </json-path-node>
+            }
+        </div>
+        }
+        } @else {
+        @for (item of node; let i = $index; track i) {
+        <div class="row">
+            <div class="one_row" [ngClass]="{'in_selected_path': containsSelected(childPath(i))}">
+                @if (isPrimitive(item)) {
+                <label class="leaf">
+                    <input type="checkbox" [checked]="isSelected(i)"
+                        (change)="toggleLeaf(i, $any($event.target).checked)" />
+                    <span class="array_index">[ {{i}} ]</span>
+                    <span class="value" [title]="detectType(item)">{{previewValue(item)}}</span>
+                </label>
+                } @else {
+                <span class="array_index">[ {{i}} ]</span>
+                <span class="type">{{detectType(item)}}</span>
+                }
+            </div>
+            @if (isObject(item) || isArray(item)) {
+            <json-path-node [node]="item" [path]="childPath(i)" [selectedPath]="selectedPath"
+                (pathSelected)="pathSelected.emit($event)">
+            </json-path-node>
+            }
+        </div>
+        }
+        }
+    </div>
+    }
+    }
+</div>

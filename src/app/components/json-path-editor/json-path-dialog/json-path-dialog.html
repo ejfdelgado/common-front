@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>{{ data.title || 'Select a variable' }}</h2>
+<mat-dialog-content>
+    <div class="selected">{{ selectedPath || '-' }}</div>
+    <div class="tree">
+        <json-path-node [node]="data.json" [path]="''" [selectedPath]="selectedPath"
+            (pathSelected)="onSelect($event)">
+        </json-path-node>
+    </div>
+</mat-dialog-content>
+<mat-dialog-actions>
+    <button mat-flat-button (click)="accept()"><mat-icon>check</mat-icon>Accept</button>
+    <button mat-button (click)="close()"><mat-icon>close</mat-icon>Cancel</button>
+</mat-dialog-actions>

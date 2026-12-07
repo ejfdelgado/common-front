@@ -1,0 +1,18 @@
+mat-dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.selected {
+    font-family: monospace;
+    padding: 6px;
+    border-radius: 5px;
+    border: 1px solid gray;
+    word-break: break-all;
+}
+
+.tree {
+    max-height: 60vh;
+    overflow: auto;
+}

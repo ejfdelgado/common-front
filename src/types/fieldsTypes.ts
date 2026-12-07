@@ -21,6 +21,7 @@ export interface FieldDataType {
     | 'file'
     | 'json'
     | 'json_raw'
+    | 'json_path'
     | 'phone'
     | 'image-gallery'
     | 'camera-picker'
@@ -125,6 +126,20 @@ export interface FieldJSONDataType extends FieldDataType {
 
 export interface FieldJSONRawDataType extends FieldDataType {}
 
+// JSON path (picks the dot separated path of a leaf inside a json)
+
+export interface FieldJSONPathDataType extends FieldDataType {
+  jsonPath: FieldJSONPathDetailDataType;
+}
+
+export interface FieldJSONPathDetailDataType {
+  // Static json used to pick the path from
+  json?: any;
+  // Key of another field of the same form whose value is the json to pick from.
+  // When present and found, it takes precedence over json.
+  jsonKey?: string;
+}
+
 // Toggle
 
 export interface FieldToggleDataType extends FieldDataType {
@@ -152,6 +167,7 @@ export type AllFieldsDataType =
   | FieldImageDataType
   | FieldJSONDataType
   | FieldJSONRawDataType
+  | FieldJSONPathDataType
   | ChipDataType
   | ContenteditableDataType
   | MDDataType
@@ -166,6 +182,7 @@ export interface JSONDetailDataType extends TemplateDetailDataType {
     | FieldImageDataType
     | FieldJSONDataType
     | FieldJSONRawDataType
+    | FieldJSONPathDataType
     | ChipDataType
     | ContenteditableDataType
     | MDDataType

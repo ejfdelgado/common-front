@@ -1,0 +1,10 @@
+<div class="json-path-editor" [ngClass]="{'disabled': disabled}">
+  @if (value) {
+  <span class="path" [title]="value">{{ value }}</span>
+  } @else {
+  <span class="path placeholder">{{ placeholder || '-' }}</span>
+  }
+  @if (!disabled) {
+  <mat-icon class="edit_button" (click)="edit()">edit</mat-icon>
+  }
+</div>
