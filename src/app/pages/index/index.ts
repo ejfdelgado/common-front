@@ -94,6 +94,7 @@ export class Index implements AfterViewInit {
     },
     { label: "Raw", type: "json_raw", key: "raw", required: false },
     { label: "Raw path", type: "json_path", key: "rawPath", required: false, jsonPath: { jsonKey: "raw" } },
+    { label: "Raw variable", type: "dynamic_variable", key: "rawVariable", required: false, dynamicVariable: { jsonKey: "raw" } },
     { label: "Camera", type: "camera-picker", key: "camera", required: false },
     { label: "Mic", type: "mic-picker", key: "mic", required: false },
     /*

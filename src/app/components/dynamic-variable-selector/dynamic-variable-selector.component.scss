@@ -1,0 +1,17 @@
+.dynamic-variable-selector {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+}
+
+.type_select {
+    padding: 5px;
+    border-radius: 5px;
+    border: 1px solid gray;
+}
+
+.value_editor {
+    flex: 1;
+    min-width: 0;
+}

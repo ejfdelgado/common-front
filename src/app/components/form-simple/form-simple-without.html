@@ -84,6 +84,9 @@
         } @else if (field.type=='json_path') {
         <json-path-editor [formControl]="formControlMap[field.key]" [json]="getJsonPathSource(field)"
             [placeholder]="field.label | translate : languageFolder | async"></json-path-editor>
+        } @else if (field.type=='dynamic_variable') {
+        <dynamic-variable-selector [formControl]="formControlMap[field.key]" [json]="getDynamicVariableSource(field)"
+            [placeholder]="field.label | translate : languageFolder | async"></dynamic-variable-selector>
         }
         }
     </div>

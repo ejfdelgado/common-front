@@ -1,0 +1,28 @@
+.json-leaf-editor {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+}
+
+input:not([type=checkbox]),
+select {
+    padding: 6px;
+    border-radius: 5px;
+    border: 1px solid gray;
+}
+
+input:not([type=checkbox]) {
+    flex: 1;
+    min-width: 0;
+}
+
+select {
+    padding: 5px;
+}
+
+.null_value {
+    flex: 1;
+    color: gray;
+    font-style: italic;
+}

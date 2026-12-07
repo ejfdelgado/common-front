@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { AskNamePopUp } from './ask-name/ask-name';
 import { ConfirmDialogService } from '@services/confirm-dialog.service';
 import { normalizeName } from '@tools/fieldTools';
+import { coerceToJsonType, convertToJsonType, detectJsonType, JsonValueType } from './json-value-tools';
 
 @Component({
     selector: 'json-node',
@@ -55,32 +56,17 @@ export class JsonNodeComponent {
     }
 
     detectType(v: any) {
-        if (v === null) return "null";
-        if (Array.isArray(v)) return "array";
-        if (typeof v === "object") return "object";
-        return typeof v;
+        return detectJsonType(v);
     }
 
     updatePrimitive(container: any, key: any, value: any) {
-        const type = this.detectType(container[key]);
-        if (type === "number")
-            container[key] = Number(value);
-        else if (type === "boolean")
-            container[key] = value === 'true' || value === true;
-        else
-            container[key] = value;
+        container[key] = coerceToJsonType(this.detectType(container[key]), value);
         this.nodeChange.emit();
     }
 
     tempPrimitiveInArray: any = undefined;
     updatePrimitiveInArray(container: any, key: any, value: any) {
-        const type = this.detectType(container[key]);
-        if (type === "number")
-            this.tempPrimitiveInArray = Number(value);
-        else if (type === "boolean")
-            this.tempPrimitiveInArray = value === 'true' || value === true;
-        else
-            this.tempPrimitiveInArray = value;
+        this.tempPrimitiveInArray = coerceToJsonType(this.detectType(container[key]), value);
     }
     updatePrimitiveInArrayBlur(container: any, key: any) {
         if (this.tempPrimitiveInArray === undefined) {
@@ -150,28 +136,8 @@ export class JsonNodeComponent {
         this.nodeChange.emit();
     }
 
-    changeType(container: any, key: any, type: string) {
-        switch (type) {
-            case "string":
-                container[key] = [null, undefined].indexOf(container[key]) >= 0 ? "" : `${container[key]}`;
-                break;
-            case "number":
-                container[key] = isNaN(parseFloat(container[key])) ? 0 : parseFloat(container[key]);
-                break;
-            case "boolean":
-                container[key] = false;
-                break;
-            case "object":
-                container[key] = {};
-                break;
-            case "array":
-                container[key] = [];
-                break;
-            case "null":
-                container[key] = null;
-                break;
-        }
-
+    changeType(container: any, key: any, type: JsonValueType) {
+        container[key] = convertToJsonType(container[key], type);
         this.nodeChange.emit();
     }
 

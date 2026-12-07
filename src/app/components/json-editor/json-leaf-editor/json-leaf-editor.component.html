@@ -1,0 +1,25 @@
+<div class="json-leaf-editor">
+    @switch (detectType(value)) {
+    @case ("boolean") {
+    <input type="checkbox" [ngModel]="value" (ngModelChange)="updateValue($event)" (blur)="onTouched()"
+        [disabled]="disabled" />
+    }
+    @case ("number") {
+    <input type="number" [ngModel]="value" (ngModelChange)="updateValue($event)" (blur)="onTouched()"
+        [placeholder]="placeholder || ''" [disabled]="disabled" />
+    }
+    @case ("null") {
+    <span class="null_value">null</span>
+    }
+    @default {
+    <input [ngModel]="value" (ngModelChange)="updateValue($event)" (blur)="onTouched()"
+        [placeholder]="placeholder || ''" [disabled]="disabled" />
+    }
+    }
+
+    <select [ngModel]="detectType(value)" (ngModelChange)="changeType($event)" [disabled]="disabled">
+        @for (type of types; track type) {
+        <option [value]="type">{{type}}</option>
+        }
+    </select>
+</div>

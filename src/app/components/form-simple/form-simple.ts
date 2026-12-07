@@ -12,6 +12,8 @@ import {
   FieldImageDataType,
   FieldJSONDataType,
   FieldJSONPathDataType,
+  FieldJSONPathDetailDataType,
+  FieldDynamicVariableDataType,
   FieldSelectDataType,
   FieldSelectDetailDataType,
   FieldToggleDataType,
@@ -202,12 +204,26 @@ export abstract class FormSimple implements DifferedStore {
   }
 
   // Json to pick the path from: the live value of the referenced field (jsonKey) or the static json
-  getJsonPathSource(el: FieldDataType): any {
-    const detail = this.castJSONPathType(el).jsonPath ?? EMPTY_JSON as any;
+  private resolveJsonSource(detail?: FieldJSONPathDetailDataType): any {
+    if (!detail) {
+      return EMPTY_JSON;
+    }
     if (detail.jsonKey && detail.jsonKey in this.formControlMap) {
       return this.formControlMap[detail.jsonKey].value ?? EMPTY_JSON;
     }
     return detail.json ?? EMPTY_JSON;
+  }
+
+  getJsonPathSource(el: FieldDataType): any {
+    return this.resolveJsonSource(this.castJSONPathType(el).jsonPath);
+  }
+
+  castDynamicVariableType(el: FieldDataType): FieldDynamicVariableDataType {
+    return (el as FieldDynamicVariableDataType);
+  }
+
+  getDynamicVariableSource(el: FieldDataType): any {
+    return this.resolveJsonSource(this.castDynamicVariableType(el).dynamicVariable);
   }
 
   castChipType(el: FieldDataType): ChipDataType {

@@ -22,6 +22,7 @@ export interface FieldDataType {
     | 'json'
     | 'json_raw'
     | 'json_path'
+    | 'dynamic_variable'
     | 'phone'
     | 'image-gallery'
     | 'camera-picker'
@@ -132,6 +133,13 @@ export interface FieldJSONPathDataType extends FieldDataType {
   jsonPath: FieldJSONPathDetailDataType;
 }
 
+// Dynamic variable (DynamicVariableRef: a constant or a path inside a json)
+
+export interface FieldDynamicVariableDataType extends FieldDataType {
+  // Same source options as json_path: the json used to pick the path when type is VAR
+  dynamicVariable: FieldJSONPathDetailDataType;
+}
+
 export interface FieldJSONPathDetailDataType {
   // Static json used to pick the path from
   json?: any;
@@ -168,6 +176,7 @@ export type AllFieldsDataType =
   | FieldJSONDataType
   | FieldJSONRawDataType
   | FieldJSONPathDataType
+  | FieldDynamicVariableDataType
   | ChipDataType
   | ContenteditableDataType
   | MDDataType
@@ -183,6 +192,7 @@ export interface JSONDetailDataType extends TemplateDetailDataType {
     | FieldJSONDataType
     | FieldJSONRawDataType
     | FieldJSONPathDataType
+    | FieldDynamicVariableDataType
     | ChipDataType
     | ContenteditableDataType
     | MDDataType
