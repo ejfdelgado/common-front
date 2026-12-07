@@ -4,7 +4,6 @@ import { IndicatorService } from './indicator.service';
 import {
   AvatarModel,
   AvatarStoredDataType,
-  GameControllerEnum,
   GameMode,
   GameScenario,
   WorldAvatar,
@@ -143,4 +142,18 @@ export class AvatarService {
   async writeMyAvatar(avatar: AvatarModel) : Promise<void> {
     localStorage.setItem('MY_AVATAR', JSON.stringify(avatar));
   }
+
+  async editCredits(scenario: GameScenario): Promise<GameScenario | null> {
+    /*
+    const dialogRef = this.dialog.open(CreditEditComponent, {
+      //width: '80vw',
+      disableClose: true,
+      data: JSON.parse(JSON.stringify(scenario)),
+    });
+    return firstValueFrom(dialogRef.afterClosed());
+    */
+   return null;
+  }
+
+  async showCredits(scenario: GameScenario): Promise<void> {}
 }

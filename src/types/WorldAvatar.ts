@@ -1,4 +1,5 @@
 import { AnimationSpecType, AvatarLocationState, Point3D } from './BodyTypes';
+import { CopyRightCredit } from './Credits';
 import { SelectOptionBoolean, SelectOptionString } from './fieldsTypes';
 import { AssistantDataType } from './ragTypes';
 import { ABCDType } from './WorldAvatarLibrary';
@@ -115,6 +116,7 @@ export interface GameScenario {
   stepsConfig?: StepsConfig;
   steps?: GameStep[];
   dictionary?: { [key: string]: any };
+  credits?: CopyRightCredit[];
 }
 
 export interface GameMesh {
