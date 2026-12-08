@@ -126,6 +126,8 @@ export class JsonNodeComponent {
         }
         delete this.node[key];
         this.nodeChange.emit();
+        // Runs after an awaited dialog, outside any template event (zoneless app)
+        this.cdr.markForCheck();
     }
 
     addArrayItem() {

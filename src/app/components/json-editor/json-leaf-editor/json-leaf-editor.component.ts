@@ -94,7 +94,8 @@ export class JsonLeafEditorComponent implements ControlValueAccessor {
             title: this.placeholder,
         };
         const dialogRef = this.dialog.open(JsonNodeDialog, {
-            width: '600px',
+            width: '800px',
+            maxWidth: '95vw',
             autoFocus: false,
             data,
         });

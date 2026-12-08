@@ -61,6 +61,7 @@ button.rounded mat-icon {
 }
 
 .delete_button {
+    flex: none;
     color: var(--action_color);
     cursor: pointer;
 }
