@@ -1,15 +1,5 @@
 <div class="node">
     @if (isObject(node) || isArray(node)) {
-    @if (!isRoot()) {
-    <div class="header">
-        <button type="button" class="action_collapse rounded" (click)="toggle()" [ngClass]="{'collapsed': collapsed}">
-            <mat-icon class="action_open">add</mat-icon>
-            <mat-icon class="action_close">remove</mat-icon>
-        </button>
-    </div>
-    }
-
-    @if (!collapsed) {
     <div class="children" [ngClass]="{'root': isRoot()}">
         @if (isObject(node)) {
         @for (k of objectKeys(); track k) {
@@ -26,15 +16,17 @@
                 <label class="leaf">
                     <input type="checkbox" [checked]="isSelected(k)"
                         (change)="toggleLeaf(k, $any($event.target).checked)" />
+                    <ng-container *ngTemplateOutlet="collapseControl; context: { $implicit: k }"></ng-container>
                     <span class="key">{{k}}</span>
                     <span class="type">{{detectType(node[k])}}</span>
                 </label>
                 } @else {
+                <ng-container *ngTemplateOutlet="collapseControl; context: { $implicit: k }"></ng-container>
                 <span class="key">{{k}}</span>
                 <span class="type">{{detectType(node[k])}}</span>
                 }
             </div>
-            @if (isObject(node[k]) || isArray(node[k])) {
+            @if ((isObject(node[k]) || isArray(node[k])) && !isCollapsed(k)) {
             <json-path-node [node]="node[k]" [path]="childPath(k)" [selectedPath]="selectedPath"
                 [allowNonLeaf]="allowNonLeaf" (pathSelected)="pathSelected.emit($event)">
             </json-path-node>
@@ -56,15 +48,17 @@
                 <label class="leaf">
                     <input type="checkbox" [checked]="isSelected(i)"
                         (change)="toggleLeaf(i, $any($event.target).checked)" />
+                    <ng-container *ngTemplateOutlet="collapseControl; context: { $implicit: i }"></ng-container>
                     <span class="array_index">[ {{i}} ]</span>
                     <span class="type">{{detectType(item)}}</span>
                 </label>
                 } @else {
+                <ng-container *ngTemplateOutlet="collapseControl; context: { $implicit: i }"></ng-container>
                 <span class="array_index">[ {{i}} ]</span>
                 <span class="type">{{detectType(item)}}</span>
                 }
             </div>
-            @if (isObject(item) || isArray(item)) {
+            @if ((isObject(item) || isArray(item)) && !isCollapsed(i)) {
             <json-path-node [node]="item" [path]="childPath(i)" [selectedPath]="selectedPath"
                 [allowNonLeaf]="allowNonLeaf" (pathSelected)="pathSelected.emit($event)">
             </json-path-node>
@@ -74,5 +68,13 @@
         }
     </div>
     }
-    }
 </div>
+
+<!-- Collapse control of the child at key, shown in the row of that child -->
+<ng-template #collapseControl let-key>
+    <button type="button" class="action_collapse rounded" (click)="toggle(key, $event)"
+        [ngClass]="{'collapsed': isCollapsed(key)}">
+        <mat-icon class="action_open">add</mat-icon>
+        <mat-icon class="action_close">remove</mat-icon>
+    </button>
+</ng-template>

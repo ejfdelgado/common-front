@@ -24,16 +24,33 @@ export class JsonPathNodeComponent implements OnInit {
 
     @Output() pathSelected = new EventEmitter<string | null>();
 
-    collapsed = true;
+    // Expanded state of each object/array child, by child path.
+    // The collapse control lives in the child's row, so this node owns it.
+    private expanded = new Map<string, boolean>();
 
     ngOnInit(): void {
-        // The root is always open; any other node is open only if
-        // the previously selected path goes through it.
-        this.collapsed = !this.isRoot() && !this.containsSelected(this.path);
+        // A child starts open only if the previously selected path goes through it.
+        // Computed once, so later selection changes do not collapse open children.
+        if (this.isObject(this.node) || this.isArray(this.node)) {
+            const keys: (string | number)[] = this.isArray(this.node)
+                ? this.node.map((_: any, i: number) => i)
+                : Object.keys(this.node);
+            for (const key of keys) {
+                const path = this.childPath(key);
+                this.expanded.set(path, this.containsSelected(path));
+            }
+        }
     }
 
-    toggle() {
-        this.collapsed = !this.collapsed;
+    isCollapsed(key: string | number): boolean {
+        return this.expanded.get(this.childPath(key)) !== true;
+    }
+
+    toggle(key: string | number, event: Event) {
+        // The control may be inside the row's label: do not toggle the checkbox
+        event.preventDefault();
+        event.stopPropagation();
+        this.expanded.set(this.childPath(key), this.isCollapsed(key));
     }
 
     isRoot() {
