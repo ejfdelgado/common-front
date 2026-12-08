@@ -8,6 +8,14 @@
     <input type="number" [ngModel]="value" (ngModelChange)="updateValue($event)" (blur)="onTouched()"
         [placeholder]="placeholder || ''" [disabled]="disabled" />
     }
+    @case ("object") {
+    <span class="json_preview" [ngClass]="{'disabled': disabled}" [title]="previewJson()"
+        (click)="editJson()">{{ previewJson() }}</span>
+    }
+    @case ("array") {
+    <span class="json_preview" [ngClass]="{'disabled': disabled}" [title]="previewJson()"
+        (click)="editJson()">{{ previewJson() }}</span>
+    }
     @case ("null") {
     <span class="null_value">null</span>
     }

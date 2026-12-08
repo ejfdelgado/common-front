@@ -12,7 +12,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { JsonPathEditorComponent } from '@components/json-path-editor/json-path-editor.component';
 import { JsonLeafEditorComponent } from '@components/json-editor/json-leaf-editor/json-leaf-editor.component';
-import { JSON_LEAF_TYPES } from '@components/json-editor/json-value-tools';
+import { JSON_VALUE_TYPES } from '@components/json-editor/json-value-tools';
 import { DynamicVariableRef, DynamicVariableType, VARIABLE_TYPE } from 'types/DynamicVariables';
 import { resolveJsonPath, stringifyValue } from './dynamic-variable-tools';
 
@@ -44,7 +44,8 @@ export class DynamicVariableSelectorComponent implements ControlValueAccessor {
     @Input() allowNonLeaf: boolean = false;
 
     readonly variableTypes = VARIABLE_TYPE;
-    readonly leafTypes = JSON_LEAF_TYPES;
+    // Constants can also be objects and arrays, edited in a dialog
+    readonly leafTypes = JSON_VALUE_TYPES;
 
     value: DynamicVariableRef = DynamicVariableSelectorComponent.emptyValue();
     disabled = false;

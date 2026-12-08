@@ -26,3 +26,21 @@ select {
     color: gray;
     font-style: italic;
 }
+
+.json_preview {
+    flex: 1;
+    min-width: 0;
+    padding: 6px;
+    border-radius: 5px;
+    border: 1px dashed gray;
+    font-family: monospace;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.json_preview.disabled {
+    cursor: default;
+    color: gray;
+}
