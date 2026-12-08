@@ -13,6 +13,11 @@ export interface DynamicVariableRef {
     variable: string;
 }
 
+export const NEGATION_TYPE: SelectOptionString[] = [
+    { label: '', value: '' },
+    { label: 'NOT', value: '!' },
+];
+
 export const CONDITION_TYPE: SelectOptionString[] = [
     { label: '==', value: '==' },
     { label: '>', value: '>' },

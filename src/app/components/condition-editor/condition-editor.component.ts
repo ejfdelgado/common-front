@@ -16,7 +16,8 @@ import {
     CONDITION_TYPE,
     ConditionDataType,
     ConditionType,
-    DynamicVariableRef
+    DynamicVariableRef,
+    NEGATION_TYPE
 } from 'types/DynamicVariables';
 import {
     evaluateCondition,
@@ -51,6 +52,7 @@ export class ConditionEditorComponent implements ControlValueAccessor {
     @Input() json: any = {};
 
     readonly conditionTypes = CONDITION_TYPE;
+    readonly negationType = NEGATION_TYPE;
 
     value: ConditionDataType = ConditionEditorComponent.emptyValue();
     disabled = false;
