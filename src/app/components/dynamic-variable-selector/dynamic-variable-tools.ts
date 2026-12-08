@@ -27,15 +27,22 @@ export function resolveDynamicVariable(ref: DynamicVariableRef | null | undefine
     return ref.constant;
 }
 
-// Evaluates "a <type> b" against json. Equality is strict (no type coercion).
+// Evaluates "a <type> b" against json, using the comparable of a's data type.
+// The result is negated when condition.negated is true.
 export function evaluateCondition(condition: ConditionDataType | null | undefined, json: any): boolean {
     if (!condition) {
         return false;
     }
     const a = resolveDynamicVariable(condition.a, json);
     const b = resolveDynamicVariable(condition.b, json);
-    const comparable = ComparableFamily.getComparable(a);
-    return comparable.compare(a, condition.type, b);
+    let result = false;
+    try {
+        result = ComparableFamily.getComparable(a).compare(a, condition.type, b);
+    } catch (err) {
+        // Unsupported data type (function, symbol, bigint)
+        result = false;
+    }
+    return condition.negated ? !result : result;
 }
 
 // Readable value for previews: JSON.stringify, or "undefined" when not found

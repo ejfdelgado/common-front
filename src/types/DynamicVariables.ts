@@ -24,11 +24,16 @@ export const CONDITION_TYPE: SelectOptionString[] = [
     { label: '>=', value: '>=' },
     { label: '<', value: '<' },
     { label: '<=', value: '<=' },
+    { label: 'STARTS_WITH', value: 'STARTS_WITH' },
+    { label: 'ENDS_WITH', value: 'ENDS_WITH' },
+    { label: 'CONTAINS', value: 'CONTAINS' },
 ];
 
-export type ConditionType = "==" | ">" | ">=" | "<" | "<=" | "CONTAINS" | "STARTS_WITH" | "ENDS_WITH" | "CONTAINS";
+export type ConditionType = "==" | ">" | ">=" | "<" | "<=" | "CONTAINS" | "STARTS_WITH" | "ENDS_WITH";
 
 export interface ConditionDataType {
+    // When true the result of "a <type> b" is negated
+    negated?: boolean,
     a: DynamicVariableRef,
     type: ConditionType,
     b: DynamicVariableRef,

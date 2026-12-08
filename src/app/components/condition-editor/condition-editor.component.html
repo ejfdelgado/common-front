@@ -6,6 +6,13 @@
         <dynamic-variable-selector class="operand operand_a" [ngModel]="value.a" (ngModelChange)="changeA($event)"
             [json]="json" placeholder="A" [disabled]="disabled"></dynamic-variable-selector>
 
+        <select class="condition_negation" [ngModel]="negationValue()" (ngModelChange)="changeNegation($event)"
+            [disabled]="disabled">
+            @for (option of negationType; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+            }
+        </select>
+
         <select class="condition_type" [ngModel]="value.type" (ngModelChange)="changeType($event)"
             [disabled]="disabled">
             @for (option of conditionTypes; track option.value) {

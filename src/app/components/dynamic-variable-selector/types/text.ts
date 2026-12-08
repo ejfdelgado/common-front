@@ -25,7 +25,7 @@ export class TextComparable {
       case 'ENDS_WITH':
         return a.endsWith(b);
       case 'CONTAINS':
-        return a.indexOf(a) >= 0;
+        return a.includes(b);
       default:
         return false;
     }

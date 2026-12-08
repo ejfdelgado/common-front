@@ -1,3 +1,4 @@
+import { sortify } from 'ejfdelgado-common-ts';
 import { ConditionType } from 'src/types/DynamicVariables';
 import { SelectOptionString } from 'src/types/fieldsTypes';
 
@@ -24,12 +25,9 @@ export class ListComparable {
    * @returns
    */
   static contains(a: any[], b: any[]): boolean {
-    return (
-      b.filter((el: any) => {
-        const exists = a.indexOf(el) >= 0;
-        return !exists;
-      }).length == 0
-    );
+    // Elements are compared by value (sortify) so objects and arrays inside the lists match
+    const aKeys = new Set(a.map((el: any) => sortify(el)));
+    return b.every((el: any) => aKeys.has(sortify(el)));
   }
 
   static compare(aRaw: any, type: ConditionType, bRaw: any): boolean {

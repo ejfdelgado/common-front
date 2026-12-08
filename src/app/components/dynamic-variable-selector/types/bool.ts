@@ -3,6 +3,11 @@ import { SelectOptionString } from 'src/types/fieldsTypes';
 
 export class BoolComparable {
   static normalize(a: any): any {
+    if (typeof a == 'string') {
+      // "false", "0" and "" are false, otherwise any non empty text would be true
+      const text = a.trim().toLowerCase();
+      return !(text === '' || text === 'false' || text === '0');
+    }
     return !!a;
   }
 

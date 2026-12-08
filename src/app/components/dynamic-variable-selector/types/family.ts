@@ -15,6 +15,9 @@ export class ComparableFamily {
                 return TextComparable;
             case "boolean":
                 return BoolComparable;
+            case "undefined":
+                // Unresolved values (e.g. a path not found) only support equality
+                return ObjComparable;
             case "object":
                 if (a instanceof Array) {
                     return ListComparable;
