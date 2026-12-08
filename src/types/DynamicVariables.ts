@@ -21,7 +21,7 @@ export const CONDITION_TYPE: SelectOptionString[] = [
     { label: '<=', value: '<=' },
 ];
 
-export type ConditionType = "==" | ">" | ">=" | "<" | "<=";
+export type ConditionType = "==" | ">" | ">=" | "<" | "<=" | "CONTAINS" | "STARTS_WITH" | "ENDS_WITH" | "CONTAINS";
 
 export interface ConditionDataType {
     a: DynamicVariableRef,

@@ -1,4 +1,5 @@
 import { ConditionDataType, DynamicVariableRef } from 'types/DynamicVariables';
+import { ComparableFamily } from './types/family';
 
 // Value at a dot separated path inside json, undefined if the path does not exist
 export function resolveJsonPath(json: any, path: string | null | undefined): any {
@@ -33,20 +34,8 @@ export function evaluateCondition(condition: ConditionDataType | null | undefine
     }
     const a = resolveDynamicVariable(condition.a, json);
     const b = resolveDynamicVariable(condition.b, json);
-    switch (condition.type) {
-        case '==':
-            return a === b;
-        case '>':
-            return a > b;
-        case '>=':
-            return a >= b;
-        case '<':
-            return a < b;
-        case '<=':
-            return a <= b;
-        default:
-            return false;
-    }
+    const comparable = ComparableFamily.getComparable(a);
+    return comparable.compare(a, condition.type, b);
 }
 
 // Readable value for previews: JSON.stringify, or "undefined" when not found
