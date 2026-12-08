@@ -7,9 +7,9 @@ import {
   untracked,
   computed,
   ViewChild,
-  Inject
+  Inject,
 } from '@angular/core';
-import { IndicatorService } from "@services/indicator.service";
+import { IndicatorService } from '@services/indicator.service';
 import { CameraCaptureComponent } from '@components/camera-capture/camera-capture';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
@@ -23,7 +23,7 @@ import { FormSimpleWithout } from '@components/form-simple/form-simple-without';
 import { FlatJsonDataType } from '@components/form-simple/form-simple';
 import { AllFieldsDataType } from 'types/fieldsTypes';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { MyTemplate } from "ejfdelgado-common-ts";
+import { MyTemplate } from 'ejfdelgado-common-ts';
 import { JsonEditorComponent } from '@components/json-editor/json-editor.component';
 import { FormsModule } from '@angular/forms';
 import { ConfigService } from '@services/config.service';
@@ -47,27 +47,24 @@ import { Leaderboard } from '@components/leaderboard/leaderboard';
   styleUrl: './index.scss',
 })
 export class Index implements AfterViewInit {
-
-  @ViewChild("camera_capture_bucket") cameraBucket!: CameraCaptureComponent;
-  @ViewChild("camera_capture_harddrive") cameraHarddrive!: CameraCaptureComponent;
+  @ViewChild('camera_capture_bucket') cameraBucket!: CameraCaptureComponent;
+  @ViewChild('camera_capture_harddrive') cameraHarddrive!: CameraCaptureComponent;
   @ViewChild(Leaderboard) leaderboard?: Leaderboard;
 
   openCamera$ = new Subject<void>();
-  html: SafeHtml = "";
+  html: SafeHtml = '';
   state = signal(0);
   twice = computed(() => {
     return this.state() * 2;
   });
 
   config = {
-    name: "demo",
+    name: 'demo',
     enabled: true,
     settings: {
-      retries: 3
+      retries: 3,
     },
-    list: [
-      { name: "Edgar" }
-    ]
+    list: [{ name: 'Edgar' }],
   };
 
   // Leaderboard test sections
@@ -82,22 +79,44 @@ export class Index implements AfterViewInit {
   firestoreTemporal: any = { count: 0 };
   pageList: any[] = [];
   fields: AllFieldsDataType[] = [
-    { label: "Título", type: "text", key: "title", required: true },
-    { label: "Numero", type: "number", key: "age", required: true },
+    { label: 'Título', type: 'text', key: 'title', required: true },
+    { label: 'Numero', type: 'number', key: 'age', required: true },
     {
-      label: "Color", type: "select", key: "color", required: true, select: {
+      label: 'Color',
+      type: 'select',
+      key: 'color',
+      required: true,
+      select: {
         options: [
-          { txt: "Rojo", val: "red" },
-          { txt: "Amarillo", val: "yellow" },
-        ]
-      }
+          { txt: 'Rojo', val: 'red' },
+          { txt: 'Amarillo', val: 'yellow' },
+        ],
+      },
     },
-    { label: "Raw", type: "json_raw", key: "raw", required: false },
-    { label: "Raw path", type: "json_path", key: "rawPath", required: false, jsonPath: { jsonKey: "raw" } },
-    { label: "Raw variable", type: "dynamic_variable", key: "rawVariable", required: false, dynamicVariable: { jsonKey: "raw" } },
-    { label: "Raw condition", type: "condition", key: "rawCondition", required: false, condition: { jsonKey: "raw" } },
-    { label: "Camera", type: "camera-picker", key: "camera", required: false },
-    { label: "Mic", type: "mic-picker", key: "mic", required: false },
+    { label: 'Raw', type: 'json_raw', key: 'raw', required: false },
+    {
+      label: 'Raw path',
+      type: 'json_path',
+      key: 'rawPath',
+      required: false,
+      jsonPath: { jsonKey: 'raw' },
+    },
+    {
+      label: 'Raw variable',
+      type: 'dynamic_variable',
+      key: 'rawVariable',
+      required: false,
+      dynamicVariable: { jsonKey: 'raw' },
+    },
+    {
+      label: 'Raw condition',
+      type: 'condition',
+      key: 'rawCondition',
+      required: false,
+      condition: { jsonKey: 'raw' },
+    },
+    { label: 'Camera', type: 'camera-picker', key: 'camera', required: false },
+    { label: 'Mic', type: 'mic-picker', key: 'mic', required: false },
     /*
     { label: "Descripción", type: "md", key: "document", md: { maxHeight: "30em", minHeight: "3em" } },
     { label: "Descripción", type: "contenteditable", key: "description" },
@@ -120,15 +139,21 @@ export class Index implements AfterViewInit {
     */
   ];
   model: FlatJsonDataType = {
-    "gallery": [],
-    "raw": {
-      "person": {
-        "name": "Edgar",
-        "age": 41,
-        "profession": "Engineer"
-      }
+    gallery: [],
+    raw: {
+      person: {
+        name: 'Edgar',
+        age: 41,
+        profession: 'Engineer',
+        men: true,
+        passion: {
+          name: 'tec',
+          experience: 10,
+        },
+        colors: ['red', 'green'],
+      },
     },
-    "camera": null,
+    camera: null,
   };
 
   constructor(
@@ -146,7 +171,7 @@ export class Index implements AfterViewInit {
     @Inject('appVersion') public appVersion: string,
   ) {
     console.log(this.moneySrv.format(45600));
-    this.authSrv.authState$.subscribe(user => {
+    this.authSrv.authState$.subscribe((user) => {
       if (user) {
         console.log('Logged in:', user.displayName);
       } else {
@@ -158,9 +183,9 @@ export class Index implements AfterViewInit {
 
     effect(() => {
       untracked(() => {
-        console.log("twice:" + this.twice());
+        console.log('twice:' + this.twice());
       });
-      console.log("state:" + this.state());
+      console.log('state:' + this.state());
     });
 
     this.state.set(3);
@@ -176,20 +201,20 @@ export class Index implements AfterViewInit {
     this.cameraBucket.getResult$().subscribe({
       next: async (blob) => {
         try {
-          const response = await this.fileSrv.upload("prueba/archivo.jpg", blob, "bucket");
-        } catch (err) { }
+          const response = await this.fileSrv.upload('prueba/archivo.jpg', blob, 'bucket');
+        } catch (err) {}
       },
       error: (err) => console.error('Camera error', err),
-      complete: () => console.log('Camera closed')
+      complete: () => console.log('Camera closed'),
     });
     this.cameraHarddrive.getResult$().subscribe({
       next: async (blob) => {
         try {
-          const response = await this.fileSrv.upload("prueba/archivo.jpg", blob, "hard_drive");
-        } catch (err) { }
+          const response = await this.fileSrv.upload('prueba/archivo.jpg', blob, 'hard_drive');
+        } catch (err) {}
       },
       error: (err) => console.error('Camera error', err),
-      complete: () => console.log('Camera closed')
+      complete: () => console.log('Camera closed'),
     });
   }
 
@@ -206,37 +231,37 @@ export class Index implements AfterViewInit {
   }
 
   async deleteFile(type: StorageType) {
-    await this.fileSrv.delete("prueba/archivo.jpg", type);
+    await this.fileSrv.delete('prueba/archivo.jpg', type);
   }
 
   async openFile(type: StorageType) {
-    await this.fileSrv.open("prueba/archivo.jpg", type);
+    await this.fileSrv.open('prueba/archivo.jpg', type);
   }
 
   async firestoreCreateUpdate() {
     const data = {
-      id: "dog",
-      name: "Laica",
+      id: 'dog',
+      name: 'Laica',
       created: Date.now(),
     };
     const conf: any = {
       autoAuthor: true,
     };
-    await this.firestoreSrv.createUpdate("animals", data, conf);
+    await this.firestoreSrv.createUpdate('animals', data, conf);
   }
 
   async firestoreCreateUpdate2() {
     const conf: any = {
       autoAuthor: true,
     };
-    const response = await this.firestoreSrv.createUpdate("animals", this.firestoreTemporal, conf);
+    const response = await this.firestoreSrv.createUpdate('animals', this.firestoreTemporal, conf);
     this.firestoreTemporal.id = response.id;
     this.firestoreTemporal.count += 1;
   }
 
   async firestorePaginate() {
     this.pageList = await this.firestoreSrv.paging({
-      collectionName: "animals",
+      collectionName: 'animals',
     });
     this.cdr.detectChanges();
   }
@@ -275,43 +300,43 @@ export class Index implements AfterViewInit {
   }
 
   async loadTemplate() {
-    const contenido = await this.fileSrv.getText("/assets/templates/emails/chat_history_orig.html");
+    const contenido = await this.fileSrv.getText('/assets/templates/emails/chat_history_orig.html');
 
     const renderer = new MyTemplate();
     const text = renderer.render(
-      contenido,//template
+      contenido, //template
       {
         tool: {
-          "args": [
+          args: [
             {
-              "type": "STRING",
-              "desc": "",
-              "name": "User contact info",
-              "val": "edgar@gmail.com",
-            }
+              type: 'STRING',
+              desc: '',
+              name: 'User contact info',
+              val: 'edgar@gmail.com',
+            },
           ],
-          "to": "edgar.jose.fernando.delgado@gmail.com",
-          "name": "Notify user contact information",
+          to: 'edgar.jose.fernando.delgado@gmail.com',
+          name: 'Notify user contact information',
         },
         history: [
           {
-            "role": "user",
-            "parts": [
+            role: 'user',
+            parts: [
               {
-                "text": "Do you provide immigration services?"
-              }
-            ]
+                text: 'Do you provide immigration services?',
+              },
+            ],
           },
           {
-            "role": "model",
-            "parts": [
+            role: 'model',
+            parts: [
               {
-                "text": "The response"
-              }
-            ]
+                text: 'The response',
+              },
+            ],
           },
-        ]
-      }
+        ],
+      },
     );
 
     this.html = this.sanitizer.bypassSecurityTrustHtml(text);

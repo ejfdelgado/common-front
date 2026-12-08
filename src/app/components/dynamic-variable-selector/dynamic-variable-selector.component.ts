@@ -40,6 +40,8 @@ export class DynamicVariableSelectorComponent implements ControlValueAccessor {
     @Input() placeholder: string | null = '';
     // Json used to pick the path when the type is VAR
     @Input() json: any = {};
+    // When true the VAR path can also point to objects and arrays, not only leafs
+    @Input() allowNonLeaf: boolean = false;
 
     readonly variableTypes = VARIABLE_TYPE;
     readonly leafTypes = JSON_LEAF_TYPES;

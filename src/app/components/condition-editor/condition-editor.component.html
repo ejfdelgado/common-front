@@ -4,7 +4,7 @@
     }
     <div class="condition_row">
         <dynamic-variable-selector class="operand operand_a" [ngModel]="value.a" (ngModelChange)="changeA($event)"
-            [json]="json" placeholder="A" [disabled]="disabled"></dynamic-variable-selector>
+            [json]="json" [allowNonLeaf]="true" placeholder="A" [disabled]="disabled"></dynamic-variable-selector>
 
         <select class="condition_negation" [ngModel]="negationValue()" (ngModelChange)="changeNegation($event)"
             [disabled]="disabled">
@@ -21,7 +21,7 @@
         </select>
 
         <dynamic-variable-selector class="operand operand_b" [ngModel]="value.b" (ngModelChange)="changeB($event)"
-            [json]="json" placeholder="B" [disabled]="disabled"></dynamic-variable-selector>
+            [json]="json" [allowNonLeaf]="true" placeholder="B" [disabled]="disabled"></dynamic-variable-selector>
 
         <mat-icon class="condition_result" [ngClass]="isTrue() ? 'is_true' : 'is_false'" [title]="resultDetail()">
             {{ isTrue() ? 'check_circle' : 'cancel' }}

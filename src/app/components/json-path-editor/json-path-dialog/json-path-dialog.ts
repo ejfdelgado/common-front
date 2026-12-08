@@ -8,6 +8,8 @@ export interface JsonPathDialogData {
   json: any;
   path: string | null;
   title?: string | null;
+  // When true objects and arrays can also be selected, not only leafs
+  allowNonLeaf?: boolean;
 }
 
 @Component({

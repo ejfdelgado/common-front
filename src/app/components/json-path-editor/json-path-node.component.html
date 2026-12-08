@@ -22,6 +22,13 @@
                     <span class="key">{{k}}</span>
                     <span class="value" [title]="detectType(node[k])">{{previewValue(node[k])}}</span>
                 </label>
+                } @else if (allowNonLeaf) {
+                <label class="leaf">
+                    <input type="checkbox" [checked]="isSelected(k)"
+                        (change)="toggleLeaf(k, $any($event.target).checked)" />
+                    <span class="key">{{k}}</span>
+                    <span class="type">{{detectType(node[k])}}</span>
+                </label>
                 } @else {
                 <span class="key">{{k}}</span>
                 <span class="type">{{detectType(node[k])}}</span>
@@ -29,7 +36,7 @@
             </div>
             @if (isObject(node[k]) || isArray(node[k])) {
             <json-path-node [node]="node[k]" [path]="childPath(k)" [selectedPath]="selectedPath"
-                (pathSelected)="pathSelected.emit($event)">
+                [allowNonLeaf]="allowNonLeaf" (pathSelected)="pathSelected.emit($event)">
             </json-path-node>
             }
         </div>
@@ -45,6 +52,13 @@
                     <span class="array_index">[ {{i}} ]</span>
                     <span class="value" [title]="detectType(item)">{{previewValue(item)}}</span>
                 </label>
+                } @else if (allowNonLeaf) {
+                <label class="leaf">
+                    <input type="checkbox" [checked]="isSelected(i)"
+                        (change)="toggleLeaf(i, $any($event.target).checked)" />
+                    <span class="array_index">[ {{i}} ]</span>
+                    <span class="type">{{detectType(item)}}</span>
+                </label>
                 } @else {
                 <span class="array_index">[ {{i}} ]</span>
                 <span class="type">{{detectType(item)}}</span>
@@ -52,7 +66,7 @@
             </div>
             @if (isObject(item) || isArray(item)) {
             <json-path-node [node]="item" [path]="childPath(i)" [selectedPath]="selectedPath"
-                (pathSelected)="pathSelected.emit($event)">
+                [allowNonLeaf]="allowNonLeaf" (pathSelected)="pathSelected.emit($event)">
             </json-path-node>
             }
         </div>

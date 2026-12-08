@@ -8,7 +8,7 @@
     <div class="value_editor">
         @if (value.type == 'VAR') {
         <json-path-editor [ngModel]="value.variable || null" (ngModelChange)="changeVariable($event)" [json]="json"
-            [placeholder]="placeholder" [disabled]="disabled"></json-path-editor>
+            [allowNonLeaf]="allowNonLeaf" [placeholder]="placeholder" [disabled]="disabled"></json-path-editor>
         } @else {
         <json-leaf-editor [ngModel]="value.constant" (ngModelChange)="changeConstant($event)" [types]="leafTypes"
             [placeholder]="placeholder" [disabled]="disabled"></json-leaf-editor>

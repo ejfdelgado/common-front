@@ -35,6 +35,8 @@ export class JsonPathEditorComponent implements ControlValueAccessor {
     @Input() placeholder: string | null = '';
     // The json used to pick the path from
     @Input() json: any = {};
+    // When true objects and arrays can also be selected, not only leafs
+    @Input() allowNonLeaf: boolean = false;
 
     value: string | null = null;
     disabled = false;
@@ -71,6 +73,7 @@ export class JsonPathEditorComponent implements ControlValueAccessor {
             json: this.json ?? {},
             path: this.value,
             title: this.placeholder,
+            allowNonLeaf: this.allowNonLeaf,
         };
         const dialogRef = this.dialog.open(JsonPathDialog, {
             width: '500px',

@@ -3,7 +3,7 @@
     <div class="selected">{{ selectedPath || '-' }}</div>
     <div class="tree">
         <json-path-node [node]="data.json" [path]="''" [selectedPath]="selectedPath"
-            (pathSelected)="onSelect($event)">
+            [allowNonLeaf]="!!data.allowNonLeaf" (pathSelected)="onSelect($event)">
         </json-path-node>
     </div>
 </mat-dialog-content>

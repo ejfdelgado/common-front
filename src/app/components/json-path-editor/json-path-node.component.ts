@@ -19,6 +19,8 @@ export class JsonPathNodeComponent implements OnInit {
     @Input() path: string = '';
     // Currently selected leaf path
     @Input() selectedPath: string | null = null;
+    // When true objects and arrays can also be selected, not only leafs
+    @Input() allowNonLeaf: boolean = false;
 
     @Output() pathSelected = new EventEmitter<string | null>();
 
