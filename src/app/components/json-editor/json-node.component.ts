@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -31,6 +31,7 @@ export class JsonNodeComponent {
     constructor(
         private dialog: MatDialog,
         public confirmSrv: ConfirmDialogService,
+        private cdr: ChangeDetectorRef,
     ) {
 
     }
@@ -111,6 +112,7 @@ export class JsonNodeComponent {
             const normalized = normalizeName(name);
             this.node[normalized] = null;
             this.nodeChange.emit();
+            this.cdr.detectChanges();
         });
     }
 
@@ -129,6 +131,7 @@ export class JsonNodeComponent {
     addArrayItem() {
         this.node.push(null);
         this.nodeChange.emit();
+        this.cdr.detectChanges();
     }
 
     removeArrayItem(index: number) {
