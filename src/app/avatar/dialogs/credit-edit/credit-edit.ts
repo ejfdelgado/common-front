@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Inject, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, QueryList, ViewChildren } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,6 +14,8 @@ import { GameScenario } from 'src/types/WorldAvatar';
 import { CopyRightCredit, LICENSE_RIGHTS_SELECT_OPTIONS } from 'src/types/Credits';
 import { ConfirmDialogService } from 'src/app/services/confirm-dialog.service';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
+import { ImageFileComponent } from 'src/app/components/fields/image-field/image-field';
+import { ImageGalleryConfigDataType } from 'src/types/fieldsTypes';
 
 @Component({
   selector: 'app-credit-edit',
@@ -30,6 +32,7 @@ import { TranslatePipe } from 'src/app/pipes/translate.pipe';
     MatTooltipModule,
     TranslatePipe,
     AsyncPipe,
+    ImageFileComponent,
   ],
   templateUrl: './credit-edit.html',
   styleUrl: './credit-edit.scss',
@@ -38,6 +41,13 @@ export class CreditEditComponent implements OnDestroy {
   readonly licenseOptions = LICENSE_RIGHTS_SELECT_OPTIONS;
   private keydownSub: Subscription;
   generalForm: FormGroup;
+  @ViewChildren(ImageFileComponent) images!: QueryList<ImageFileComponent>;
+  imageConfig: ImageGalleryConfigDataType = {
+    template: 'body_game/${user.uid}/${date.year}-${date.month}-${date.day}/credit/${random}.jpg',
+    thumbnailMaxSizePixels: 512,
+    maxSizePixels: 2048,
+    withThumbnail: true,
+  };
 
   constructor(
     private fb: FormBuilder,
@@ -62,6 +72,7 @@ export class CreditEditComponent implements OnDestroy {
       title: [credit?.title ?? '', Validators.required],
       author: [credit?.author ?? '', Validators.required],
       sourceUrl: [credit?.sourceUrl ?? ''],
+      imageUrl: [credit?.imageUrl ?? null],
       licenseRights: [credit?.licenseRights ?? 'CC0', Validators.required],
     });
   }
@@ -106,17 +117,31 @@ export class CreditEditComponent implements OnDestroy {
     this.cdr.detectChanges();
   }
 
-  save(): void {
+  async syncIfNeeded() {
+    for (const image of this.images.toArray()) {
+      await image.syncIfNeeded();
+    }
+  }
+
+  async save(): Promise<void> {
     if (this.generalForm.invalid) {
       this.generalForm.markAllAsTouched();
       return;
     }
-    const credits: CopyRightCredit[] = this.credits.controls.map((group) => ({
-      title: (group.get('title')?.value ?? '').trim(),
-      author: (group.get('author')?.value ?? '').trim(),
-      sourceUrl: (group.get('sourceUrl')?.value ?? '').trim(),
-      licenseRights: group.get('licenseRights')?.value,
-    }));
+    await this.syncIfNeeded();
+    const credits: CopyRightCredit[] = this.credits.controls.map((group) => {
+      const credit: CopyRightCredit = {
+        title: (group.get('title')?.value ?? '').trim(),
+        author: (group.get('author')?.value ?? '').trim(),
+        sourceUrl: (group.get('sourceUrl')?.value ?? '').trim(),
+        licenseRights: group.get('licenseRights')?.value,
+      };
+      const imageUrl = group.get('imageUrl')?.value;
+      if (imageUrl) {
+        credit.imageUrl = imageUrl;
+      }
+      return credit;
+    });
     this.data.credits = credits;
     this.dialogRef.close(this.data);
   }

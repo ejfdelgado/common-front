@@ -7,6 +7,7 @@ import { AsyncPipe } from '@angular/common';
 import { GameScenario } from 'src/types/WorldAvatar';
 import { CopyRightCredit, LICENSE_RIGHTS_SELECT_OPTIONS } from 'src/types/Credits';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
+import { getBucketFilePath, getThumbnailPath } from 'src/app/tools/BucketPaths';
 
 @Component({
   selector: 'app-credit-show',
@@ -27,6 +28,14 @@ export class CreditShowComponent {
 
   licenseLabel(value: string): string {
     return LICENSE_RIGHTS_SELECT_OPTIONS.find((option) => option.value == value)?.label ?? value;
+  }
+
+  imageUrl(path: string): string {
+    return getBucketFilePath(path);
+  }
+
+  thumbnailUrl(path: string): string {
+    return getBucketFilePath(getThumbnailPath(path));
   }
 
   isSafeUrl(url: string | undefined): boolean {

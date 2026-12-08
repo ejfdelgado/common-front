@@ -3,30 +3,39 @@
 <mat-dialog-content class="dialog_content text_size_x2">
     <div class="credit_list">
         @for (credit of credits; track $index) {
-        <mat-card class="step_card">
-            <mat-card-header>
-                <mat-card-title class="step_title highligted_text">{{ credit.title }}</mat-card-title>
-                <mat-card-subtitle>
-                    {{ "popup.credits.by" | translate : "avatar" | async }} {{ credit.author }}
-                </mat-card-subtitle>
-            </mat-card-header>
-            <mat-card-content class="card_fields">
-                <div>
-                    <strong>{{ "popup.credits.fields.license" | translate : "avatar" | async }}:</strong>
-                    {{ licenseLabel(credit.licenseRights) }}
-                </div>
-                @if (credit.sourceUrl) {
-                <div class="source_row">
-                    <strong>{{ "popup.credits.fields.source_url" | translate : "avatar" | async }}:</strong>
-                    @if (isSafeUrl(credit.sourceUrl)) {
-                    <a [href]="credit.sourceUrl" target="_blank" rel="noopener noreferrer">{{ credit.sourceUrl }}</a>
-                    } @else {
-                    <span>{{ credit.sourceUrl }}</span>
+        <div class="supercard">
+            @if (credit.imageUrl) {
+            <a class="credit_image_link" [href]="credit.sourceUrl" target="_blank" rel="noopener noreferrer">
+                <img class="credit_image" [src]="thumbnailUrl(credit.imageUrl)" [alt]="credit.title" />
+            </a>
+            }
+            <mat-card class="step_card">
+                <mat-card-header>
+                    <mat-card-title class="step_title highligted_text">{{ credit.title }}</mat-card-title>
+                    <mat-card-subtitle>
+                        {{ "popup.credits.by" | translate : "avatar" | async }} {{ credit.author }}
+                    </mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content class="card_fields">
+                    <div>
+                        <strong>{{ "popup.credits.fields.license" | translate : "avatar" | async }}:</strong>
+                        {{ licenseLabel(credit.licenseRights) }}
+                    </div>
+                    @if (credit.sourceUrl) {
+                    <div class="source_row">
+                        <strong>{{ "popup.credits.fields.source_url" | translate : "avatar" | async }}:</strong>
+                        @if (isSafeUrl(credit.sourceUrl)) {
+                            &nbsp;
+                        <a [href]="credit.sourceUrl" target="_blank" rel="noopener noreferrer">{{ credit.sourceUrl
+                            }}</a>
+                        } @else {
+                        <span>{{ credit.sourceUrl }}</span>
+                        }
+                    </div>
                     }
-                </div>
-                }
-            </mat-card-content>
-        </mat-card>
+                </mat-card-content>
+            </mat-card>
+        </div>
         } @empty {
         <p class="empty_message">{{ "popup.credits.empty" | translate : "avatar" | async }}</p>
         }

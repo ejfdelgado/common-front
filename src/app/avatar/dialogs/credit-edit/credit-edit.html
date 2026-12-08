@@ -31,6 +31,7 @@
                     </button>
                 </mat-card-header>
                 <mat-card-content class="card_fields">
+                    <app-image-field formControlName="imageUrl" [config]="imageConfig"></app-image-field>
                     <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
                         <mat-label>{{ "popup.credits.fields.title" | translate : "avatar" | async }}</mat-label>
                         <input matInput formControlName="title" />

@@ -33,5 +33,6 @@ export interface CopyRightCredit {
   title: string;
   author: string;
   sourceUrl: string;
+  imageUrl?: string;
   licenseRights: LicenseRights;
 }
