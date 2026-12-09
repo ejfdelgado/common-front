@@ -5,6 +5,9 @@ const templateEngine = new MyTemplate();
 
 export function getBucketFilePath(value: string | null) {
     if (value != null && value.length > 0) {
+        if (/^(blob:)?https?/ig.exec(value) != null) {
+            return value;
+        }
         return `https://storage.googleapis.com/${environment.DEFAULT_BUCKET}/${value}`;
     } else {
         return "./assets/img/default.jpeg";

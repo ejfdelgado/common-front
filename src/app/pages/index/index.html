@@ -32,13 +32,13 @@
     <label>Room id <input type="text" [(ngModel)]="lbWriteRoomId" /></label>
     <label>Points <input type="number" [(ngModel)]="lbPoints" /></label>
     @if (!authSrv.isLoggedIn()) {
-        <label>Display name <input type="text" [(ngModel)]="lbDisplayName" /></label>
+    <label>Display name <input type="text" [(ngModel)]="lbDisplayName" /></label>
     }
     <button (click)="leaderboardWrite()">Write</button>
     <button (click)="anonymousScore()">Anonymous</button>
-    
+
     @if (lbWriteStatus) {
-        <span>{{ lbWriteStatus }}</span>
+    <span>{{ lbWriteStatus }}</span>
     }
 </div>
 
@@ -48,18 +48,18 @@
     <button (click)="leaderboardRead()">Read</button>
     <button (click)="leaderboardDialog()">Open dialog</button>
     @if (lbActiveRoomId) {
-        <app-leaderboard [roomId]="lbActiveRoomId"></app-leaderboard>
+    <app-leaderboard [roomId]="lbActiveRoomId"></app-leaderboard>
     }
 </div>
 
 <div class="form_sample">
     <app-form-simple-without [model]="model" [fields]="fields"></app-form-simple-without>
 </div>
-@for (url of snapshotUrls; track $index) {
-    @if (url) {
-    <img [src]="url" alt="3D model snapshot {{ $index + 1 }}" />
-    }
+
+@if (snapshotUrls.length > 0) {
+<app-photo-gallery [autoSelect]="true" [thumbnailType]="'big'" [gallery]="gallery"></app-photo-gallery>
 }
+
 <pre>{{ model | json }}</pre>
 <button (click)="loadTemplate()">Load template</button>
 <div [innerHTML]="html"></div>

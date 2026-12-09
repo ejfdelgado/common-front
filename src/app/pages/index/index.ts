@@ -21,7 +21,7 @@ import { LocationService } from '@services/location.service';
 import { AuthService } from '@services/auth.service';
 import { FormSimpleWithout } from '@components/form-simple/form-simple-without';
 import { FlatJsonDataType } from '@components/form-simple/form-simple';
-import { AllFieldsDataType, FilePickedDataType } from 'types/fieldsTypes';
+import { AllFieldsDataType, FilePickedDataType, ImageGalleryType } from 'types/fieldsTypes';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MyTemplate } from 'ejfdelgado-common-ts';
 import { JsonEditorComponent } from '@components/json-editor/json-editor.component';
@@ -33,6 +33,7 @@ import { Leaderboard } from '@components/leaderboard/leaderboard';
 import { AvatarService } from 'src/app/services/avatar.service';
 import { Point3D } from 'src/types/BodyTypes';
 import { SnapshotType } from 'src/types/ActionGameTypes';
+import { PhotoGallery } from 'src/app/components/photo-gallery/photo-gallery';
 
 @Component({
   selector: 'app-index',
@@ -45,6 +46,7 @@ import { SnapshotType } from 'src/types/ActionGameTypes';
     MoneyPipe,
     MoneyDisplayComponent,
     Leaderboard,
+    PhotoGallery,
   ],
   templateUrl: './index.html',
   styleUrl: './index.scss',
@@ -83,6 +85,7 @@ export class Index implements AfterViewInit {
   pageList: any[] = [];
   bbox: Point3D | null = null;
   snapshotUrls: Array<string | null> = [];
+  gallery: ImageGalleryType[] = [];
   fields: AllFieldsDataType[] = [
     { label: 'Título', type: 'text', key: 'title', required: true },
     { label: 'Numero', type: 'number', key: 'age', required: true },
@@ -459,7 +462,20 @@ export class Index implements AfterViewInit {
       }
     });
     this.snapshotUrls = snapshotUrls;
+    this.gallery = this.getGalleryModel();
     this.bbox = bbox;
     this.cdr.detectChanges();
+  }
+
+  getGalleryModel(): ImageGalleryType[] {
+    return this.snapshotUrls
+      .filter((e) => e != null)
+      .map((el: string, index) => {
+        return {
+          id: `${index}`,
+          image: el,
+          description: `${index + 1}`,
+        };
+      });
   }
 }

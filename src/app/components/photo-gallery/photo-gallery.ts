@@ -84,6 +84,8 @@ export class PhotoGallery extends CommonComponent {
   getThumbnailPhoto(item: ImageGalleryType) {
     if (this.thumbnailType == "square") {
       return getBucketFilePath(getSquarePath(item.image));
+    } else if (this.thumbnailType == "big") {
+      return getBucketFilePath(item.image);
     } else {
       return getBucketFilePath(getThumbnailPath(item.image));
     }
