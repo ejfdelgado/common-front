@@ -18,7 +18,7 @@ import { AvatarEditComponent } from '../avatar/dialogs/avatar-edit/avatar-edit';
 import { getJSONUrl } from '../tools/BucketPaths';
 import { FileService } from './file.srv';
 import { ModeCrudComponent } from '../avatar/dialogs/mode-crud/mode-crud';
-import { MediaPipePerformanceType, MediaPipePoseEnum, Point2D, Point3D } from 'src/types/BodyTypes';
+import { MediaPipePerformanceType, MediaPipePoseEnum, Point3D } from 'src/types/BodyTypes';
 import { PerformanceEditComponent } from '../avatar/dialogs/performance-edit/performance-edit';
 import { sortify } from 'ejfdelgado-common-ts';
 import { readMyAvatar } from '../avatar/utils/AvatarUtilities';
@@ -162,16 +162,16 @@ export class AvatarService {
   }
 
   /**
-   * Loads a glb model in memory and takes one snapshot per entry of fronts.
-   * Each front is the direction (from the model center) the camera looks from;
-   * the fov is fitted per direction so the whole model fills the canvas.
-   * snapshotUrls has the same length and order as fronts (null if a capture failed).
+   * Loads a glb model in memory and takes one snapshot per entry of configs.
+   * Each config.front is the direction (from the model center) the camera looks from,
+   * and config.canvasSize the size in pixels of that snapshot; the fov is fitted per
+   * snapshot so the whole model fills its canvas.
+   * snapshotUrls has the same length and order as configs (null if a capture failed).
    * The caller owns the snapshot urls: release them with URL.revokeObjectURL when done.
    */
   async postProcess3DModel(
     model: Blob,
     configs: SnapshotType[],
-    canvasSize: Point2D,
   ): Promise<{ bbox: Point3D; snapshotUrls: Array<string | null> }> {
     const activity = this.indicatorSrv.start();
     const bbox: Point3D = {
@@ -184,10 +184,8 @@ export class AvatarService {
     // 1. Temporary url for the in-memory model
     const url = URL.createObjectURL(model);
 
-    // 2. Three.js on a dynamic (detached) canvas
+    // 2. Three.js on a dynamic (detached) canvas; it is resized per snapshot
     const canvas = document.createElement('canvas');
-    canvas.width = canvasSize.x;
-    canvas.height = canvasSize.y;
     // preserveDrawingBuffer keeps the rendered frame readable for the snapshot
     const renderer = new THREE.WebGLRenderer({
       canvas,
@@ -195,10 +193,10 @@ export class AvatarService {
       alpha: true,
       preserveDrawingBuffer: true,
     });
-    renderer.setSize(canvasSize.x, canvasSize.y, false);
+    // 1 css pixel = 1 canvas pixel, so the image is exactly canvasSize
+    renderer.setPixelRatio(1);
     const scene = new THREE.Scene();
-    const aspect = canvasSize.x / canvasSize.y;
-    const camera = new THREE.PerspectiveCamera(45, aspect, 0.01, 1000);
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
     const light = new THREE.DirectionalLight(0xffffff, 2);
     scene.add(light);
@@ -227,6 +225,13 @@ export class AvatarService {
 
       for (const config of configs) {
         const front = config.front;
+        // Resize the drawing buffer (and viewport) and match the camera aspect to it.
+        // Without updateProjectionMatrix (below) the image would be stretched.
+        const width = Math.max(1, Math.round(config.canvasSize.x));
+        const height = Math.max(1, Math.round(config.canvasSize.y));
+        renderer.setSize(width, height, false);
+        const aspect = width / height;
+        camera.aspect = aspect;
         // 5. Look at the model from this direction and fit the fov to it
         direction.set(front.x, front.y, front.z);
         if (direction.lengthSq() == 0) {

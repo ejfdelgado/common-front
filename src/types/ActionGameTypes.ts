@@ -1,5 +1,5 @@
 import { type BasicDataType } from "@services/firestore.service";
-import { Point3D } from "./BodyTypes";
+import { Point2D, Point3D } from "./BodyTypes";
 
 export interface RoomGameType extends BasicDataType {
 
@@ -14,4 +14,7 @@ export interface GameAction {
 
 export interface SnapshotType {
     front: Point3D;
+    canvasSize: Point2D;
+    imageType: string;// for example 'image/png'
+    compression: number;
 }

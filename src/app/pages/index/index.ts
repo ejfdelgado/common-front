@@ -31,7 +31,7 @@ import { MoneyDisplayComponent, MoneyPipe, MoneyService } from '@ejflab/common-a
 import { LeaderBoardService } from '@services/leaderboard.service';
 import { Leaderboard } from '@components/leaderboard/leaderboard';
 import { AvatarService } from 'src/app/services/avatar.service';
-import { Point2D, Point3D } from 'src/types/BodyTypes';
+import { Point3D } from 'src/types/BodyTypes';
 import { SnapshotType } from 'src/types/ActionGameTypes';
 
 @Component({
@@ -375,17 +375,28 @@ export class Index implements AfterViewInit {
           y: 0.5,
           z: -2,
         },
+        canvasSize: {
+          x: 512,
+          y: 512,
+        },
+        imageType: 'image/png',
+        compression: 100,
+      },
+      {
+        front: {
+          x: 2,
+          y: 0.5,
+          z: 0.5,
+        },
+        canvasSize: {
+          x: 256,
+          y: 256,
+        },
+        imageType: 'image/png',
+        compression: 100,
       },
     ];
-    const canvasSize: Point2D = {
-      x: 512,
-      y: 512,
-    };
-    const { bbox, snapshotUrls } = await this.avatarSrv.postProcess3DModel(
-      data.blob,
-      fronts,
-      canvasSize,
-    );
+    const { bbox, snapshotUrls } = await this.avatarSrv.postProcess3DModel(data.blob, fronts);
     // Release the previous snapshot before replacing it
     this.snapshotUrls.forEach((url) => {
       if (url) {
