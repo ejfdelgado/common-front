@@ -164,7 +164,8 @@ export class AvatarService {
   /**
    * Loads a glb model in memory and takes one snapshot per entry of configs.
    * Each config.front is the direction (from the model center) the camera looks from,
-   * and config.canvasSize the size in pixels of that snapshot; the fov is fitted per
+   * config.canvasSize the size in pixels of that snapshot, config.imageType its format
+   * ('image/png', 'image/jpeg', 'image/webp') and config.compression its 0..100 quality; the fov is fitted per
    * snapshot so the whole model fills its canvas.
    * snapshotUrls has the same length and order as configs (null if a capture failed).
    * The caller owns the snapshot urls: release them with URL.revokeObjectURL when done.
@@ -271,9 +272,22 @@ export class AvatarService {
         light.position.copy(camera.position);
 
         // 6. Render and keep a snapshot of the canvas in a temporary url
+        const imageType = config.imageType || 'image/png';
+        // JPEG has no alpha: paint an opaque white background instead of black
+        if (imageType == 'image/jpeg' || imageType == 'image/jpg') {
+          renderer.setClearColor(0xffffff, 1);
+        } else {
+          renderer.setClearColor(0x000000, 0);
+        }
         renderer.render(scene, camera);
+        // compression is a 0..100 quality (100 = best); toBlob expects 0..1.
+        // Only lossy types (image/jpeg, image/webp) use it; png ignores it.
+        const quality =
+          typeof config.compression == 'number'
+            ? THREE.MathUtils.clamp(config.compression / 100, 0, 1)
+            : undefined;
         const snapshot = await new Promise<Blob | null>((resolve) =>
-          canvas.toBlob(resolve, 'image/png'),
+          canvas.toBlob(resolve, imageType == 'image/jpg' ? 'image/jpeg' : imageType, quality),
         );
         snapshotUrls.push(snapshot ? URL.createObjectURL(snapshot) : null);
       }

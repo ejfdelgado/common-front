@@ -15,6 +15,7 @@ export interface GameAction {
 export interface SnapshotType {
     front: Point3D;
     canvasSize: Point2D;
-    imageType: string;// for example 'image/png'
+    imageType: string;// for example 'image/png', 'image/jpeg' or 'image/webp'
+    // Quality 0..100 (100 = best). Only used by lossy types (jpeg, webp); png ignores it
     compression: number;
 }

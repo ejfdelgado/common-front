@@ -379,20 +379,35 @@ export class Index implements AfterViewInit {
           x: 512,
           y: 512,
         },
-        imageType: 'image/png',
+        imageType: 'image/jpeg',
+        compression: 100,
+      },
+      // The next two are the first front rotated 120° and 240° around the y axis
+      // (same y, same horizontal radius), so the three views are equally spaced
+      {
+        front: {
+          x: -1.9821,
+          y: 0.5,
+          z: 0.567,
+        },
+        canvasSize: {
+          x: 512,
+          y: 512,
+        },
+        imageType: 'image/jpeg',
         compression: 100,
       },
       {
         front: {
-          x: 2,
+          x: 1.4821,
           y: 0.5,
-          z: 0.5,
+          z: 1.433,
         },
         canvasSize: {
-          x: 256,
-          y: 256,
+          x: 512,
+          y: 512,
         },
-        imageType: 'image/png',
+        imageType: 'image/jpeg',
         compression: 100,
       },
     ];
