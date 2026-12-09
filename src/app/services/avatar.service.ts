@@ -24,6 +24,7 @@ import { sortify } from 'ejfdelgado-common-ts';
 import { readMyAvatar } from '../avatar/utils/AvatarUtilities';
 import { CreditEditComponent } from '../avatar/dialogs/credit-edit/credit-edit';
 import { CreditShowComponent } from '../avatar/dialogs/credit-show/credit-show';
+import { SnapshotType } from 'src/types/ActionGameTypes';
 
 @Injectable({
   providedIn: 'root',
@@ -160,12 +161,25 @@ export class AvatarService {
     await firstValueFrom(dialogRef.afterClosed());
   }
 
-  async postProcess3DModel(model: Blob, front: Point3D, canvasSize: Point2D) {
+  /**
+   * Loads a glb model in memory and takes one snapshot per entry of fronts.
+   * Each front is the direction (from the model center) the camera looks from;
+   * the fov is fitted per direction so the whole model fills the canvas.
+   * snapshotUrls has the same length and order as fronts (null if a capture failed).
+   * The caller owns the snapshot urls: release them with URL.revokeObjectURL when done.
+   */
+  async postProcess3DModel(
+    model: Blob,
+    configs: SnapshotType[],
+    canvasSize: Point2D,
+  ): Promise<{ bbox: Point3D; snapshotUrls: Array<string | null> }> {
+    const activity = this.indicatorSrv.start();
     const bbox: Point3D = {
       x: 0,
       y: 0,
       z: 0,
     };
+    const snapshotUrls: Array<string | null> = [];
 
     // 1. Temporary url for the in-memory model
     const url = URL.createObjectURL(model);
@@ -183,14 +197,12 @@ export class AvatarService {
     });
     renderer.setSize(canvasSize.x, canvasSize.y, false);
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, canvasSize.x / canvasSize.y, 0.01, 1000);
-    camera.position.set(front.x, front.y, front.z);
-    camera.lookAt(0, 0, 0);
+    const aspect = canvasSize.x / canvasSize.y;
+    const camera = new THREE.PerspectiveCamera(45, aspect, 0.01, 1000);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
     const light = new THREE.DirectionalLight(0xffffff, 2);
     scene.add(light);
 
-    let snapshotUrl: string | null = null;
     let root: THREE.Object3D | null = null;
     try {
       // 3. Load as glb
@@ -206,59 +218,68 @@ export class AvatarService {
       bbox.y = size.y;
       bbox.z = size.z;
 
-      // 5. Look at the model from the front direction and fit the fov to it
       const center = box.getCenter(new THREE.Vector3());
       const radius = Math.max(box.getBoundingSphere(new THREE.Sphere()).radius, 1e-6);
-      const direction = new THREE.Vector3(front.x, front.y, front.z);
-      if (direction.lengthSq() == 0) {
-        direction.set(0, 0, 1);
-      }
-      direction.normalize();
       // Far enough to keep perspective distortion low; the fov does the framing
       const distance = radius * 3;
-      camera.position.copy(center).addScaledVector(direction, distance);
-      // Avoid a degenerate lookAt when looking straight up or down
-      camera.up.set(0, 1, 0);
-      if (Math.abs(direction.y) > 0.999) {
-        camera.up.set(0, 0, -1);
-      }
-      camera.lookAt(center);
-      camera.updateMatrixWorld(true);
-      // Smallest vertical fov that keeps every box corner inside the canvas
-      const aspect = canvasSize.x / canvasSize.y;
+      const direction = new THREE.Vector3();
       const corner = new THREE.Vector3();
-      let maxTan = 0;
-      for (let i = 0; i < 8; i++) {
-        corner.set(
-          i & 1 ? box.max.x : box.min.x,
-          i & 2 ? box.max.y : box.min.y,
-          i & 4 ? box.max.z : box.min.z,
-        );
-        corner.applyMatrix4(camera.matrixWorldInverse);
-        // Distance is 3 * radius and every corner is within radius of the center, so depth > 0
-        const depth = -corner.z;
-        maxTan = Math.max(
-          maxTan,
-          Math.abs(corner.y) / depth,
-          Math.abs(corner.x) / (depth * aspect),
-        );
-      }
-      const margin = 1.05;
-      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(maxTan * margin));
-      camera.aspect = aspect;
-      camera.near = Math.max(distance - radius * 1.1, distance * 0.01);
-      camera.far = distance + radius * 1.1;
-      camera.updateProjectionMatrix();
-      light.position.copy(camera.position);
 
-      // 6. Render and keep a snapshot of the canvas in a temporary url
-      renderer.render(scene, camera);
-      const snapshot = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, 'image/png'),
-      );
-      if (snapshot) {
-        snapshotUrl = URL.createObjectURL(snapshot);
+      for (const config of configs) {
+        const front = config.front;
+        // 5. Look at the model from this direction and fit the fov to it
+        direction.set(front.x, front.y, front.z);
+        if (direction.lengthSq() == 0) {
+          direction.set(0, 0, 1);
+        }
+        direction.normalize();
+        camera.position.copy(center).addScaledVector(direction, distance);
+        // Avoid a degenerate lookAt when looking straight up or down
+        camera.up.set(0, 1, 0);
+        if (Math.abs(direction.y) > 0.999) {
+          camera.up.set(0, 0, -1);
+        }
+        camera.lookAt(center);
+        camera.updateMatrixWorld(true);
+        // Smallest vertical fov that keeps every box corner inside the canvas
+        let maxTan = 0;
+        for (let i = 0; i < 8; i++) {
+          corner.set(
+            i & 1 ? box.max.x : box.min.x,
+            i & 2 ? box.max.y : box.min.y,
+            i & 4 ? box.max.z : box.min.z,
+          );
+          corner.applyMatrix4(camera.matrixWorldInverse);
+          // Distance is 3 * radius and every corner is within radius of the center, so depth > 0
+          const depth = -corner.z;
+          maxTan = Math.max(
+            maxTan,
+            Math.abs(corner.y) / depth,
+            Math.abs(corner.x) / (depth * aspect),
+          );
+        }
+        const margin = 1.05;
+        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(maxTan * margin));
+        camera.near = Math.max(distance - radius * 1.1, distance * 0.01);
+        camera.far = distance + radius * 1.1;
+        camera.updateProjectionMatrix();
+        light.position.copy(camera.position);
+
+        // 6. Render and keep a snapshot of the canvas in a temporary url
+        renderer.render(scene, camera);
+        const snapshot = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, 'image/png'),
+        );
+        snapshotUrls.push(snapshot ? URL.createObjectURL(snapshot) : null);
       }
+    } catch (err) {
+      // The caller gets no urls on failure, so release the ones already taken
+      snapshotUrls.forEach((snapshotUrl) => {
+        if (snapshotUrl) {
+          URL.revokeObjectURL(snapshotUrl);
+        }
+      });
+      throw err;
     } finally {
       // 7. Release the model, the three.js context, the canvas and the temporary url
       if (root) {
@@ -285,12 +306,12 @@ export class AvatarService {
       canvas.width = 0;
       canvas.height = 0;
       URL.revokeObjectURL(url);
+      activity.done();
     }
 
-    // The caller owns snapshotUrl: release it with URL.revokeObjectURL when done
     return {
       bbox,
-      snapshotUrl,
+      snapshotUrls,
     };
   }
 }

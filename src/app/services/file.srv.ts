@@ -71,6 +71,9 @@ export class FileService {
         );
     }
 
+    // mimeTypes accepts mime types ('model/gltf-binary') and extensions ('.glb').
+    // Prefer extensions for types the OS may not know: Chrome hides files whose
+    // mime type it can't map, and reports their file.type as ''.
     pickFile(mimeTypes: string[]): Promise<Blob> {
         return new Promise((resolve, reject) => {
             const input = document.createElement('input');
@@ -92,7 +95,15 @@ export class FileService {
                     return;
                 }
 
-                if (mimeTypes.length && !mimeTypes.includes(file.type)) {
+                const lowerName = file.name.toLowerCase();
+                const allowed =
+                    mimeTypes.length == 0 ||
+                    mimeTypes.some((entry) =>
+                        entry.startsWith('.')
+                            ? lowerName.endsWith(entry.toLowerCase())
+                            : entry == file.type,
+                    );
+                if (!allowed) {
                     cleanup();
                     reject(new Error(`Invalid file type: ${file.type}`));
                     return;

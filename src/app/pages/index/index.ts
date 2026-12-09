@@ -32,6 +32,7 @@ import { LeaderBoardService } from '@services/leaderboard.service';
 import { Leaderboard } from '@components/leaderboard/leaderboard';
 import { AvatarService } from 'src/app/services/avatar.service';
 import { Point2D, Point3D } from 'src/types/BodyTypes';
+import { SnapshotType } from 'src/types/ActionGameTypes';
 
 @Component({
   selector: 'app-index',
@@ -81,7 +82,7 @@ export class Index implements AfterViewInit {
   firestoreTemporal: any = { count: 0 };
   pageList: any[] = [];
   bbox: Point3D | null = null;
-  snapshotUrl: string | null = null;
+  snapshotUrls: Array<string | null> = [];
   fields: AllFieldsDataType[] = [
     { label: 'Título', type: 'text', key: 'title', required: true },
     { label: 'Numero', type: 'number', key: 'age', required: true },
@@ -129,8 +130,8 @@ export class Index implements AfterViewInit {
       file: {
         template:
           'prueba/${user.uid}/${date.year}-${date.month}-${date.day}/${random}.${extension}',
-        mimeTypes: ['model/gltf-binary', 'application/octet-stream'],
-        maxSizeMB: 5,
+        mimeTypes: ['.glb'],
+        maxSizeMB: 60,
         postProcess: (data) => this.postProcessFile(data),
       },
     },
@@ -367,25 +368,31 @@ export class Index implements AfterViewInit {
   }
 
   async postProcessFile(data: FilePickedDataType) {
-    const front: Point3D = {
-      x: 0,
-      y: 0,
-      z: 1,
-    };
+    const fronts: SnapshotType[] = [
+      {
+        front: {
+          x: 0.5,
+          y: 0.5,
+          z: -2,
+        },
+      },
+    ];
     const canvasSize: Point2D = {
       x: 512,
       y: 512,
     };
-    const { bbox, snapshotUrl } = await this.avatarSrv.postProcess3DModel(
+    const { bbox, snapshotUrls } = await this.avatarSrv.postProcess3DModel(
       data.blob,
-      front,
+      fronts,
       canvasSize,
     );
     // Release the previous snapshot before replacing it
-    if (this.snapshotUrl) {
-      URL.revokeObjectURL(this.snapshotUrl);
-    }
-    this.snapshotUrl = snapshotUrl;
+    this.snapshotUrls.forEach((url) => {
+      if (url) {
+        URL.revokeObjectURL(url);
+      }
+    });
+    this.snapshotUrls = snapshotUrls;
     this.bbox = bbox;
     this.cdr.detectChanges();
   }

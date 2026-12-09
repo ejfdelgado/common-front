@@ -55,8 +55,10 @@
 <div class="form_sample">
     <app-form-simple-without [model]="model" [fields]="fields"></app-form-simple-without>
 </div>
-@if (snapshotUrl) {
-    <img [src]="snapshotUrl" alt="3D model snapshot" />
+@for (url of snapshotUrls; track $index) {
+    @if (url) {
+    <img [src]="url" alt="3D model snapshot {{ $index + 1 }}" />
+    }
 }
 <pre>{{ model | json }}</pre>
 <button (click)="loadTemplate()">Load template</button>

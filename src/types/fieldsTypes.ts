@@ -67,7 +67,8 @@ export interface FieldFileDataType extends FieldDataType {
 }
 
 export interface FileDetailDataType extends TemplateDetailDataType {
-  // Allowed mime types, e.g. ['application/pdf', 'text/csv']. Empty or missing allows any type.
+  // Allowed mime types and/or extensions, e.g. ['application/pdf', '.glb']. Empty or missing allows any type.
+  // Use extensions for types the OS may not know (like .glb): Chrome hides those when filtering by mime.
   mimeTypes: string[];
   // Max file size in megabytes. Missing or 0 means no limit.
   maxSizeMB: number;

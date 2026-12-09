@@ -104,15 +104,15 @@ export class AvatarEditComponent implements OnDestroy {
     template:
       'avatar/${user.uid}/${date.year}-${date.month}-${date.day}/custom_avatar/${random}.${extension}',
     maxSizeMB: 10,
-    // Some OSes report .glb files as octet-stream (or leave the type empty)
-    mimeTypes: ['model/gltf-binary', 'application/octet-stream'],
+    // By extension: Chrome hides .glb when filtering by mime (many OSes don't map it)
+    mimeTypes: ['.glb'],
   };
   filePickerConfigPart: FileDetailDataType = {
     template:
       'avatar/${user.uid}/${date.year}-${date.month}-${date.day}/custom_avatar_part/${random}.${extension}',
     maxSizeMB: 3,
-    // Some OSes report .glb files as octet-stream (or leave the type empty)
-    mimeTypes: ['model/gltf-binary', 'application/octet-stream'],
+    // By extension: Chrome hides .glb when filtering by mime (many OSes don't map it)
+    mimeTypes: ['.glb'],
   };
 
   constructor(
