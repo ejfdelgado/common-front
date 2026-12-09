@@ -123,6 +123,12 @@ export const AVATAR_PARTS: {
   ],
   foot: [
     {
+      id: 'female',
+      label: 'Female',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_generic_foot/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_generic_foot/gallery.png',
+    },
+    {
       id: 'male',
       label: 'Male',
       meshPath: 'avatar_assets/avatar_meshes/parts/male_generic_foot/mesh.glb',
