@@ -123,6 +123,7 @@ export interface GameMesh {
   name: string;
   url: string;
   bbox: Point3D;
+  corner: Point3D;
   collide: boolean;
   pickable: boolean;
   gallery: ImageGalleryType[];

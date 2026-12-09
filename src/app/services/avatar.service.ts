@@ -167,15 +167,22 @@ export class AvatarService {
    * config.canvasSize the size in pixels of that snapshot, config.imageType its format
    * ('image/png', 'image/jpeg', 'image/webp') and config.compression its 0..100 quality; the fov is fitted per
    * snapshot so the whole model fills its canvas.
+   * bbox is the size of the model's bounding box and corner its min (x, y, z) point, both in
+   * model units; the box spans corner .. corner + bbox.
    * snapshotUrls has the same length and order as configs (null if a capture failed).
    * The caller owns the snapshot urls: release them with URL.revokeObjectURL when done.
    */
   async postProcess3DModel(
     model: Blob,
     configs: SnapshotType[],
-  ): Promise<{ bbox: Point3D; snapshotUrls: Array<string | null> }> {
+  ): Promise<{ corner: Point3D; bbox: Point3D; snapshotUrls: Array<string | null> }> {
     const activity = this.indicatorSrv.start();
     const bbox: Point3D = {
+      x: 0,
+      y: 0,
+      z: 0,
+    };
+    const corner: Point3D = {
       x: 0,
       y: 0,
       z: 0,
@@ -209,20 +216,24 @@ export class AvatarService {
       root = gltf.scene;
       scene.add(root);
 
-      // 4. Bounding box (its size) of the whole model
+      // 4. Bounding box of the whole model: its size and its min corner
       root.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(root);
       const size = box.getSize(new THREE.Vector3());
       bbox.x = size.x;
       bbox.y = size.y;
       bbox.z = size.z;
+      // Corner with min(x), min(y), min(z); corner + bbox is the max corner
+      corner.x = box.min.x;
+      corner.y = box.min.y;
+      corner.z = box.min.z;
 
       const center = box.getCenter(new THREE.Vector3());
       const radius = Math.max(box.getBoundingSphere(new THREE.Sphere()).radius, 1e-6);
       // Far enough to keep perspective distortion low; the fov does the framing
       const distance = radius * 3;
       const direction = new THREE.Vector3();
-      const corner = new THREE.Vector3();
+      const boxCorner = new THREE.Vector3();
 
       for (const config of configs) {
         const front = config.front;
@@ -250,18 +261,18 @@ export class AvatarService {
         // Smallest vertical fov that keeps every box corner inside the canvas
         let maxTan = 0;
         for (let i = 0; i < 8; i++) {
-          corner.set(
+          boxCorner.set(
             i & 1 ? box.max.x : box.min.x,
             i & 2 ? box.max.y : box.min.y,
             i & 4 ? box.max.z : box.min.z,
           );
-          corner.applyMatrix4(camera.matrixWorldInverse);
+          boxCorner.applyMatrix4(camera.matrixWorldInverse);
           // Distance is 3 * radius and every corner is within radius of the center, so depth > 0
-          const depth = -corner.z;
+          const depth = -boxCorner.z;
           maxTan = Math.max(
             maxTan,
-            Math.abs(corner.y) / depth,
-            Math.abs(corner.x) / (depth * aspect),
+            Math.abs(boxCorner.y) / depth,
+            Math.abs(boxCorner.x) / (depth * aspect),
           );
         }
         const margin = 1.05;
@@ -330,6 +341,7 @@ export class AvatarService {
 
     return {
       bbox,
+      corner,
       snapshotUrls,
     };
   }
