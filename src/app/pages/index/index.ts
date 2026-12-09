@@ -370,6 +370,7 @@ export class Index implements AfterViewInit {
   async postProcessFile(data: FilePickedDataType) {
     const BIG_SIZE = 512;
     const SMALL_SIZE = 256;
+    const imageType = 'image/png';
     const fronts: SnapshotType[] = [
       {
         front: {
@@ -378,10 +379,10 @@ export class Index implements AfterViewInit {
           z: -2,
         },
         canvasSize: {
-          x: 512,
-          y: 512,
+          x: BIG_SIZE,
+          y: BIG_SIZE,
         },
-        imageType: 'image/jpeg',
+        imageType: imageType,
         compression: 100,
       },
       {
@@ -391,10 +392,10 @@ export class Index implements AfterViewInit {
           z: 0.567,
         },
         canvasSize: {
-          x: 512,
-          y: 512,
+          x: BIG_SIZE,
+          y: BIG_SIZE,
         },
-        imageType: 'image/jpeg',
+        imageType: imageType,
         compression: 100,
       },
       {
@@ -404,10 +405,10 @@ export class Index implements AfterViewInit {
           z: 1.433,
         },
         canvasSize: {
-          x: 512,
-          y: 512,
+          x: BIG_SIZE,
+          y: BIG_SIZE,
         },
-        imageType: 'image/jpeg',
+        imageType: imageType,
         compression: 100,
       },
       {
@@ -420,7 +421,7 @@ export class Index implements AfterViewInit {
           x: SMALL_SIZE,
           y: SMALL_SIZE,
         },
-        imageType: 'image/jpeg',
+        imageType: imageType,
         compression: 100,
       },
       {
@@ -433,7 +434,7 @@ export class Index implements AfterViewInit {
           x: SMALL_SIZE,
           y: SMALL_SIZE,
         },
-        imageType: 'image/jpeg',
+        imageType: imageType,
         compression: 100,
       },
       {
@@ -446,7 +447,7 @@ export class Index implements AfterViewInit {
           x: SMALL_SIZE,
           y: SMALL_SIZE,
         },
-        imageType: 'image/jpeg',
+        imageType: imageType,
         compression: 100,
       },
     ];

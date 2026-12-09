@@ -40,15 +40,39 @@ export const AVATAR_PARTS: {
   head: [
     {
       id: 'female_cat',
-      label: 'Female Cat',
+      label: 'Brenda',
       meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_head/mesh.glb',
       preview: 'avatar_assets/avatar_meshes/parts/female_cat_head/gallery.png',
     },
     {
-      id: 'female_cat_grey',
-      label: 'Female Cat Grey',
-      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_head_grey/mesh.glb',
-      preview: 'avatar_assets/avatar_meshes/parts/female_cat_head_grey/gallery.png',
+      id: 'female_dog',
+      label: 'Barbara',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_dog_head/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_dog_head/gallery.png',
+    },
+    {
+      id: 'female_tiger',
+      label: 'Tamara',
+      meshPath: 'avatar_assets/avatar_meshes/parts/female_tiger_head/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/female_tiger_head/gallery.png',
+    },
+    {
+      id: 'male_cat',
+      label: 'Victor',
+      meshPath: 'avatar_assets/avatar_meshes/parts/male_cat_head/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/male_cat_head/gallery.png',
+    },
+    {
+      id: 'male_dog',
+      label: 'Robert',
+      meshPath: 'avatar_assets/avatar_meshes/parts/male_dog_head/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/male_dog_head/gallery.png',
+    },
+    {
+      id: 'male_tiger',
+      label: 'Thiago',
+      meshPath: 'avatar_assets/avatar_meshes/parts/male_tiger_head/mesh.glb',
+      preview: 'avatar_assets/avatar_meshes/parts/male_tiger_head/gallery.png',
     },
     {
       id: 'custom',
@@ -59,16 +83,10 @@ export const AVATAR_PARTS: {
   ],
   trunk: [
     {
-      id: 'female_cat',
-      label: 'Female Cat',
+      id: 'female',
+      label: 'Female',
       meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_trunk/mesh.glb',
       preview: 'avatar_assets/avatar_meshes/parts/female_cat_trunk/gallery.png',
-    },
-    {
-      id: 'female_cat_grey',
-      label: 'Female Cat Grey',
-      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_trunk_grey/mesh.glb',
-      preview: 'avatar_assets/avatar_meshes/parts/female_cat_trunk_grey/gallery.png',
     },
     {
       id: 'custom',
@@ -79,16 +97,10 @@ export const AVATAR_PARTS: {
   ],
   legs: [
     {
-      id: 'female_cat',
-      label: 'Female Cat',
+      id: 'female',
+      label: 'Female',
       meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_legs/mesh.glb',
       preview: 'avatar_assets/avatar_meshes/parts/female_cat_legs/gallery.png',
-    },
-    {
-      id: 'female_cat_grey',
-      label: 'Female Cat Grey',
-      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_legs_grey/mesh.glb',
-      preview: 'avatar_assets/avatar_meshes/parts/female_cat_legs_grey/gallery.png',
     },
     {
       id: 'custom',
@@ -99,16 +111,10 @@ export const AVATAR_PARTS: {
   ],
   foot: [
     {
-      id: 'female_cat',
-      label: 'Female Cat',
+      id: 'female',
+      label: 'Female',
       meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_foot/mesh.glb',
       preview: 'avatar_assets/avatar_meshes/parts/female_cat_foot/gallery.png',
-    },
-    {
-      id: 'female_cat_grey',
-      label: 'Female Cat Grey',
-      meshPath: 'avatar_assets/avatar_meshes/parts/female_cat_foot_grey/mesh.glb',
-      preview: 'avatar_assets/avatar_meshes/parts/female_cat_foot_grey/gallery.png',
     },
     {
       id: 'custom',
