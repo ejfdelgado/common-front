@@ -1,6 +1,6 @@
 import { AnimationSpecType, AvatarLocationState, Point3D } from './BodyTypes';
 import { CopyRightCredit } from './Credits';
-import { SelectOptionBoolean, SelectOptionString } from './fieldsTypes';
+import { ImageGalleryType, SelectOptionBoolean, SelectOptionString } from './fieldsTypes';
 import { AssistantDataType } from './ragTypes';
 import { ABCDType } from './WorldAvatarLibrary';
 
@@ -122,6 +122,10 @@ export interface GameScenario {
 export interface GameMesh {
   name: string;
   url: string;
+  bbox: Point3D;
+  collide: boolean;
+  pickable: boolean;
+  gallery: ImageGalleryType[];
 }
 
 export interface GameStep {

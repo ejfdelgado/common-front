@@ -257,6 +257,10 @@ export class ModeCrudComponent {
                 {
                   name: 'scenario_a',
                   url: '/assets/models/scenario.glb',
+                  bbox: { x: 0, y: 0, z: 0 },
+                  collide: false,
+                  pickable: false,
+                  gallery: [],
                 },
               ],
             };
