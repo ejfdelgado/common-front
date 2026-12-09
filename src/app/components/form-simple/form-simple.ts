@@ -10,6 +10,7 @@ import {
   ContentEditableDetailDataType,
   FieldDataType,
   FieldImageDataType,
+  FieldFileDataType,
   FieldJSONDataType,
   FieldJSONPathDataType,
   FieldJSONPathDetailDataType,
@@ -171,6 +172,10 @@ export abstract class FormSimple implements DifferedStore {
 
   castImageType(el: FieldDataType): FieldImageDataType {
     return (el as FieldImageDataType);
+  }
+
+  castFileType(el: FieldDataType): FieldFileDataType {
+    return (el as FieldFileDataType);
   }
 
   castContenteditableType(el: FieldDataType): ContenteditableDataType {

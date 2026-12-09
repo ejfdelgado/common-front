@@ -6,7 +6,8 @@
         <div class="supercard">
             @if (credit.imageUrl) {
             <a class="credit_image_link" [href]="credit.sourceUrl" target="_blank" rel="noopener noreferrer">
-                <img class="credit_image" [src]="thumbnailUrl(credit.imageUrl)" [alt]="credit.title" />
+                <img class="credit_image" [src]="thumbnailUrl(credit.imageUrl)" [alt]="credit.title"
+                        (error)="onThumbnailError($event, credit.imageUrl)" />
             </a>
             }
             <mat-card class="step_card">

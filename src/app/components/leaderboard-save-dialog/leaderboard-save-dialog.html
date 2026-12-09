@@ -11,7 +11,7 @@
     }
 
     <p>{{ "leaderboard.save.login_hint" | translate : "general" | async }}</p>
-    <button class="full" mat-flat-button color="primary" (click)="login()">
+    <button class="full adjust_button_paddding" mat-flat-button color="primary" (click)="login()">
         <mat-icon>login</mat-icon>
         {{ "leaderboard.save.login" | translate : "general" | async }}
     </button>
@@ -26,7 +26,7 @@
         <input matInput type="text" [(ngModel)]="displayName" [maxlength]="maxLength" cdkFocusInitial
             (keyup.enter)="saveAnonymous()">
     </mat-form-field>
-    <button class="full" mat-stroked-button (click)="saveAnonymous()" [disabled]="!trimmedName">
+    <button class="full adjust_button_paddding" mat-stroked-button (click)="saveAnonymous()" [disabled]="!trimmedName">
         <mat-icon>person_outline</mat-icon>
         {{ "leaderboard.save.anonymous" | translate : "general" | async }}
     </button>

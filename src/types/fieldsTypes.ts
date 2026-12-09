@@ -50,6 +50,18 @@ export interface ImageDetailDataType extends TemplateDetailDataType {
 
 // File
 
+// What FileFieldComponent passes to postProcess once the picked file is held in memory
+export interface FilePickedDataType {
+  // The picked file, still local (not uploaded yet)
+  blob: Blob;
+  // Original name of the picked file, null if unknown
+  fileName: string | null;
+  // Extension taken from fileName ('' when there is none)
+  extension: string;
+  // Bucket path the file will be uploaded to on save
+  path: string;
+}
+
 export interface FieldFileDataType extends FieldDataType {
   file: FileDetailDataType;
 }
@@ -59,6 +71,8 @@ export interface FileDetailDataType extends TemplateDetailDataType {
   mimeTypes: string[];
   // Max file size in megabytes. Missing or 0 means no limit.
   maxSizeMB: number;
+  // Optional hook called after a file is picked, validated and held in memory
+  postProcess?: (data: FilePickedDataType) => void | Promise<void>;
 }
 
 export interface AudioDetailDataType extends TemplateDetailDataType {
@@ -181,6 +195,7 @@ export interface FieldSelectDetailDataType {
 export type AllFieldsDataType =
   | FieldDataType
   | FieldImageDataType
+  | FieldFileDataType
   | FieldJSONDataType
   | FieldJSONRawDataType
   | FieldJSONPathDataType
@@ -198,6 +213,7 @@ export interface JSONDetailDataType extends TemplateDetailDataType {
   fields: (
     | FieldDataType
     | FieldImageDataType
+    | FieldFileDataType
     | FieldJSONDataType
     | FieldJSONRawDataType
     | FieldJSONPathDataType

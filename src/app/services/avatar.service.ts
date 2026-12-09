@@ -4,7 +4,6 @@ import { IndicatorService } from './indicator.service';
 import {
   AvatarModel,
   AvatarStoredDataType,
-  GameMode,
   GameScenario,
   WorldAvatar,
   WorldAvatarEdit,
@@ -20,7 +19,6 @@ import { ModeCrudComponent } from '../avatar/dialogs/mode-crud/mode-crud';
 import { MediaPipePerformanceType, MediaPipePoseEnum } from 'src/types/BodyTypes';
 import { PerformanceEditComponent } from '../avatar/dialogs/performance-edit/performance-edit';
 import { sortify } from 'ejfdelgado-common-ts';
-import { MESH_OPTIONS } from 'src/types/WorldAvatarLibrary';
 import { readMyAvatar } from '../avatar/utils/AvatarUtilities';
 import { CreditEditComponent } from '../avatar/dialogs/credit-edit/credit-edit';
 import { CreditShowComponent } from '../avatar/dialogs/credit-show/credit-show';
@@ -158,5 +156,9 @@ export class AvatarService {
       data: JSON.parse(JSON.stringify(scenario)),
     });
     await firstValueFrom(dialogRef.afterClosed());
+  }
+
+  async postProcess3DModel(model: Blob) {
+    
   }
 }

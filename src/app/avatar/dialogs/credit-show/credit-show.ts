@@ -38,6 +38,16 @@ export class CreditShowComponent {
     return getBucketFilePath(getThumbnailPath(path));
   }
 
+  onThumbnailError(event: Event, path: string): void {
+    const img = event.target as HTMLImageElement;
+    const fullUrl = this.imageUrl(path);
+    // Fall back once to the full-size image; avoid looping if it also fails.
+    if (img.dataset['fallback'] !== '1' && img.src !== fullUrl) {
+      img.dataset['fallback'] = '1';
+      img.src = fullUrl;
+    }
+  }
+
   isSafeUrl(url: string | undefined): boolean {
     return !!url && /^https?:\/\//i.test(url.trim());
   }

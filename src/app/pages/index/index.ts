@@ -21,7 +21,7 @@ import { LocationService } from '@services/location.service';
 import { AuthService } from '@services/auth.service';
 import { FormSimpleWithout } from '@components/form-simple/form-simple-without';
 import { FlatJsonDataType } from '@components/form-simple/form-simple';
-import { AllFieldsDataType } from 'types/fieldsTypes';
+import { AllFieldsDataType, FilePickedDataType } from 'types/fieldsTypes';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MyTemplate } from 'ejfdelgado-common-ts';
 import { JsonEditorComponent } from '@components/json-editor/json-editor.component';
@@ -30,6 +30,7 @@ import { ConfigService } from '@services/config.service';
 import { MoneyDisplayComponent, MoneyPipe, MoneyService } from '@ejflab/common-angular';
 import { LeaderBoardService } from '@services/leaderboard.service';
 import { Leaderboard } from '@components/leaderboard/leaderboard';
+import { AvatarService } from 'src/app/services/avatar.service';
 
 @Component({
   selector: 'app-index',
@@ -117,6 +118,18 @@ export class Index implements AfterViewInit {
     },
     { label: 'Camera', type: 'camera-picker', key: 'camera', required: false },
     { label: 'Mic', type: 'mic-picker', key: 'mic', required: false },
+    {
+      label: '3d Model',
+      type: 'file',
+      key: 'document',
+      required: false,
+      file: {
+        template: 'prueba/${user.uid}/${date.year}-${date.month}-${date.day}/${random}.${extension}',
+        mimeTypes: ['model/gltf-binary', 'application/octet-stream'],
+        maxSizeMB: 5,
+        postProcess: (data) => this.postProcessFile(data),
+      },
+    },
     /*
     { label: "Descripción", type: "md", key: "document", md: { maxHeight: "30em", minHeight: "3em" } },
     { label: "Descripción", type: "contenteditable", key: "description" },
@@ -154,6 +167,7 @@ export class Index implements AfterViewInit {
       },
     },
     camera: null,
+    document: null,
   };
 
   constructor(
@@ -168,6 +182,7 @@ export class Index implements AfterViewInit {
     public configSrv: ConfigService,
     public moneySrv: MoneyService,
     private leaderBoardSrv: LeaderBoardService,
+    private avatarSrv: AvatarService,
     @Inject('appVersion') public appVersion: string,
   ) {
     console.log(this.moneySrv.format(45600));
@@ -341,5 +356,16 @@ export class Index implements AfterViewInit {
 
     this.html = this.sanitizer.bypassSecurityTrustHtml(text);
     this.cdr.detectChanges();
+  }
+
+  async anonymousScore() {
+    this.leaderBoardSrv.openSaveDialog(
+      10,
+      false,
+    );
+  }
+
+  async postProcessFile(data: FilePickedDataType) {
+    await this.avatarSrv.postProcess3DModel(data.blob);
   }
 }

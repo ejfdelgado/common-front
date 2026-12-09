@@ -60,6 +60,9 @@
         } @else if (field.type=='image') {
         <app-image-field [formControl]="formControlMap[field.key]"
             [config]="castImageType(field).image"></app-image-field>
+        } @else if (field.type=='file') {
+        <app-file-field [formControl]="formControlMap[field.key]" [label]="field.label | translate : languageFolder | async"
+            [config]="castFileType(field).file"></app-file-field>
         } @else if (field.type=='json') {
         <app-json-field [formControl]="formControlMap[field.key]" (dataChange)="jsonDataChangeFun(field.key, $event)"
             [config]="castJSONType(field).json"></app-json-field>

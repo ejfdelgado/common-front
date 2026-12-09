@@ -157,6 +157,15 @@ export class FileFieldComponent
     this.onChange(this.value);
     this.onTouched();
     this.cdr.detectChanges();
+
+    if (this.config.postProcess) {
+      try {
+        await this.config.postProcess({ blob, fileName, extension, path: nextPath });
+      } catch (err: any) {
+        const message = err?.message ? err.message : String(err);
+        this.modalSrv.alert({ title: 'Ups!', txt: message });
+      }
+    }
   }
 
   openInNewTab() {

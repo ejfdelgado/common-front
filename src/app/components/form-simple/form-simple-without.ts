@@ -19,6 +19,7 @@ import { EditableInput } from '@components/fields/editable-input/editable-input'
 import { OnOffToggleComponent } from '@components/fields/on-off-toggle/on-off-toggle';
 import { RatingComponent } from '@components/fields/rating/rating';
 import { ImageFileComponent } from '@components/fields/image-field/image-field';
+import { FileFieldComponent } from '@components/fields/file-field/file-field';
 import { ComponentBucketField } from 'types/ComponentBucketField';
 import { ChangeFieldType, FlatJsonDataType, FormSimple } from './form-simple';
 import { PhoneInputComponent } from '@components/fields/phone-input/phone-input';
@@ -54,6 +55,7 @@ import { TranslatePipe } from 'src/app/pipes/translate.pipe';
     OnOffToggleComponent,
     RatingComponent,
     ImageFileComponent,
+    FileFieldComponent,
     PhoneInputComponent,
     ChipSelectComponent,
     ImageGalleryComponent,
@@ -91,6 +93,7 @@ export class FormSimpleWithout extends FormSimple implements OnInit, OnDestroy {
 
   @ViewChildren(ImageFileComponent) images!: QueryList<ImageFileComponent>;
   @ViewChildren(ImageGalleryComponent) imageGallery!: QueryList<ImageGalleryComponent>;
+  @ViewChildren(FileFieldComponent) files!: QueryList<FileFieldComponent>;
 
   constructor(
     public override fb: FormBuilder,
@@ -122,6 +125,9 @@ export class FormSimpleWithout extends FormSimple implements OnInit, OnDestroy {
       temp.push(el);
     });
     this.imageGallery.forEach((el) => {
+      temp.push(el);
+    });
+    this.files.forEach((el) => {
       temp.push(el);
     });
     for (let i = 0; i < temp.length; i++) {
