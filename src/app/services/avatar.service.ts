@@ -9,6 +9,8 @@ import {
   WorldAvatarEdit,
 } from '@mytypes/WorldAvatar';
 import { firstValueFrom } from 'rxjs';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MatDialog } from '@angular/material/dialog';
 import { WorldEditComponent } from '../avatar/dialogs/world-edit/world-edit';
 import { QuestionaireEditComponent } from '../avatar/dialogs/questionaire-edit/questionaire-edit';
@@ -16,7 +18,7 @@ import { AvatarEditComponent } from '../avatar/dialogs/avatar-edit/avatar-edit';
 import { getJSONUrl } from '../tools/BucketPaths';
 import { FileService } from './file.srv';
 import { ModeCrudComponent } from '../avatar/dialogs/mode-crud/mode-crud';
-import { MediaPipePerformanceType, MediaPipePoseEnum } from 'src/types/BodyTypes';
+import { MediaPipePerformanceType, MediaPipePoseEnum, Point2D, Point3D } from 'src/types/BodyTypes';
 import { PerformanceEditComponent } from '../avatar/dialogs/performance-edit/performance-edit';
 import { sortify } from 'ejfdelgado-common-ts';
 import { readMyAvatar } from '../avatar/utils/AvatarUtilities';
@@ -139,7 +141,7 @@ export class AvatarService {
     return await readMyAvatar(useDafault);
   }
 
-  async writeMyAvatar(avatar: AvatarModel) : Promise<void> {
+  async writeMyAvatar(avatar: AvatarModel): Promise<void> {
     localStorage.setItem('MY_AVATAR', JSON.stringify(avatar));
   }
 
@@ -158,7 +160,137 @@ export class AvatarService {
     await firstValueFrom(dialogRef.afterClosed());
   }
 
-  async postProcess3DModel(model: Blob) {
-    
+  async postProcess3DModel(model: Blob, front: Point3D, canvasSize: Point2D) {
+    const bbox: Point3D = {
+      x: 0,
+      y: 0,
+      z: 0,
+    };
+
+    // 1. Temporary url for the in-memory model
+    const url = URL.createObjectURL(model);
+
+    // 2. Three.js on a dynamic (detached) canvas
+    const canvas = document.createElement('canvas');
+    canvas.width = canvasSize.x;
+    canvas.height = canvasSize.y;
+    // preserveDrawingBuffer keeps the rendered frame readable for the snapshot
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+    });
+    renderer.setSize(canvasSize.x, canvasSize.y, false);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, canvasSize.x / canvasSize.y, 0.01, 1000);
+    camera.position.set(front.x, front.y, front.z);
+    camera.lookAt(0, 0, 0);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2));
+    const light = new THREE.DirectionalLight(0xffffff, 2);
+    scene.add(light);
+
+    let snapshotUrl: string | null = null;
+    let root: THREE.Object3D | null = null;
+    try {
+      // 3. Load as glb
+      const gltf = await new GLTFLoader().loadAsync(url);
+      root = gltf.scene;
+      scene.add(root);
+
+      // 4. Bounding box (its size) of the whole model
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root);
+      const size = box.getSize(new THREE.Vector3());
+      bbox.x = size.x;
+      bbox.y = size.y;
+      bbox.z = size.z;
+
+      // 5. Look at the model from the front direction and fit the fov to it
+      const center = box.getCenter(new THREE.Vector3());
+      const radius = Math.max(box.getBoundingSphere(new THREE.Sphere()).radius, 1e-6);
+      const direction = new THREE.Vector3(front.x, front.y, front.z);
+      if (direction.lengthSq() == 0) {
+        direction.set(0, 0, 1);
+      }
+      direction.normalize();
+      // Far enough to keep perspective distortion low; the fov does the framing
+      const distance = radius * 3;
+      camera.position.copy(center).addScaledVector(direction, distance);
+      // Avoid a degenerate lookAt when looking straight up or down
+      camera.up.set(0, 1, 0);
+      if (Math.abs(direction.y) > 0.999) {
+        camera.up.set(0, 0, -1);
+      }
+      camera.lookAt(center);
+      camera.updateMatrixWorld(true);
+      // Smallest vertical fov that keeps every box corner inside the canvas
+      const aspect = canvasSize.x / canvasSize.y;
+      const corner = new THREE.Vector3();
+      let maxTan = 0;
+      for (let i = 0; i < 8; i++) {
+        corner.set(
+          i & 1 ? box.max.x : box.min.x,
+          i & 2 ? box.max.y : box.min.y,
+          i & 4 ? box.max.z : box.min.z,
+        );
+        corner.applyMatrix4(camera.matrixWorldInverse);
+        // Distance is 3 * radius and every corner is within radius of the center, so depth > 0
+        const depth = -corner.z;
+        maxTan = Math.max(
+          maxTan,
+          Math.abs(corner.y) / depth,
+          Math.abs(corner.x) / (depth * aspect),
+        );
+      }
+      const margin = 1.05;
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(maxTan * margin));
+      camera.aspect = aspect;
+      camera.near = Math.max(distance - radius * 1.1, distance * 0.01);
+      camera.far = distance + radius * 1.1;
+      camera.updateProjectionMatrix();
+      light.position.copy(camera.position);
+
+      // 6. Render and keep a snapshot of the canvas in a temporary url
+      renderer.render(scene, camera);
+      const snapshot = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/png'),
+      );
+      if (snapshot) {
+        snapshotUrl = URL.createObjectURL(snapshot);
+      }
+    } finally {
+      // 7. Release the model, the three.js context, the canvas and the temporary url
+      if (root) {
+        scene.remove(root);
+        root.traverse((obj: any) => {
+          obj.geometry?.dispose();
+          const materials = Array.isArray(obj.material)
+            ? obj.material
+            : obj.material
+              ? [obj.material]
+              : [];
+          for (const material of materials) {
+            for (const value of Object.values(material)) {
+              if (value instanceof THREE.Texture) {
+                value.dispose();
+              }
+            }
+            material.dispose();
+          }
+        });
+      }
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.width = 0;
+      canvas.height = 0;
+      URL.revokeObjectURL(url);
+    }
+
+    // The caller owns snapshotUrl: release it with URL.revokeObjectURL when done
+    return {
+      bbox,
+      snapshotUrl,
+    };
   }
 }

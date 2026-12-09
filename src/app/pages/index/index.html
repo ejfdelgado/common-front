@@ -55,6 +55,9 @@
 <div class="form_sample">
     <app-form-simple-without [model]="model" [fields]="fields"></app-form-simple-without>
 </div>
+@if (snapshotUrl) {
+    <img [src]="snapshotUrl" alt="3D model snapshot" />
+}
 <pre>{{ model | json }}</pre>
 <button (click)="loadTemplate()">Load template</button>
 <div [innerHTML]="html"></div>
