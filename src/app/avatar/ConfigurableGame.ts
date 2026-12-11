@@ -23,7 +23,6 @@ import { FileService } from '../services/file.srv';
 import { FirestoreService } from '../services/firestore.service';
 import { sortify } from 'ejfdelgado-common-ts';
 import { sleep } from '../tools/rxjsUtils';
-import { getUrlQueryParams } from '../tools/UrlUtil';
 import { ModeDiscovery, ModeEntryType } from './ModeDiscovery';
 import { AvatarBodyEvent } from 'src/types/BodyTypes';
 import { getRoomData } from './utils/AvatarUtilities';
@@ -102,8 +101,29 @@ export abstract class ConfigurableGame extends AuthenticatedComponent {
     }
   }
 
+  hasAllRoles(r: string[]): boolean {
+    const roles: string[] = [];
+    if (this.user) {
+      roles.push('logged');
+    } else {
+      roles.push('not_logged');
+    }
+    if (this.isUserOwner) {
+      // virtual role
+      roles.push('owner');
+    }
+    roles.push(...this.authSrv.roles());
+    let missed = 0;
+    r.forEach((rol) => {
+      const found = roles.indexOf(rol) >= 0;
+      if (!found) {
+        missed++;
+      }
+    });
+    return missed == 0;
+  }
+
   async updateLogedMenuOptions() {
-    const userLoged = !!this.user;
     const roomExists = !!this.room;
 
     const menusToAdjust = [];
@@ -113,34 +133,12 @@ export abstract class ConfigurableGame extends AuthenticatedComponent {
       menusToAdjust.push(...temp);
     }
 
-    const hasAllRoles = (r: string[]) => {
-      const roles: string[] = [];
-      if (userLoged) {
-        roles.push('logged');
-      } else {
-        roles.push('not_logged');
-      }
-      if (this.isUserOwner) {
-        // virtual role
-        roles.push('owner');
-      }
-      roles.push(...this.authSrv.roles());
-      let missed = 0;
-      r.forEach((rol) => {
-        const found = roles.indexOf(rol) >= 0;
-        if (!found) {
-          missed++;
-        }
-      });
-      return missed == 0;
-    };
-
     menusToAdjust
       .filter((m) => m.autovisible)
       .forEach((e) => {
         e.visible =
           roomExists &&
-          (e.roles instanceof Array && e.roles.length > 0 ? hasAllRoles(e.roles) : true);
+          (e.roles instanceof Array && e.roles.length > 0 ? this.hasAllRoles(e.roles) : true);
       });
     // Check the levels
     const scenarioMenu = this.menuOptions.find((a) => a.name == 'scenarios');

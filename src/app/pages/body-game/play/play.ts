@@ -382,4 +382,8 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
     const lang = this.configSrv.getCurrentLanguage();
     return getAssistanteIframeSrc(ASISTANT_ID[lang], this.sanitizer);
   }
+
+  editWorldMeshes() {
+    //
+  }
 }

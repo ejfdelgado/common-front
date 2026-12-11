@@ -6,6 +6,9 @@
         </div>
         <app-statusbar [config]="statusBarConfig" [title]="''"></app-statusbar>
         <div class="left_bottom_buttons">
+            @if (hasAllRoles(['body_game_editor', 'owner'])) {
+                <div class="leader_board_button" (click)="editWorldMeshes()">✏️</div>
+            }
             <div class="leader_board_button" (click)="openCredits()">©️</div>
             <div class="leader_board_button" (click)="openLeaderBoard()">🏆</div>
         </div>
