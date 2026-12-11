@@ -517,7 +517,8 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     if (scene.meshes instanceof Array) {
       list = scene.meshes.map((el) => {
         return {
-          meshId: `mesh_${el.id}`,
+          id: `mesh_${el.id}`,
+          meshId: el.id,
           collide: false,
           pickable: false,
           ref: el,
@@ -560,36 +561,33 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       return el.name;
     });
 
-    let meshesNamesToErase = actualMeshNames;
-    if (!forceRefresh) {
-      meshesNamesToErase = oldMeshNames.filter((el) => {
-        // The old name does not exists in the actual meshes names
-        const keepOnEraseList = actualMeshNames.indexOf(el) <= 0;
-        return keepOnEraseList;
-      });
-    }
+    const actualSet = new Set(actualMeshNames);
+    const oldSet = new Set(oldMeshNames);
 
-    let meshesNamesToAdd = actualMeshNames;
-    if (!forceRefresh) {
-      meshesNamesToAdd = actualMeshNames.filter((el) => {
-        // The new name does not exists in the actual meshes names
-        const keepOnActualNames = oldMeshNames.indexOf(el) <= 0;
-        return keepOnActualNames;
-      });
-    }
+    // On force refresh erase everything previously loaded, otherwise only
+    // the old names that are not in the actual meshes names
+    const eraseSet = new Set(
+      forceRefresh ? oldMeshNames : oldMeshNames.filter((name) => !actualSet.has(name)),
+    );
+    // On force refresh add everything, otherwise only the actual names
+    // that were not previously loaded
+    const addSet = new Set(
+      forceRefresh ? actualMeshNames : actualMeshNames.filter((name) => !oldSet.has(name)),
+    );
 
-    // Clean old loaded scenario when needed
-    for (let i = 0; i < this.previousLoadedMeshes.length; i++) {
-      const old = this.previousLoadedMeshes[i];
-      if (meshesNamesToErase.indexOf(old.name) >= 0) {
+    // Clean old loaded scenario when needed, and forget the removed ones
+    this.previousLoadedMeshes = this.previousLoadedMeshes.filter((old) => {
+      if (eraseSet.has(old.name)) {
         this.remove(old);
+        return false;
       }
-    }
+      return true;
+    });
 
     for (let i = 0; i < meshes.length; i++) {
       const meshInstance = meshes[i];
       const mesh = meshes[i].ref;
-      if (mesh && meshesNamesToAdd.indexOf(meshInstance.id) >= 0) {
+      if (mesh && addSet.has(meshInstance.id)) {
         const model = await this.addModel({
           name: meshInstance.id,
           url: mesh.url,
