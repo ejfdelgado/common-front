@@ -12,7 +12,7 @@
     <app-avatar-container #three_component (headUpLog)="headUpLog($event)"
         (notifications)="notifications($event)"></app-avatar-container>
 
-    @if (!started) {
+    @if (started == 'stop') {
     <div class="start_container no_mouse">
         <button class="start_button" (click)="startAll()">
             <mat-icon>play_arrow</mat-icon>
@@ -31,7 +31,7 @@
             }
         </span>
         <div class="container_horizontal centered">
-            @if (started) {
+            @if (started == 'play') {
             <button class="button_simple font_red" (click)="stopAll()"><mat-icon class="white">stop</mat-icon></button>
             }
         </div>

@@ -383,7 +383,11 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
     return getAssistanteIframeSrc(ASISTANT_ID[lang], this.sanitizer);
   }
 
-  editWorldMeshes() {
-    //
+  editWorldMeshes(val: boolean) {
+    if (val) {
+      this.trackerComponent.setStartedState('edit');
+    } else {
+      this.trackerComponent.setStartedState('stop');
+    }
   }
 }

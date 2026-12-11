@@ -4,6 +4,8 @@ import { ImageGalleryType, SelectOptionBoolean, SelectOptionString } from './fie
 import { AssistantDataType } from './ragTypes';
 import { ABCDType } from './WorldAvatarLibrary';
 
+export type GAME_STATE_TYPE = "stop" | "play" | "edit";
+
 export const ANALYTICS_ID = 'G-0DQTJJ7Q13';
 export const ASISTANT_ID: { [key: string]: string } = {
   es: '76MQ3z0RHhNgqdEBHUD5',

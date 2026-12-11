@@ -144,7 +144,7 @@ export abstract class ComponentP2P extends ComponentBodyTracker {
           this.p2pSrv.connectToRoom(this.room.id);
         }
       }
-      this.started = true;
+      this.started = 'play';
     } catch (err) {
       console.log(err);
     } finally {
@@ -156,7 +156,7 @@ export abstract class ComponentP2P extends ComponentBodyTracker {
 
   override stopAll() {
     super.stopAll();
-    this.started = false;
+    this.started = 'stop';
   }
 
   setRoomData(room: RoomGameType | null) {

@@ -28,6 +28,7 @@ import { AvatarService } from '@services/avatar.service';
 import {
   AvatarModel,
   AvatarStoredDataType,
+  GAME_STATE_TYPE,
   GameMode,
   GameScenario,
   GameSelection,
@@ -72,7 +73,7 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
   room: RoomGameType | null = null;
   mirror: boolean = false;
   errorState: string | null = null;
-  started: boolean = false;
+  started: GAME_STATE_TYPE = 'stop';
   trackerStarted: boolean = false;
   calledLastTime: boolean = false;
   activity: Wait | null = null;
@@ -372,7 +373,7 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
   }
 
   async updatePose(poses: any) {
-    if (!this.started) {
+    if (!(this.started == 'play')) {
       this.calledLastTime = true;
       return;
     }
@@ -623,7 +624,7 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
   }
 
   public async stopSafetly() {
-    if (this.started) {
+    if (this.started == 'play') {
       this.stopAll();
       this.calledLastTime = false;
       await new Promise<void>((resolve, reject) => {
@@ -692,17 +693,11 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
     );
   }
 
-  private async configureAvatarPose(
-    scene: SceneWithComposer,
-    mode: GameMode,
-  ) {
+  private async configureAvatarPose(scene: SceneWithComposer, mode: GameMode) {
     // Place the avatar
     const position = mode.defaultPosition;
     // Search the correct height
-    let postY = scene.getFirstHitFromTopToDown(
-      position.positionX,
-      position.positionZ,
-    );
+    let postY = scene.getFirstHitFromTopToDown(position.positionX, position.positionZ);
     if (!postY) {
       postY = 0;
     }
@@ -970,5 +965,9 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
 
   getCurrentMode(): string | null {
     return this.selectedItems.mode;
+  }
+
+  setStartedState(next: GAME_STATE_TYPE) {
+    this.started = next;
   }
 }
