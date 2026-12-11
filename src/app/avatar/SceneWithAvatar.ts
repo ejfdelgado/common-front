@@ -191,6 +191,44 @@ export abstract class SceneWithAvatar extends THREE.Scene {
   }
 
   /**
+   * Release the GPU resources (geometries, materials, textures, skeletons)
+   * of an object that was already removed from the scene. The object must
+   * not be reused after this call.
+   * @param root
+   */
+  disposeObject3D(root: THREE.Object3D) {
+    const disposed = new Set<any>();
+    const disposeOnce = (resource: any) => {
+      if (resource && !disposed.has(resource)) {
+        disposed.add(resource);
+        resource.dispose();
+      }
+    };
+    root.traverse((child: any) => {
+      disposeOnce(child.geometry);
+      disposeOnce(child.skeleton);
+      const materials: THREE.Material[] = Array.isArray(child.material)
+        ? child.material
+        : child.material
+          ? [child.material]
+          : [];
+      for (const material of materials) {
+        for (const value of Object.values(material)) {
+          // Never release the scene's shared sky / environment
+          if (
+            value instanceof THREE.Texture &&
+            value !== this.environment &&
+            value !== this.background
+          ) {
+            disposeOnce(value);
+          }
+        }
+        disposeOnce(material);
+      }
+    });
+  }
+
+  /**
    *
    * @param item Model definition
    * @param autoAdd Auto add the model and remove previous matching name if exists
@@ -217,9 +255,13 @@ export abstract class SceneWithAvatar extends THREE.Scene {
           if (object != null) {
             if (autoAdd) {
               //inspectAvatarObject(object);
-              const old = this.getObjectByName(item.name);
-              if (old) {
+              // An empty name would match any unnamed object of the scene
+              const old = item.name ? this.getObjectByName(item.name) : undefined;
+              // Only release what was really detached from the scene: getObjectByName
+              // also finds nested nodes, which this.remove() does not detach
+              if (old && old !== object && old.parent === this) {
                 this.remove(old);
+                this.disposeObject3D(old);
               }
               this.add(object);
             }

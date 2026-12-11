@@ -575,6 +575,7 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     this.previousLoadedMeshes = this.previousLoadedMeshes.filter((old) => {
       if (eraseSet.has(old.name)) {
         this.remove(old);
+        this.disposeObject3D(old);
         const oldTerrain = this.terrainMeshes.find((el) => el.name == old.name);
         if (oldTerrain) {
           const index = this.terrainMeshes.indexOf(oldTerrain);
