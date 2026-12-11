@@ -39,7 +39,7 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   previousLoadedMeshes: THREE.Object3D<THREE.Object3DEventMap>[] = [];
   composer: EffectComposer | null = null;
   outlinePass: OutlinePass | null = null;
-  terrainMeshes: THREE.Mesh[] = [];
+  terrainMeshes: THREE.Object3D<THREE.Object3DEventMap>[] = [];
   private terrainGrid: TerrainGrid | null = null;
   characterList: CharacterSpec[] = [];
   // Animations
@@ -455,14 +455,6 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     return highestY;
   }
 
-  autoDetectTerrainMeshes(scenario: THREE.Object3D<THREE.Object3DEventMap>) {
-    scenario.traverse((child: any) => {
-      if (child.name.toLocaleLowerCase().startsWith('terrain_')) {
-        this.terrainMeshes.push(child);
-      }
-    });
-  }
-
   setHDRSky(url: string) {
     return new Promise<void>((resolve, reject) => {
       new HDRLoader().load(
@@ -515,15 +507,17 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   getAllMeshInstances(scene: GameScenario): GameMeshInstance[] {
     let list: GameMeshInstance[] = [];
     if (scene.meshes instanceof Array) {
-      list = scene.meshes.map((el) => {
-        return {
-          id: `mesh_${el.id}`,
-          meshId: el.id,
-          collide: false,
-          pickable: false,
-          ref: el,
-        } as GameMeshInstance;
-      });
+      list = scene.meshes
+        .filter((el) => el.isTerrain)
+        .map((el) => {
+          return {
+            id: `mesh_${el.id}`,
+            meshId: el.id,
+            collide: false,
+            pickable: false,
+            ref: el,
+          } as GameMeshInstance;
+        });
     }
 
     if (scene.mesheInstances instanceof Array) {
@@ -579,6 +573,11 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     this.previousLoadedMeshes = this.previousLoadedMeshes.filter((old) => {
       if (eraseSet.has(old.name)) {
         this.remove(old);
+        const oldTerrain = this.terrainMeshes.find((el) => el.name == old.name);
+        if (oldTerrain) {
+          const index = this.terrainMeshes.indexOf(oldTerrain);
+          this.terrainMeshes.splice(index, 1);
+        }
         return false;
       }
       return true;
@@ -593,7 +592,9 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
           url: mesh.url,
         });
         this.previousLoadedMeshes.push(model);
-        this.autoDetectTerrainMeshes(model);
+        if (mesh.isTerrain) {
+          this.terrainMeshes.push(model);
+        }
         if (this.camera) {
           this.makeObjectTransparentToCamera(model, this.camera, 0, 15, 30, 45);
         }
