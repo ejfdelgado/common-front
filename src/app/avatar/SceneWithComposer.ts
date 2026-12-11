@@ -517,7 +517,7 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     if (scene.meshes instanceof Array) {
       list = scene.meshes.map((el) => {
         return {
-          meshId: el.id,
+          meshId: `mesh_${el.id}`,
           collide: false,
           pickable: false,
           ref: el,
@@ -527,11 +527,10 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
 
     if (scene.mesheInstances instanceof Array) {
       const temp: GameMeshInstance[] = scene.mesheInstances
-        .map((el) => {
-          const el2: GameMeshInstance = JSON.parse(JSON.stringify(el));
-          el2.ref = scene.meshes.find((a) => (a.id = el.meshId));
-          return el2;
-        })
+        .map((el) => ({
+          ...el,
+          ref: scene.meshes.find((a) => a.id === el.meshId),
+        }))
         .filter((e) => !!e.ref);
       list.push(...temp);
     }
@@ -539,9 +538,11 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     return list;
   }
 
-  async initializeScenario(scene: GameScenario) {
-    // Clean terrains
-    this.terrainMeshes = [];
+  /**
+   * Must be aware of the avatar location to add only the models in a surrounding radius
+   * @param scene 
+   */
+  async refreshLoadedMeshes(scene: GameScenario) {
     // Clean highlighted meshes
     if (this.outlinePass) {
       this.outlinePass.selectedObjects = [];
@@ -552,19 +553,28 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       this.remove(old);
     }
     // Load and add new
-    // TODO optimize to load only the mesh close to the avatar
-    for (let i = 0; i < scene.meshes.length; i++) {
-      const specification = scene.meshes[i];
-      const scenario = await this.addModel({
-        name: specification.name,
-        url: specification.url,
-      });
-      this.previousLoadedMeshes.push(scenario);
-      this.autoDetectTerrainMeshes(scenario);
-      if (this.camera) {
-        this.makeObjectTransparentToCamera(scenario, this.camera, 0, 15, 30, 45);
+    const meshes = this.getAllMeshInstances(scene);
+    for (let i = 0; i < meshes.length; i++) {
+      const meshInstance = meshes[i];
+      const mesh = meshes[i].ref;
+      if (mesh) {
+        const model = await this.addModel({
+          name: meshInstance.id,
+          url: mesh.url,
+        });
+        this.previousLoadedMeshes.push(model);
+        this.autoDetectTerrainMeshes(model);
+        if (this.camera) {
+          this.makeObjectTransparentToCamera(model, this.camera, 0, 15, 30, 45);
+        }
       }
     }
+  }
+
+  async initializeScenario(scene: GameScenario) {
+    // Clean terrains
+    this.terrainMeshes = [];
+    await this.refreshLoadedMeshes(scene);
     this.indexTerrain();
     // Update background if needed
     this.applyBackground(scene);

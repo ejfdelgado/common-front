@@ -131,10 +131,11 @@ export interface GameMesh {
 }
 
 export interface GameMeshInstance {
+  id: string; //own id
   meshId: string; //uuid of GameMesh
   collide: boolean;
   pickable: boolean;
-  ref?: GameMesh;//transient, not intended to be saved
+  ref?: GameMesh; //transient, not intended to be saved
 }
 
 export interface GameStep {
