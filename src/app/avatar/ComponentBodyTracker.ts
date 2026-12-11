@@ -654,6 +654,23 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
       await this.stopSafetly();
       // Resume loadWorld
       this.world = await promise;
+      // Complete mesh ids
+      Object.keys(this.world.modes).forEach((modeKey) => {
+        const mode = this.world.modes[modeKey];
+        Object.keys(mode.scenarios).forEach((scenarioKey) => {
+          const scenario = mode.scenarios[scenarioKey];
+          scenario.meshes.forEach((mesh) => {
+            if (!mesh.id) {
+              mesh.id = crypto.randomUUID();
+            }
+          });
+          scenario.mesheInstances.forEach((meshInstance) => {
+            if (!meshInstance.id) {
+              meshInstance.id = crypto.randomUUID();
+            }
+          });
+        });
+      });
       const modeId = defaultMode ? defaultMode : this.world.defaultMode;
       const scenarioId = undefined;
       // ok

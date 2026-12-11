@@ -16,6 +16,7 @@ import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CCDIKSolver, CCDIKHelper } from 'three/examples/jsm/animation/CCDIKSolver.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 import {
   computeBodyPointAverage,
@@ -151,15 +152,20 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     }
   }
 
-  cacheModelLoader: { [key: string]: Promise<any> } = {};
+  /**
+   * Loaded templates by url. A template is never added to the scene nor
+   * changed: every load hands out a clone of it (see cloneCachedModel).
+   */
+  cacheModelLoader: { [key: string]: Promise<THREE.Object3D> } = {};
+  /**
+   * Geometries and textures owned by the cached templates. Clones share them,
+   * so disposeObject3D must never release them (only clearModelCache does).
+   */
+  private cachedResources = new WeakSet<object>();
 
-  async loadWithCache(loader: any, url: string) {
-    //if (url in this.cacheModelLoader) {
-    if (false) {
-      const temp = await this.cacheModelLoader[url];
-      return temp;
-    } else {
-      const promise = new Promise((resolve, reject) => {
+  async loadWithCache(loader: any, url: string): Promise<any> {
+    if (!(url in this.cacheModelLoader)) {
+      const promise = new Promise<THREE.Object3D>((resolve, reject) => {
         loader.load(
           url,
           async (response: any) => {
@@ -172,34 +178,122 @@ export abstract class SceneWithAvatar extends THREE.Scene {
                             object = group;
                             */
               object = response.scene.children[0];
+              // Detach the template from the gltf scene that holds it
+              object.removeFromParent();
             } else {
               object = response;
             }
+            this.registerCachedResources(object);
             resolve(object);
           },
           (xhr: any) => {
             //console.log((xhr.loaded / xhr.total) * 100 + '% loaded');
           },
           (error: any) => {
+            // Forget the failure so the next load tries again
+            delete this.cacheModelLoader[url];
             reject(error);
           },
         );
       });
       this.cacheModelLoader[url] = promise;
-      return promise;
     }
+    const template = await this.cacheModelLoader[url];
+    return this.cloneCachedModel(template);
+  }
+
+  private registerCachedResources(template: THREE.Object3D) {
+    template.traverse((child: any) => {
+      if (child.geometry) {
+        this.cachedResources.add(child.geometry);
+      }
+      const materials: THREE.Material[] = Array.isArray(child.material)
+        ? child.material
+        : child.material
+          ? [child.material]
+          : [];
+      for (const material of materials) {
+        for (const value of Object.values(material)) {
+          if (value instanceof THREE.Texture) {
+            this.cachedResources.add(value);
+          }
+        }
+      }
+    });
+  }
+
+  /**
+   * Independent copy of a cached template:
+   * - SkeletonUtils.clone gives every skinned mesh its own bones and skeleton
+   * - materials are cloned, because callers change them in place
+   *   (transparency, skin replacement...)
+   * - geometries and textures stay shared with the template
+   */
+  private cloneCachedModel(template: THREE.Object3D): THREE.Object3D {
+    const clone = SkeletonUtils.clone(template);
+    clone.traverse((child: any) => {
+      if (Array.isArray(child.material)) {
+        child.material = child.material.map((material: THREE.Material) => material.clone());
+      } else if (child.material) {
+        child.material = child.material.clone();
+      }
+    });
+    return clone;
+  }
+
+  /**
+   * Release every cached template and its shared geometries and textures.
+   * Only call it when no clone of them is in use anymore.
+   */
+  clearModelCache() {
+    const urls = Object.keys(this.cacheModelLoader);
+    const pending = urls.map((url) => this.cacheModelLoader[url]);
+    this.cacheModelLoader = {};
+    pending.forEach((promise) =>
+      promise
+        .then((template) => {
+          const resources: any[] = [];
+          template.traverse((child: any) => {
+            if (child.geometry) {
+              resources.push(child.geometry);
+            }
+            if (child.skeleton) {
+              resources.push(child.skeleton);
+            }
+            const materials: THREE.Material[] = Array.isArray(child.material)
+              ? child.material
+              : child.material
+                ? [child.material]
+                : [];
+            for (const material of materials) {
+              for (const value of Object.values(material)) {
+                if (value instanceof THREE.Texture) {
+                  resources.push(value);
+                }
+              }
+              resources.push(material);
+            }
+          });
+          new Set(resources).forEach((resource) => {
+            this.cachedResources.delete(resource);
+            resource.dispose();
+          });
+        })
+        .catch(() => {}),
+    );
   }
 
   /**
    * Release the GPU resources (geometries, materials, textures, skeletons)
    * of an object that was already removed from the scene. The object must
-   * not be reused after this call.
+   * not be reused after this call. Geometries and textures shared with the
+   * model cache are kept: other clones still use them.
    * @param root
    */
   disposeObject3D(root: THREE.Object3D) {
     const disposed = new Set<any>();
     const disposeOnce = (resource: any) => {
-      if (resource && !disposed.has(resource)) {
+      if (resource && !disposed.has(resource) && !this.cachedResources.has(resource)) {
         disposed.add(resource);
         resource.dispose();
       }
@@ -804,9 +898,13 @@ export abstract class SceneWithAvatar extends THREE.Scene {
 
         const object = this.mergeAvatarParts(all);
         object.name = typeof name == 'string' ? name : AVATAR_NAME;
-        const old = this.getObjectByName(object.name);
-        if (old) {
+        // An empty name would match any unnamed object of the scene
+        const old = object.name ? this.getObjectByName(object.name) : undefined;
+        // Only release what was really detached from the scene: getObjectByName
+        // also finds nested nodes, which this.remove() does not detach
+        if (old && old !== object && old.parent === this) {
           this.remove(old);
+          this.disposeObject3D(old);
         }
         this.add(object);
 
@@ -847,6 +945,9 @@ export abstract class SceneWithAvatar extends THREE.Scene {
       }
     });
 
+    // Part skeletons replaced by ones on the base bones; freed after the merge
+    const replacedSkeletons = new Set<THREE.Skeleton>();
+
     for (let i = 1; i < parts.length; i++) {
       const part = parts[i];
       // Collect first: re-parenting while traversing would skip nodes
@@ -876,9 +977,18 @@ export abstract class SceneWithAvatar extends THREE.Scene {
           });
           const skeleton = new THREE.Skeleton(remappedBones, partSkeleton.boneInverses);
           skinned.bind(skeleton, skinned.bindMatrix);
+          replacedSkeletons.add(partSkeleton);
         }
       }
+
+      // What is left of the part (its own armature and empty nodes) is no longer
+      // used: its meshes now live under the base, so they are not visited here
+      this.disposeObject3D(part);
     }
+
+    // Skeleton.dispose() only frees the bone texture: boneInverses stay valid
+    // for the new skeletons that reuse them
+    replacedSkeletons.forEach((skeleton) => skeleton.dispose());
 
     return base;
   }

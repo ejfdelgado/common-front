@@ -41,6 +41,8 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   outlinePass: OutlinePass | null = null;
   terrainMeshes: THREE.Object3D<THREE.Object3DEventMap>[] = [];
   private terrainGrid: TerrainGrid | null = null;
+  // Last queued refreshLoadedMeshes, so refreshes run one after the other
+  private refreshQueue: Promise<void> = Promise.resolve();
   characterList: CharacterSpec[] = [];
   // Animations
   startingAnimationTime: number = 0;
@@ -263,11 +265,15 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
 
   removeAllCharacters() {
     this.characterList.forEach((detail) => {
-      const model = this.getObjectByName(detail.name);
-      if (model) {
+      const model = detail.name ? this.getObjectByName(detail.name) : undefined;
+      // Only release what was really detached from the scene: getObjectByName
+      // also finds nested nodes, which this.remove() does not detach
+      if (model && model.parent === this) {
         this.remove(model);
+        this.disposeObject3D(model);
       }
     });
+    this.characterList = [];
   }
 
   clearAnimations() {
@@ -537,10 +543,20 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
 
   /**
    * Function in order to merge the curent meshes instances with the actual meshes
-   * added to the scenario.
+   * added to the scenario. Calls are serialized: each one waits for the
+   * previous to finish, so they never interleave over previousLoadedMeshes.
    * @param scene
    */
-  async refreshLoadedMeshes(scene: GameScenario, forceRefresh: boolean = false) {
+  refreshLoadedMeshes(scene: GameScenario, forceRefresh: boolean = false): Promise<void> {
+    // A failed refresh must not block the following ones
+    const run = this.refreshQueue
+      .catch(() => {})
+      .then(() => this.doRefreshLoadedMeshes(scene, forceRefresh));
+    this.refreshQueue = run;
+    return run;
+  }
+
+  private async doRefreshLoadedMeshes(scene: GameScenario, forceRefresh: boolean) {
     // Clean highlighted meshes
     if (this.outlinePass) {
       this.outlinePass.selectedObjects = [];
@@ -571,15 +587,18 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       forceRefresh ? actualMeshNames : actualMeshNames.filter((name) => !oldSet.has(name)),
     );
 
+    // The terrain index is rebuilt at the end only when terrain was added or removed
+    let terrainChanged = false;
+
     // Clean old loaded scenario when needed, and forget the removed ones
     this.previousLoadedMeshes = this.previousLoadedMeshes.filter((old) => {
       if (eraseSet.has(old.name)) {
         this.remove(old);
         this.disposeObject3D(old);
-        const oldTerrain = this.terrainMeshes.find((el) => el.name == old.name);
-        if (oldTerrain) {
-          const index = this.terrainMeshes.indexOf(oldTerrain);
+        const index = this.terrainMeshes.indexOf(old);
+        if (index >= 0) {
           this.terrainMeshes.splice(index, 1);
+          terrainChanged = true;
         }
         return false;
       }
@@ -597,6 +616,7 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
         this.previousLoadedMeshes.push(model);
         if (mesh.isTerrain) {
           this.terrainMeshes.push(model);
+          terrainChanged = true;
         }
         // Terrain stays opaque, everything else fades when near the camera
         if (this.camera && !mesh.isTerrain) {
@@ -604,13 +624,17 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
         }
       }
     }
+
+    if (terrainChanged) {
+      this.indexTerrain();
+    }
   }
 
   async initializeScenario(scene: GameScenario) {
-    // Clean terrains
-    this.terrainMeshes = [];
+    // The force refresh erases every old terrain and re-indexes the new ones.
+    // terrainMeshes is not reset here: that would run before a queued refresh
+    // and could clear the list while a previous refresh is still filling it
     await this.refreshLoadedMeshes(scene, true);
-    this.indexTerrain();
     // Update background if needed
     this.applyBackground(scene);
   }
