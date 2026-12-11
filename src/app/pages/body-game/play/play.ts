@@ -389,5 +389,8 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
     } else {
       this.trackerComponent.setStartedState('stop');
     }
+    requestAnimationFrame(() => {
+      this.trackerComponent.adjustSize();
+    });
   }
 }

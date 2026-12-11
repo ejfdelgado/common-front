@@ -165,6 +165,10 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
   abstract getAvatarContainer(): ComponentWithAvatar;
   abstract notifyEvent(event: AvatarBodyEvent): void;
 
+  adjustSize() {
+    this.getAvatarContainer()?.onResize();
+  }
+
   assureSubscription() {
     if (this.eventSubscription == null) {
       this.eventSubscription = this.getAvatarContainer().events.subscribe((event) => {

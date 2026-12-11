@@ -3,6 +3,9 @@
     <div class="secondary_parent">
         <div class="dynamic_content">
             <app-body-tracker #tracker_component (events)="notifications($event)"></app-body-tracker>
+            @if (trackerComponent && trackerComponent.started == 'edit') {
+                <div class="mesh_editor">Hello</div>
+            }
         </div>
         <app-statusbar [config]="statusBarConfig" [title]="''"></app-statusbar>
         <div class="left_bottom_buttons">
@@ -17,8 +20,10 @@
             <div class="leader_board_button" (click)="openLeaderBoard()">🏆</div>
         </div>
     </div>
+    @if (trackerComponent && trackerComponent.started == 'stop') {
     <div class="chat_button_parent" [ngClass]="{'invisible': isAssistantOpened}">
         <div class="chat_button" (click)="openAssistant()">💬</div>
     </div>
+    }
     <iframe class="iframe_chat" [ngClass]="{'invisible': !isAssistantOpened}" [src]="getIframeSrc()"></iframe>
 </div>
