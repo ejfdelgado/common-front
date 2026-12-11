@@ -659,12 +659,12 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
         const mode = this.world.modes[modeKey];
         Object.keys(mode.scenarios).forEach((scenarioKey) => {
           const scenario = mode.scenarios[scenarioKey];
-          scenario.meshes.forEach((mesh) => {
+          scenario.meshes?.forEach((mesh) => {
             if (!mesh.id) {
               mesh.id = crypto.randomUUID();
             }
           });
-          scenario.mesheInstances.forEach((meshInstance) => {
+          scenario.mesheInstances?.forEach((meshInstance) => {
             if (!meshInstance.id) {
               meshInstance.id = crypto.randomUUID();
             }

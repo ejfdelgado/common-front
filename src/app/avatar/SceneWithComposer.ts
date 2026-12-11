@@ -575,9 +575,9 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       this.outlinePass.selectedObjects = [];
     }
 
-    // Load and add new
+    // Be aware of all the meshes
     const allMeshes = this.getAllMeshInstances(scene);
-
+    // Filter only the meshes close to the avatar
     const meshes = this.filterMeshesCloseToLocation(this.avatarState, allMeshes, CLOSENESS_DISTANCE);
 
     const actualMeshNames = meshes.map((el) => {
