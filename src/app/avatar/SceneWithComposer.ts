@@ -539,10 +539,11 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   }
 
   /**
-   * Must be aware of the avatar location to add only the models in a surrounding radius
+   * Function in order to merge the curent meshes instances with the actual meshes
+   * added to the scenario.
    * @param scene
    */
-  async refreshLoadedMeshes(scene: GameScenario) {
+  async refreshLoadedMeshes(scene: GameScenario, forceRefresh: boolean = false) {
     // Clean highlighted meshes
     if (this.outlinePass) {
       this.outlinePass.selectedObjects = [];
@@ -559,17 +560,23 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       return el.name;
     });
 
-    const meshesNamesToErase = oldMeshNames.filter((el) => {
-      // The old name does not exists in the actual meshes names
-      const keepOnEraseList = actualMeshNames.indexOf(el) <= 0;
-      return keepOnEraseList;
-    });
+    let meshesNamesToErase = actualMeshNames;
+    if (!forceRefresh) {
+      meshesNamesToErase = oldMeshNames.filter((el) => {
+        // The old name does not exists in the actual meshes names
+        const keepOnEraseList = actualMeshNames.indexOf(el) <= 0;
+        return keepOnEraseList;
+      });
+    }
 
-    const meshesNamesToAdd = actualMeshNames.filter((el) => {
-      // The new name does not exists in the actual meshes names
-      const keepOnActualNames = oldMeshNames.indexOf(el) <= 0;
-      return keepOnActualNames;
-    });
+    let meshesNamesToAdd = actualMeshNames;
+    if (!forceRefresh) {
+      meshesNamesToAdd = actualMeshNames.filter((el) => {
+        // The new name does not exists in the actual meshes names
+        const keepOnActualNames = oldMeshNames.indexOf(el) <= 0;
+        return keepOnActualNames;
+      });
+    }
 
     // Clean old loaded scenario when needed
     for (let i = 0; i < this.previousLoadedMeshes.length; i++) {
@@ -599,7 +606,7 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   async initializeScenario(scene: GameScenario) {
     // Clean terrains
     this.terrainMeshes = [];
-    await this.refreshLoadedMeshes(scene);
+    await this.refreshLoadedMeshes(scene, true);
     this.indexTerrain();
     // Update background if needed
     this.applyBackground(scene);
