@@ -565,6 +565,12 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       return keepOnEraseList;
     });
 
+    const meshesNamesToAdd = actualMeshNames.filter((el) => {
+      // The new name does not exists in the actual meshes names
+      const keepOnActualNames = oldMeshNames.indexOf(el) <= 0;
+      return keepOnActualNames;
+    });
+
     // Clean old loaded scenario when needed
     for (let i = 0; i < this.previousLoadedMeshes.length; i++) {
       const old = this.previousLoadedMeshes[i];
@@ -576,7 +582,7 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     for (let i = 0; i < meshes.length; i++) {
       const meshInstance = meshes[i];
       const mesh = meshes[i].ref;
-      if (mesh) {
+      if (mesh && meshesNamesToAdd.indexOf(meshInstance.id) >= 0) {
         const model = await this.addModel({
           name: meshInstance.id,
           url: mesh.url,
