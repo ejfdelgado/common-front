@@ -136,6 +136,9 @@ export interface GameMeshInstance {
   collide: boolean;
   pickable: boolean;
   ref?: GameMesh; //transient, not intended to be saved
+  location: Point3D;
+  rotation: Point3D;
+  scale: Point3D;
 }
 
 export interface GameStep {
