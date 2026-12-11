@@ -344,7 +344,15 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
 
   indexTerrain() {
     this.terrainGrid = null;
-    const meshes = this.terrainMeshes;
+    // Terrain roots may be groups: collect every mesh inside them
+    const meshes: THREE.Mesh[] = [];
+    for (const root of this.terrainMeshes) {
+      root.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          meshes.push(child as THREE.Mesh);
+        }
+      });
+    }
     if (meshes.length === 0) return;
 
     const triangles: TerrainTriangle[] = [];
@@ -489,17 +497,11 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     scenario.traverse((child: any) => {
       if (child.isMesh && child.material) {
         const materials = Array.isArray(child.material) ? child.material : [child.material];
-
-        // Apply some exceptions, for example, the terrain
-        if (child.name.toLocaleLowerCase().startsWith('terrain_')) {
-          //skip
-        } else {
-          materials.forEach((material: any) => {
-            material.transparent = true;
-            material.side = THREE.FrontSide;
-            material.onBeforeCompile = shader;
-          });
-        }
+        materials.forEach((material: any) => {
+          material.transparent = true;
+          material.side = THREE.FrontSide;
+          material.onBeforeCompile = shader;
+        });
       }
     });
   }
@@ -595,7 +597,8 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
         if (mesh.isTerrain) {
           this.terrainMeshes.push(model);
         }
-        if (this.camera) {
+        // Terrain stays opaque, everything else fades when near the camera
+        if (this.camera && !mesh.isTerrain) {
           this.makeObjectTransparentToCamera(model, this.camera, 0, 15, 30, 45);
         }
       }
