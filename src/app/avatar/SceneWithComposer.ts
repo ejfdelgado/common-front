@@ -6,7 +6,7 @@ import { CameraByPassShader } from './shaders/CameraByPass';
 import {
   AnimatedElements,
   AnimationSpecType,
-  DEFAULT_AVATAR_MESH,
+  AvatarLocationState,
   MAX_FRAMES_PER_FILE,
   StoredAvatarAnimation,
 } from '@mytypes/BodyTypes';
@@ -18,6 +18,8 @@ import { CharacterSpec, GameMeshInstance, GameMode, GameScenario } from '@mytype
 import { loadAnimationFromBucket, loadNextChunkIfNeeded } from './utils/AnimationUtiles';
 import { EventEmitter } from '@angular/core';
 import { MESH_OPTIONS, MESH_OPTIONS_DEFAULT } from 'src/types/WorldAvatarLibrary';
+
+const CLOSENESS_DISTANCE = 10;
 
 interface TerrainTriangle {
   a: THREE.Vector3;
@@ -556,6 +558,17 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     return run;
   }
 
+  filterMeshesCloseToLocation(
+    location: AvatarLocationState,
+    meshes: GameMeshInstance[],
+    distance: number,
+  ): GameMeshInstance[] {
+    return meshes.filter(() => {
+      // 
+      return true;
+    });
+  }
+
   private async doRefreshLoadedMeshes(scene: GameScenario, forceRefresh: boolean) {
     // Clean highlighted meshes
     if (this.outlinePass) {
@@ -563,7 +576,9 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     }
 
     // Load and add new
-    const meshes = this.getAllMeshInstances(scene);
+    const allMeshes = this.getAllMeshInstances(scene);
+
+    const meshes = this.filterMeshesCloseToLocation(this.avatarState, allMeshes, CLOSENESS_DISTANCE);
 
     const actualMeshNames = meshes.map((el) => {
       return el.id;
