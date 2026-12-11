@@ -14,7 +14,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import * as THREE from 'three';
 import { HttpClient } from '@angular/common/http';
-import { CharacterSpec, GameMode, GameScenario } from '@mytypes/WorldAvatar';
+import { CharacterSpec, GameMeshInstance, GameMode, GameScenario } from '@mytypes/WorldAvatar';
 import { loadAnimationFromBucket, loadNextChunkIfNeeded } from './utils/AnimationUtiles';
 import { EventEmitter } from '@angular/core';
 import { MESH_OPTIONS, MESH_OPTIONS_DEFAULT } from 'src/types/WorldAvatarLibrary';
@@ -510,6 +510,33 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
         }
       }
     });
+  }
+
+  getAllMeshInstances(scene: GameScenario): GameMeshInstance[] {
+    let list: GameMeshInstance[] = [];
+    if (scene.meshes instanceof Array) {
+      list = scene.meshes.map((el) => {
+        return {
+          meshId: el.id,
+          collide: false,
+          pickable: false,
+          ref: el,
+        } as GameMeshInstance;
+      });
+    }
+
+    if (scene.mesheInstances instanceof Array) {
+      const temp: GameMeshInstance[] = scene.mesheInstances
+        .map((el) => {
+          const el2: GameMeshInstance = JSON.parse(JSON.stringify(el));
+          el2.ref = scene.meshes.find((a) => (a.id = el.meshId));
+          return el2;
+        })
+        .filter((e) => !!e.ref);
+      list.push(...temp);
+    }
+
+    return list;
   }
 
   async initializeScenario(scene: GameScenario) {

@@ -135,6 +135,7 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
             background: { color: { r: 1, g: 1, b: 1 } },
             characters: [],
             meshes: [],
+            mesheInstances: [],
           },
         },
         controllers: [],
@@ -862,6 +863,7 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
     } else {
       avatarContainer.useComposer = false;
     }
+    // This function is in charge of placing the meshes
     await avatarContainer.scene?.initializeScenario(this.scenario);
     this.backgroundUrl = null;
     if (this.scenario.background) {

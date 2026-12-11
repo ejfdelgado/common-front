@@ -255,15 +255,16 @@ export class ModeCrudComponent {
               characters: [],
               meshes: [
                 {
+                  id: "",
                   name: 'scenario_a',
                   url: '/assets/models/scenario.glb',
                   bbox: { x: 0, y: 0, z: 0 },
                   corner: { x: 0, y: 0, z: 0 },
-                  collide: false,
-                  pickable: false,
                   gallery: [],
+                  isTerrain: true,
                 },
               ],
+              mesheInstances: [],
             };
             if (!originalMode.scenarios) {
               originalMode.scenarios = {};

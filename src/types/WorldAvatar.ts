@@ -112,6 +112,7 @@ export interface GameScenario {
     loose?: string;
   };
   meshes: GameMesh[];
+  mesheInstances: GameMeshInstance[];
   characters: CharacterSpec[];
   stepsConfig?: StepsConfig;
   steps?: GameStep[];
@@ -120,13 +121,20 @@ export interface GameScenario {
 }
 
 export interface GameMesh {
+  id: string; //uuid
   name: string;
   url: string;
   bbox: Point3D;
   corner: Point3D;
+  gallery: ImageGalleryType[];
+  isTerrain: boolean;
+}
+
+export interface GameMeshInstance {
+  meshId: string; //uuid of GameMesh
   collide: boolean;
   pickable: boolean;
-  gallery: ImageGalleryType[];
+  ref?: GameMesh;//transient, not intended to be saved
 }
 
 export interface GameStep {
