@@ -540,20 +540,39 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
 
   /**
    * Must be aware of the avatar location to add only the models in a surrounding radius
-   * @param scene 
+   * @param scene
    */
   async refreshLoadedMeshes(scene: GameScenario) {
     // Clean highlighted meshes
     if (this.outlinePass) {
       this.outlinePass.selectedObjects = [];
     }
-    // Clean old loaded scenario
-    for (let i = 0; i < this.previousLoadedMeshes.length; i++) {
-      const old = this.previousLoadedMeshes[i];
-      this.remove(old);
-    }
+
     // Load and add new
     const meshes = this.getAllMeshInstances(scene);
+
+    const actualMeshNames = meshes.map((el) => {
+      return el.id;
+    });
+
+    const oldMeshNames = this.previousLoadedMeshes.map((el) => {
+      return el.name;
+    });
+
+    const meshesNamesToErase = oldMeshNames.filter((el) => {
+      // The old name does not exists in the actual meshes names
+      const keepOnEraseList = actualMeshNames.indexOf(el) <= 0;
+      return keepOnEraseList;
+    });
+
+    // Clean old loaded scenario when needed
+    for (let i = 0; i < this.previousLoadedMeshes.length; i++) {
+      const old = this.previousLoadedMeshes[i];
+      if (meshesNamesToErase.indexOf(old.name) >= 0) {
+        this.remove(old);
+      }
+    }
+
     for (let i = 0; i < meshes.length; i++) {
       const meshInstance = meshes[i];
       const mesh = meshes[i].ref;
