@@ -4,7 +4,7 @@
         <div class="dynamic_content">
             <app-body-tracker #tracker_component (events)="notifications($event)"></app-body-tracker>
             @if (trackerComponent && trackerComponent.started == 'edit') {
-                <div class="mesh_editor">Hello</div>
+                <app-mesh-scene-editor class="mesh_editor" [mode]="trackerComponent.mode"></app-mesh-scene-editor>
             }
         </div>
         <app-statusbar [config]="statusBarConfig" [title]="''"></app-statusbar>

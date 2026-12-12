@@ -17,6 +17,7 @@ import { StatusBarConfigType } from '@mytypes/StatusBar';
 import { AuthService } from '@services/auth.service';
 import { FullscreenService } from '@services/fullscreen.service';
 import { BodyTracker } from './components/body-tracker/body-tracker';
+import { MeshSceneEditorComponent } from '@components/mesh-scene-editor/mesh-scene-editor';
 import { UINotificationSrv } from '@services/uinotifications.service';
 import { MatDialog } from '@angular/material/dialog';
 import { SharedWith } from 'app/pages/admin/users/shared-with/shared-with';
@@ -40,7 +41,7 @@ const MODEL_NAME_PARENT = 'room-public';
 
 @Component({
   selector: 'app-play',
-  imports: [CommonModule, MatButtonModule, Statusbar, SideMenu, BodyTracker],
+  imports: [CommonModule, MatButtonModule, Statusbar, SideMenu, BodyTracker, MeshSceneEditorComponent],
   templateUrl: './play.html',
   styleUrls: ['./play.scss', '../../../../assets/css/chat.scss'],
 })

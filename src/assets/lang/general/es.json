@@ -57,5 +57,15 @@
       "skip": "No guardar",
       "login_failed": "No se completó el inicio de sesión. Puedes intentarlo de nuevo o guardar como invitado."
     }
+  },
+  "mesh_scene_editor": {
+    "tabs": {
+      "meshes": {
+        "title": "Mallas"
+      },
+      "instances": {
+        "title": "Instances"
+      }
+    }
   }
 }

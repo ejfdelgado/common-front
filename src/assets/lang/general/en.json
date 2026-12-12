@@ -57,5 +57,15 @@
       "skip": "Don't save",
       "login_failed": "Sign-in didn't complete. You can try again or save as a guest."
     }
+  },
+  "mesh_scene_editor": {
+    "tabs": {
+      "meshes": {
+        "title": "Meshes"
+      },
+      "instances": {
+        "title": "Instances"
+      }
+    }
   }
 }

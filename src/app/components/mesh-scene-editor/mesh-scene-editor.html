@@ -1,0 +1,13 @@
+<mat-tab-group class="full-width" (selectedTabChange)="onTabChange($event)">
+
+    <mat-tab id="meshes" [label]="('mesh_scene_editor.tabs.meshes.title' | translate : 'general' | async) ?? ''">
+        <div class="tab_content">
+        </div>
+    </mat-tab>
+
+    <mat-tab id="instances" [label]="('mesh_scene_editor.tabs.instances.title' | translate : 'general' | async) ?? ''">
+        <div class="tab_content">
+        </div>
+    </mat-tab>
+
+</mat-tab-group>
