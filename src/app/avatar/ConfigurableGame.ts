@@ -265,6 +265,13 @@ export abstract class ConfigurableGame extends AuthenticatedComponent {
     }
   }
 
+  async saveAndApplyMeshesAndInstances(mode: GameMode) {
+    const tracker = this.getTrackerComponent();
+    tracker.mode = mode;
+    await this.writeStoredModel(tracker.world);
+    await tracker.reloadModeAndScenario();
+  }
+
   async saveAndApplyWorldModes(data: WorldAvatarEdit) {
     const tracker = this.getTrackerComponent();
     if (

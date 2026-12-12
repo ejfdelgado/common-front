@@ -71,11 +71,15 @@
         "mesh": {
           "name": {
             "label": "Name"
-          }
+          },
+          "prefix": "Mesh"
         },
         "buttons": {
           "add": {
             "label": "Add mesh"
+          },
+          "delete": {
+            "tooltip": "Delete mesh"
           }
         }
       },

@@ -19,10 +19,20 @@
                 </mat-form-field>
             </div>
 
-            <div class="tab_scroll" formArrayName="meshes">
+            <div class="tab_scroll" formArrayName="meshes" #meshesScroll>
                 @for (meshGroup of meshes.controls; track meshGroup.get('id')?.value; let meshIndex = $index) {
                 @if (matchesMeshSearch(meshIndex)) {
                 <mat-card class="item_card" [formGroupName]="meshIndex">
+                    <mat-card-header class="item_header">
+                        <mat-card-title class="item_title highligted_text">{{
+                            "mesh_scene_editor.tabs.meshes.mesh.prefix" | translate : "general" | async }} {{
+                            meshIndex + 1 }}</mat-card-title>
+                        <button mat-icon-button color="warn" type="button"
+                            [matTooltip]="('mesh_scene_editor.tabs.meshes.buttons.delete.tooltip' | translate : 'general' | async) ?? ''"
+                            (click)="removeMesh(meshIndex)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </mat-card-header>
                     <mat-card-content>
                         <mat-form-field class="full-width" appearance="outline">
                             <mat-label>{{ "mesh_scene_editor.tabs.meshes.mesh.name.label" | translate : "general" |
@@ -44,7 +54,7 @@
                     <mat-icon>add</mat-icon>
                     {{ "mesh_scene_editor.tabs.meshes.buttons.add.label" | translate : "general" | async }}
                 </button>
-                <button mat-flat-button color="primary" type="button">
+                <button mat-flat-button color="primary" type="button" (click)="saveMeshes()">
                     <mat-icon>check</mat-icon>
                     {{ "buttons.save" | translate : "general" | async }}
                 </button>
@@ -75,7 +85,7 @@
             </div>
 
             <div class="tab_bottom">
-                <button mat-flat-button color="primary" type="button">
+                <button mat-flat-button color="primary" type="button" (click)="saveInstances()">
                     <mat-icon>check</mat-icon>
                     {{ "buttons.save" | translate : "general" | async }}
                 </button>

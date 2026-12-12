@@ -61,3 +61,23 @@ mat-tab-group {
     text-align: center;
     opacity: 0.6;
 }
+
+.item_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    ::ng-deep .mat-mdc-card-header-text {
+        flex: 1;
+    }
+}
+
+.item_title {
+    flex: 1;
+}
+
+.highligted_text {
+    font-weight: bolder;
+    text-decoration: underline;
+    padding-bottom: 15px;
+}

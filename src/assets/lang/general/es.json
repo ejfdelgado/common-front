@@ -71,11 +71,15 @@
         "mesh": {
           "name": {
             "label": "Nombre"
-          }
+          },
+          "prefix": "Malla"
         },
         "buttons": {
           "add": {
             "label": "Agregar malla"
+          },
+          "delete": {
+            "tooltip": "Eliminar malla"
           }
         }
       },
