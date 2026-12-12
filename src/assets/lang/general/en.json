@@ -75,6 +75,9 @@
           "prefix": "Mesh",
           "isTerrain": {
             "label": "Is terrain"
+          },
+          "url": {
+            "label": "3d Model"
           }
         },
         "buttons": {

@@ -21,8 +21,8 @@
 
             <div class="tab_scroll" formArrayName="meshes" #meshesScroll>
                 @for (meshGroup of meshes.controls; track meshGroup.get('id')?.value; let meshIndex = $index) {
-                @if (matchesMeshSearch(meshIndex)) {
-                <mat-card class="item_card" [formGroupName]="meshIndex">
+                <!-- Hidden instead of removed: removing it would lose a picked file not uploaded yet -->
+                <mat-card class="item_card" [formGroupName]="meshIndex" [class.hidden]="!matchesMeshSearch(meshIndex)">
                     <mat-card-header class="item_header">
                         <mat-card-title class="item_title highligted_text">{{
                             "mesh_scene_editor.tabs.meshes.mesh.prefix" | translate : "general" | async }} {{
@@ -39,12 +39,13 @@
                                 async }}</mat-label>
                             <input matInput formControlName="name">
                         </mat-form-field>
+                        <app-file-field formControlName="url" [config]="meshFileConfig"
+                            [label]="'mesh_scene_editor.tabs.meshes.mesh.url.label' | translate : 'general' | async"></app-file-field>
                         <app-on-off-toggle
                             [label]="'mesh_scene_editor.tabs.meshes.mesh.isTerrain.label' | translate : 'general' | async"
                             [iconName]="'checkbox'" formControlName="isTerrain"></app-on-off-toggle>
                     </mat-card-content>
                 </mat-card>
-                }
                 }
                 @if (meshes.controls.length > 0 && !hasVisibleMeshes()) {
                 <div class="empty_state">{{ "mesh_scene_editor.tabs.meshes.search.empty" | translate : "general" |

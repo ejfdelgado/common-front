@@ -75,6 +75,9 @@
           "prefix": "Malla",
           "isTerrain": {
             "label": "Es terreno"
+          },
+          "url": {
+            "label": "Modelo 3d"
           }
         },
         "buttons": {

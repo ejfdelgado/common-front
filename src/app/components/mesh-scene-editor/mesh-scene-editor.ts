@@ -6,8 +6,10 @@ import {
   Input,
   OnChanges,
   Output,
+  QueryList,
   SimpleChanges,
   ViewChild,
+  ViewChildren,
 } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -22,6 +24,8 @@ import { TranslatePipe } from 'src/app/pipes/translate.pipe';
 import { GameMesh, GameMode, GameScenario } from '@mytypes/WorldAvatar';
 import { ConfirmDialogService } from 'src/app/services/confirm-dialog.service';
 import { OnOffToggleComponent } from 'src/app/components/fields/on-off-toggle/on-off-toggle';
+import { FileFieldComponent } from 'src/app/components/fields/file-field/file-field';
+import { FileDetailDataType } from 'src/types/fieldsTypes';
 
 @Component({
   selector: 'app-mesh-scene-editor',
@@ -36,6 +40,7 @@ import { OnOffToggleComponent } from 'src/app/components/fields/on-off-toggle/on
     MatTooltipModule,
     MatCardModule,
     OnOffToggleComponent,
+    FileFieldComponent,
     TranslatePipe,
     AsyncPipe,
   ],
@@ -57,6 +62,12 @@ export class MeshSceneEditorComponent implements OnChanges {
   meshesForm: FormGroup;
   instancesForm: FormGroup;
   @ViewChild('meshesScroll') meshesScroll?: ElementRef<HTMLElement>;
+  @ViewChildren(FileFieldComponent) fileFields!: QueryList<FileFieldComponent>;
+  meshFileConfig: FileDetailDataType = {
+    template: 'avatar_game/${user.uid}/meshes/${date.year}-${date.month}-${date.day}/${random}.${extension}',
+    mimeTypes: ['.glb'],
+    maxSizeMB: 60,
+  };
 
   constructor(
     private fb: FormBuilder,
@@ -96,6 +107,7 @@ export class MeshSceneEditorComponent implements OnChanges {
     return this.fb.group({
       id: [mesh?.id ?? crypto.randomUUID()],
       name: [mesh?.name ?? '', Validators.required],
+      url: [mesh?.url ?? ''],
       isTerrain: [mesh?.isTerrain === true],
     });
   }
@@ -142,7 +154,7 @@ export class MeshSceneEditorComponent implements OnChanges {
     return this.meshes.controls.some((_, index) => this.matchesMeshSearch(index));
   }
 
-  saveMeshes(): void {
+  async saveMeshes(): Promise<void> {
     if (!this.draftMode || !this.draftScenario) {
       return;
     }
@@ -150,17 +162,28 @@ export class MeshSceneEditorComponent implements OnChanges {
       this.meshesForm.markAllAsTouched();
       return;
     }
+    // Upload the picked files first, so the urls point to files that exist
+    await this.syncIfNeeded();
     // Keep the fields this editor does not handle yet (url, bbox, ...)
     const previous = new Map((this.draftScenario.meshes ?? []).map((mesh) => [mesh.id, mesh]));
-    const formMeshes: { id: string; name: string; isTerrain: boolean }[] = this.meshes.value;
+    const formMeshes: { id: string; name: string; url: string | null; isTerrain: boolean }[] =
+      this.meshes.value;
     // draftScenario lives inside draftMode.scenarios, so this updates the copy, not the live mode
     this.draftScenario.meshes = formMeshes.map((formMesh) => ({
       ...(previous.get(formMesh.id) ?? this.newMeshDefaults()),
       id: formMesh.id,
       name: formMesh.name,
+      url: formMesh.url ?? '',
       isTerrain: formMesh.isTerrain,
     }));
     this.save.emit(this.draftMode);
+  }
+
+  async syncIfNeeded(): Promise<void> {
+    const fields = this.fileFields.toArray();
+    for (let i = 0; i < fields.length; i++) {
+      await fields[i].syncIfNeeded();
+    }
   }
 
   saveInstances(): void {
