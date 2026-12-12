@@ -39,8 +39,29 @@
                                 async }}</mat-label>
                             <input matInput formControlName="name">
                         </mat-form-field>
-                        <app-file-field formControlName="url" [config]="meshFileConfig"
+                        <app-file-field formControlName="url" [config]="getMeshFileConfig(meshGroup.get('id')?.value)"
                             [label]="'mesh_scene_editor.tabs.meshes.mesh.url.label' | translate : 'general' | async"></app-file-field>
+                        @if (getGallery(meshGroup).length > 0) {
+                        <app-photo-gallery class="mesh_gallery" [autoSelect]="true" [thumbnailType]="'big'"
+                            [height]="galleryHeight" [gallery]="getGallery(meshGroup)"></app-photo-gallery>
+                        }
+                        <!-- Read only, to check the values computed from the model -->
+                        <div class="read_only_values">
+                            @let bbox = meshGroup.get('bbox')?.value;
+                            @let corner = meshGroup.get('corner')?.value;
+                            <div>
+                                <span class="read_only_label">{{ "mesh_scene_editor.tabs.meshes.mesh.bbox.label" |
+                                    translate : "general" | async }}:</span>
+                                x: {{ bbox?.x | number : '1.0-3' }}, y: {{ bbox?.y | number : '1.0-3' }}, z: {{ bbox?.z |
+                                number : '1.0-3' }}
+                            </div>
+                            <div>
+                                <span class="read_only_label">{{ "mesh_scene_editor.tabs.meshes.mesh.corner.label" |
+                                    translate : "general" | async }}:</span>
+                                x: {{ corner?.x | number : '1.0-3' }}, y: {{ corner?.y | number : '1.0-3' }}, z: {{
+                                corner?.z | number : '1.0-3' }}
+                            </div>
+                        </div>
                         <app-on-off-toggle
                             [label]="'mesh_scene_editor.tabs.meshes.mesh.isTerrain.label' | translate : 'general' | async"
                             [iconName]="'checkbox'" formControlName="isTerrain"></app-on-off-toggle>

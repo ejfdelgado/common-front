@@ -78,6 +78,12 @@
           },
           "url": {
             "label": "3d Model"
+          },
+          "bbox": {
+            "label": "Size (bbox)"
+          },
+          "corner": {
+            "label": "Min corner"
           }
         },
         "buttons": {

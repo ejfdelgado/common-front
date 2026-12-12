@@ -85,3 +85,16 @@ mat-tab-group {
 .hidden {
     display: none;
 }
+
+.read_only_values {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 8px 0;
+    font-size: 0.85em;
+    opacity: 0.7;
+}
+
+.read_only_label {
+    font-weight: bold;
+}
