@@ -570,7 +570,7 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     distance: number,
   ): GameMeshInstance[] {
     return meshes.filter(() => {
-      // 
+      //
       return true;
     });
   }
@@ -584,7 +584,11 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     // Be aware of all the meshes
     const allMeshes = this.getAllMeshInstances(scene);
     // Filter only the meshes close to the avatar
-    const meshes = this.filterMeshesCloseToLocation(this.avatarState, allMeshes, CLOSENESS_DISTANCE);
+    const meshes = this.filterMeshesCloseToLocation(
+      this.avatarState,
+      allMeshes,
+      CLOSENESS_DISTANCE,
+    );
 
     const actualMeshNames = meshes.map((el) => {
       return el.id;
@@ -630,26 +634,34 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       const meshInstance = meshes[i];
       const mesh = meshes[i].ref;
       // A mesh without a file has nothing to load
-      if (mesh && mesh.url && addSet.has(meshInstance.id)) {
-        let model: THREE.Object3D;
-        try {
-          model = await this.addModel({
-            name: meshInstance.id,
-            url: resolveMeshUrl(mesh.url),
-          });
-        } catch (err) {
-          // One bad file must not stop the remaining meshes from loading
-          console.error(`Mesh ${mesh.name} (${mesh.url}) could not be loaded`, err);
-          continue;
+      if (mesh) {
+        if (mesh.url && addSet.has(meshInstance.id)) {
+          let model: THREE.Object3D;
+          try {
+            model = await this.addModel({
+              name: meshInstance.id,
+              url: resolveMeshUrl(mesh.url),
+            });
+          } catch (err) {
+            // One bad file must not stop the remaining meshes from loading
+            console.error(`Mesh ${mesh.name} (${mesh.url}) could not be loaded`, err);
+            continue;
+          }
+          this.previousLoadedMeshes.push(model);
+          if (mesh.isTerrain) {
+            this.terrainMeshes.push(model);
+            terrainChanged = true;
+          }
+          // Terrain stays opaque, everything else fades when near the camera
+          if (this.camera && !mesh.isTerrain) {
+            this.makeObjectTransparentToCamera(model, this.camera, 0, 15, 30, 45);
+          }
         }
-        this.previousLoadedMeshes.push(model);
-        if (mesh.isTerrain) {
-          this.terrainMeshes.push(model);
+        // Apply location, rotation and scale from meshInstance, also to the ones already loaded
+        // so a changed instance is updated without loading its model again
+        const loaded = this.previousLoadedMeshes.find((model) => model.name === meshInstance.id);
+        if (loaded && this.applyMeshInstanceTransform(loaded, meshInstance) && mesh.isTerrain) {
           terrainChanged = true;
-        }
-        // Terrain stays opaque, everything else fades when near the camera
-        if (this.camera && !mesh.isTerrain) {
-          this.makeObjectTransparentToCamera(model, this.camera, 0, 15, 30, 45);
         }
       }
     }
@@ -657,6 +669,58 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     if (terrainChanged) {
       this.indexTerrain();
     }
+  }
+
+  /**
+   * Places a loaded model as its mesh instance says. The instance works like a parent of the
+   * model: translate(location) * rotateY(rotation) * scale(10^scale) * the model's own transform
+   * from the file, which is kept (in userData) so applying it again never accumulates.
+   * @returns true when the transform changed
+   */
+  private applyMeshInstanceTransform(model: THREE.Object3D, meshInstance: GameMeshInstance): boolean {
+    if (!model.userData['baseTransform']) {
+      model.userData['baseTransform'] = {
+        position: model.position.clone(),
+        quaternion: model.quaternion.clone(),
+        scale: model.scale.clone(),
+      };
+    }
+    const base = model.userData['baseTransform'] as {
+      position: THREE.Vector3;
+      quaternion: THREE.Quaternion;
+      scale: THREE.Vector3;
+    };
+    // Missing values (like the instances created for terrain) mean no change
+    const location = meshInstance.location ?? { x: 0, y: 0, z: 0 };
+    const degrees = typeof meshInstance.rotation == 'number' ? meshInstance.rotation : 0;
+    const exponent = typeof meshInstance.scale == 'number' ? meshInstance.scale : 0;
+    const factor = Math.pow(10, exponent);
+    // Rotation around the up axis, in degrees
+    const rotation = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 1, 0),
+      THREE.MathUtils.degToRad(degrees),
+    );
+
+    const position = base.position
+      .clone()
+      .multiplyScalar(factor)
+      .applyQuaternion(rotation)
+      .add(new THREE.Vector3(location.x, location.y, location.z));
+    const quaternion = rotation.clone().multiply(base.quaternion);
+    const scale = base.scale.clone().multiplyScalar(factor);
+
+    const EPSILON = 1e-9;
+    const changed =
+      !model.position.equals(position) ||
+      Math.abs(1 - Math.abs(model.quaternion.dot(quaternion))) > EPSILON ||
+      !model.scale.equals(scale);
+    if (changed) {
+      model.position.copy(position);
+      model.quaternion.copy(quaternion);
+      model.scale.copy(scale);
+      model.updateMatrixWorld(true);
+    }
+    return changed;
   }
 
   async initializeScenario(scene: GameScenario) {
