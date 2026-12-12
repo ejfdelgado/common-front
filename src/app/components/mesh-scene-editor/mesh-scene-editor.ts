@@ -13,7 +13,15 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { AsyncPipe, DecimalPipe } from '@angular/common';
-import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatTabChangeEvent, MatTabsModule } from '@angular/material/tabs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -37,7 +45,8 @@ import { Point3D } from '@mytypes/BodyTypes';
 
 const SNAPSHOT_SIZE = 256;
 const SNAPSHOT_IMAGE_TYPE = 'image/png';
-const SNAPSHOT_TEMPLATE = 'avatar_game/${user.uid}/meshes/${date.year}-${date.month}-${date.day}/${random}.png';
+const SNAPSHOT_TEMPLATE =
+  'avatar_game/${user.uid}/meshes/${date.year}-${date.month}-${date.day}/${random}.png';
 // Same 3 points of view as the sample in pages/index/index.ts
 const SNAPSHOT_FRONTS: SnapshotType[] = [
   { x: 0.5, y: 0.5, z: -2 },
@@ -93,7 +102,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   // Snapshots generated in memory (blob: urls) and not uploaded yet, per mesh id
   private pendingSnapshots = new Map<string, string[]>();
   // Same height as the generated snapshots, so they are shown at their real size
-  readonly galleryHeight = `${SNAPSHOT_SIZE}px`;
+  readonly galleryHeight = `${SNAPSHOT_SIZE + 100}px`;
 
   constructor(
     private fb: FormBuilder,
@@ -122,7 +131,9 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     this.meshFileConfigs.clear();
     this.draftMode = this.mode ? structuredClone(this.mode) : null;
     this.draftScenario =
-      this.draftMode && this.scenarioId ? this.draftMode.scenarios[this.scenarioId] ?? null : null;
+      this.draftMode && this.scenarioId
+        ? (this.draftMode.scenarios[this.scenarioId] ?? null)
+        : null;
     this.meshesForm = this.buildMeshesForm(this.draftScenario?.meshes ?? []);
     this.instancesForm = this.fb.group({});
   }
@@ -188,7 +199,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     return images.map((image, index) => ({
       id: `${index}`,
       image,
-      description: `${index + 1}`,
+      description: ``,
     }));
   }
 
