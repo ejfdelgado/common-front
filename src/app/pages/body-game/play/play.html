@@ -5,7 +5,7 @@
             <app-body-tracker #tracker_component (events)="notifications($event)"></app-body-tracker>
             @if (trackerComponent && trackerComponent.started == 'edit') {
                 <app-mesh-scene-editor class="mesh_editor" [mode]="trackerComponent.mode"
-                [scenario]="trackerComponent.scenario"
+                [scenarioId]="trackerComponent.selectedItems.scenario"
                 (save)="saveAndApplyMeshesAndInstances($event)"></app-mesh-scene-editor>
             }
         </div>

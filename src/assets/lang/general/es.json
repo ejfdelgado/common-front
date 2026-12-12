@@ -72,7 +72,10 @@
           "name": {
             "label": "Nombre"
           },
-          "prefix": "Malla"
+          "prefix": "Malla",
+          "isTerrain": {
+            "label": "Es terreno"
+          }
         },
         "buttons": {
           "add": {

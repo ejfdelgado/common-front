@@ -39,6 +39,9 @@
                                 async }}</mat-label>
                             <input matInput formControlName="name">
                         </mat-form-field>
+                        <app-on-off-toggle
+                            [label]="'mesh_scene_editor.tabs.meshes.mesh.isTerrain.label' | translate : 'general' | async"
+                            [iconName]="'checkbox'" formControlName="isTerrain"></app-on-off-toggle>
                     </mat-card-content>
                 </mat-card>
                 }

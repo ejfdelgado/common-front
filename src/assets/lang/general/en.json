@@ -72,7 +72,10 @@
           "name": {
             "label": "Name"
           },
-          "prefix": "Mesh"
+          "prefix": "Mesh",
+          "isTerrain": {
+            "label": "Is terrain"
+          }
         },
         "buttons": {
           "add": {
