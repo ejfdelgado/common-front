@@ -1,10 +1,53 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
 .full-width {
     width: 100%;
+}
+
+.full-height {
+    height: 100%;
+}
+
+// Let the tab body fill the remaining height below the tab headers
+mat-tab-group {
+    display: flex;
+    flex-direction: column;
+
+    ::ng-deep .mat-mdc-tab-body-wrapper {
+        flex: 1;
+        min-height: 0;
+    }
+
+    ::ng-deep .mat-mdc-tab-body-content {
+        overflow: hidden;
+    }
 }
 
 .tab_content {
     display: flex;
     flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 16px 4px 0 4px;
+}
+
+.tab_top {
+    flex: 0 0 auto;
+}
+
+.tab_scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.tab_bottom {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
     gap: 8px;
-    padding: 16px 4px;
+    padding: 8px 0;
 }

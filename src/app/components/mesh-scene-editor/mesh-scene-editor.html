@@ -1,12 +1,64 @@
-<mat-tab-group class="full-width" (selectedTabChange)="onTabChange($event)">
+<mat-tab-group class="full-width full-height" (selectedTabChange)="onTabChange($event)">
 
     <mat-tab id="meshes" [label]="('mesh_scene_editor.tabs.meshes.title' | translate : 'general' | async) ?? ''">
         <div class="tab_content">
+            <div class="tab_top">
+                <mat-form-field class="full-width" appearance="outline">
+                    <mat-label>{{ "mesh_scene_editor.tabs.meshes.search.label" | translate : "general" | async
+                        }}</mat-label>
+                    <mat-icon matPrefix>search</mat-icon>
+                    <input matInput [formControl]="meshesSearchControl"
+                        [placeholder]="('mesh_scene_editor.tabs.meshes.search.placeholder' | translate : 'general' | async) ?? ''">
+                    @if (meshesSearchControl.value) {
+                    <button mat-icon-button matSuffix type="button"
+                        [matTooltip]="('mesh_scene_editor.tabs.meshes.search.clear' | translate : 'general' | async) ?? ''"
+                        (click)="clearSearch(meshesSearchControl)">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                    }
+                </mat-form-field>
+            </div>
+
+            <div class="tab_scroll">
+            </div>
+
+            <div class="tab_bottom">
+                <button mat-flat-button color="primary" type="button">
+                    <mat-icon>check</mat-icon>
+                    {{ "buttons.save" | translate : "general" | async }}
+                </button>
+            </div>
         </div>
     </mat-tab>
 
     <mat-tab id="instances" [label]="('mesh_scene_editor.tabs.instances.title' | translate : 'general' | async) ?? ''">
         <div class="tab_content">
+            <div class="tab_top">
+                <mat-form-field class="full-width" appearance="outline">
+                    <mat-label>{{ "mesh_scene_editor.tabs.instances.search.label" | translate : "general" | async
+                        }}</mat-label>
+                    <mat-icon matPrefix>search</mat-icon>
+                    <input matInput [formControl]="instancesSearchControl"
+                        [placeholder]="('mesh_scene_editor.tabs.instances.search.placeholder' | translate : 'general' | async) ?? ''">
+                    @if (instancesSearchControl.value) {
+                    <button mat-icon-button matSuffix type="button"
+                        [matTooltip]="('mesh_scene_editor.tabs.instances.search.clear' | translate : 'general' | async) ?? ''"
+                        (click)="clearSearch(instancesSearchControl)">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                    }
+                </mat-form-field>
+            </div>
+
+            <div class="tab_scroll">
+            </div>
+
+            <div class="tab_bottom">
+                <button mat-flat-button color="primary" type="button">
+                    <mat-icon>check</mat-icon>
+                    {{ "buttons.save" | translate : "general" | async }}
+                </button>
+            </div>
         </div>
     </mat-tab>
 

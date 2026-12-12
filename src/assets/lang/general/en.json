@@ -61,10 +61,20 @@
   "mesh_scene_editor": {
     "tabs": {
       "meshes": {
-        "title": "Meshes"
+        "title": "Meshes",
+        "search": {
+          "label": "Search mesh",
+          "placeholder": "Search by name...",
+          "clear": "Clear search"
+        }
       },
       "instances": {
-        "title": "Instances"
+        "title": "Instances",
+        "search": {
+          "label": "Search instance",
+          "placeholder": "Search by name...",
+          "clear": "Clear search"
+        }
       }
     }
   }

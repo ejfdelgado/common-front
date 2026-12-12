@@ -61,10 +61,20 @@
   "mesh_scene_editor": {
     "tabs": {
       "meshes": {
-        "title": "Mallas"
+        "title": "Mallas",
+        "search": {
+          "label": "Buscar malla",
+          "placeholder": "Buscar por nombre...",
+          "clear": "Borrar consulta"
+        }
       },
       "instances": {
-        "title": "Instances"
+        "title": "Instances",
+        "search": {
+          "label": "Buscar instancia",
+          "placeholder": "Buscar por nombre...",
+          "clear": "Borrar consulta"
+        }
       }
     }
   }
