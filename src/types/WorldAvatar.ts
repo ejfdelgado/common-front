@@ -12,6 +12,14 @@ export const ASISTANT_ID: { [key: string]: string } = {
   en: '7yOa2i3DzTQqxBSDV6Wp',
 };
 export const BUCKET_ROOT = 'https://storage.googleapis.com/pro-ejflab-assets/';
+
+// Full urls (https:, blob:) and local assets (/assets/...) are used as they are; anything else is a bucket path
+export function resolveMeshUrl(url: string): string {
+  if (/^(https?:|blob:|\/)/i.test(url)) {
+    return url;
+  }
+  return BUCKET_ROOT + url;
+}
 export const LOCAL_AUDIO_PREFIX = '/assets/';
 export const MAX_LIFE = 5;
 

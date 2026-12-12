@@ -14,7 +14,13 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import * as THREE from 'three';
 import { HttpClient } from '@angular/common/http';
-import { CharacterSpec, GameMeshInstance, GameMode, GameScenario } from '@mytypes/WorldAvatar';
+import {
+  CharacterSpec,
+  GameMeshInstance,
+  GameMode,
+  GameScenario,
+  resolveMeshUrl,
+} from '@mytypes/WorldAvatar';
 import { loadAnimationFromBucket, loadNextChunkIfNeeded } from './utils/AnimationUtiles';
 import { EventEmitter } from '@angular/core';
 import { MESH_OPTIONS, MESH_OPTIONS_DEFAULT } from 'src/types/WorldAvatarLibrary';
@@ -623,11 +629,19 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     for (let i = 0; i < meshes.length; i++) {
       const meshInstance = meshes[i];
       const mesh = meshes[i].ref;
-      if (mesh && addSet.has(meshInstance.id)) {
-        const model = await this.addModel({
-          name: meshInstance.id,
-          url: mesh.url,
-        });
+      // A mesh without a file has nothing to load
+      if (mesh && mesh.url && addSet.has(meshInstance.id)) {
+        let model: THREE.Object3D;
+        try {
+          model = await this.addModel({
+            name: meshInstance.id,
+            url: resolveMeshUrl(mesh.url),
+          });
+        } catch (err) {
+          // One bad file must not stop the remaining meshes from loading
+          console.error(`Mesh ${mesh.name} (${mesh.url}) could not be loaded`, err);
+          continue;
+        }
         this.previousLoadedMeshes.push(model);
         if (mesh.isTerrain) {
           this.terrainMeshes.push(model);
