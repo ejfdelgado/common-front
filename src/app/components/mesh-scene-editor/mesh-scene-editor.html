@@ -1,4 +1,5 @@
-<mat-tab-group class="full-width full-height" (selectedTabChange)="onTabChange($event)">
+<mat-tab-group class="full-width full-height" [(selectedIndex)]="selectedTabIndex"
+    (selectedTabChange)="onTabChange($event)">
 
     <mat-tab id="meshes" [label]="('mesh_scene_editor.tabs.meshes.title' | translate : 'general' | async) ?? ''">
         <form [formGroup]="meshesForm" class="tab_content">
@@ -79,7 +80,7 @@
                     <mat-icon>add</mat-icon>
                     {{ "mesh_scene_editor.tabs.meshes.buttons.add.label" | translate : "general" | async }}
                 </button>
-                <button mat-flat-button color="primary" type="button" (click)="saveMeshes()">
+                <button mat-flat-button color="primary" type="button" (click)="saveAll()">
                     <mat-icon>check</mat-icon>
                     {{ "buttons.save" | translate : "general" | async }}
                 </button>
@@ -106,11 +107,81 @@
                 </mat-form-field>
             </div>
 
-            <div class="tab_scroll">
+            <div class="tab_scroll" formArrayName="instances" #instancesScroll>
+                @if (meshOptions.length == 0) {
+                <div class="empty_state">{{ "mesh_scene_editor.tabs.instances.instance.mesh.none" | translate :
+                    "general" | async }}</div>
+                }
+                @for (instanceGroup of instances.controls; track instanceGroup.get('id')?.value; let instanceIndex =
+                $index) {
+                <mat-card class="item_card" [formGroupName]="instanceIndex"
+                    [class.hidden]="!matchesInstanceSearch(instanceIndex)">
+                    <mat-card-header class="item_header">
+                        <mat-card-title class="item_title highligted_text">{{
+                            "mesh_scene_editor.tabs.instances.instance.prefix" | translate : "general" | async }} {{
+                            instanceIndex + 1 }}</mat-card-title>
+                        <button mat-icon-button color="warn" type="button"
+                            [matTooltip]="('mesh_scene_editor.tabs.instances.buttons.delete.tooltip' | translate : 'general' | async) ?? ''"
+                            (click)="removeInstance(instanceIndex)">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </mat-card-header>
+                    <mat-card-content>
+                        <mat-form-field class="full-width" appearance="outline">
+                            <mat-label>{{ "mesh_scene_editor.tabs.instances.instance.mesh.label" | translate :
+                                "general" | async }}</mat-label>
+                            <mat-select formControlName="meshId">
+                                @for (option of meshOptions; track option.id; let optionIndex = $index) {
+                                <mat-option [value]="option.id">{{ option.name ||
+                                    (("mesh_scene_editor.tabs.instances.instance.mesh.unnamed" | translate : "general"
+                                    | async) + " " + (optionIndex + 1)) }}</mat-option>
+                                }
+                            </mat-select>
+                            @if (instanceGroup.get('meshId')?.invalid) {
+                            <mat-error>{{ "mesh_scene_editor.tabs.instances.instance.mesh.required" | translate :
+                                "general" | async }}</mat-error>
+                            }
+                        </mat-form-field>
+
+                        <app-on-off-toggle
+                            [label]="'mesh_scene_editor.tabs.instances.instance.collide.label' | translate : 'general' | async"
+                            [iconName]="'checkbox'" formControlName="collide"></app-on-off-toggle>
+                        <app-on-off-toggle
+                            [label]="'mesh_scene_editor.tabs.instances.instance.pickable.label' | translate : 'general' | async"
+                            [iconName]="'checkbox'" formControlName="pickable"></app-on-off-toggle>
+
+                        <app-slider
+                            [label]="'mesh_scene_editor.tabs.instances.instance.rotation.label' | translate : 'general' | async"
+                            formControlName="rotation" [config]="rotationSliderConfig"></app-slider>
+                        <app-slider
+                            [label]="'mesh_scene_editor.tabs.instances.instance.scale.label' | translate : 'general' | async"
+                            formControlName="scale" [config]="scaleSliderConfig"></app-slider>
+
+                        <!-- Read only: only displayed -->
+                        <div class="read_only_values">
+                            @let location = instanceGroup.get('location')?.value;
+                            <div>
+                                <span class="read_only_label">{{ "mesh_scene_editor.tabs.instances.instance.location.label" |
+                                    translate : "general" | async }}:</span>
+                                x: {{ location?.x | number : '1.0-3' }}, y: {{ location?.y | number : '1.0-3' }}, z: {{
+                                location?.z | number : '1.0-3' }}
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+                }
+                @if (instances.controls.length > 0 && !hasVisibleInstances()) {
+                <div class="empty_state">{{ "mesh_scene_editor.tabs.instances.search.empty" | translate : "general" |
+                    async }}</div>
+                }
             </div>
 
             <div class="tab_bottom">
-                <button mat-flat-button color="primary" type="button" (click)="saveInstances()">
+                <button mat-stroked-button type="button" (click)="addInstance()">
+                    <mat-icon>add</mat-icon>
+                    {{ "mesh_scene_editor.tabs.instances.buttons.add.label" | translate : "general" | async }}
+                </button>
+                <button mat-flat-button color="primary" type="button" (click)="saveAll()">
                     <mat-icon>check</mat-icon>
                     {{ "buttons.save" | translate : "general" | async }}
                 </button>

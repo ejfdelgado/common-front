@@ -141,14 +141,14 @@ export interface GameMesh {
 }
 
 export interface GameMeshInstance {
-  id: string; //own id
+  id: string; //own uiid
   meshId: string; //uuid of GameMesh
   collide: boolean;
   pickable: boolean;
   ref?: GameMesh; //transient, not intended to be saved
   location: Point3D;
-  rotation: Point3D;
-  scale: Point3D;
+  rotation: number;//Rotation around Up axis in degrees
+  scale: number;
 }
 
 export interface GameStep {

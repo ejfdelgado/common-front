@@ -100,7 +100,40 @@
         "search": {
           "label": "Search instance",
           "placeholder": "Search by name...",
-          "clear": "Clear search"
+          "clear": "Clear search",
+          "empty": "No instances matching the search were found."
+        },
+        "instance": {
+          "prefix": "Instance",
+          "mesh": {
+            "label": "Mesh",
+            "unnamed": "Mesh",
+            "required": "Pick a mesh",
+            "none": "Add a mesh in the Meshes tab first."
+          },
+          "collide": {
+            "label": "Collide"
+          },
+          "pickable": {
+            "label": "Pickable"
+          },
+          "rotation": {
+            "label": "Rotation (degrees)"
+          },
+          "scale": {
+            "label": "Scale (log10)"
+          },
+          "location": {
+            "label": "Location"
+          }
+        },
+        "buttons": {
+          "add": {
+            "label": "Add instance"
+          },
+          "delete": {
+            "tooltip": "Delete instance"
+          }
         }
       }
     }

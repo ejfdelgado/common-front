@@ -233,6 +233,8 @@ export interface JSONDetailDataType extends TemplateDetailDataType {
 export interface SliderDetailDataType {
   min: number;
   max: number;
+  // Optional increment between values. Missing means 1
+  step?: number;
 }
 
 export interface SliderDataType extends FieldDataType {

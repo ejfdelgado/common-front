@@ -66,6 +66,13 @@ export class SliderComponent extends CommonComponent implements ControlValueAcce
     this.onTouched();
   }
 
+  getStep() {
+    if (this.config && typeof this.config.step == 'number' && this.config.step > 0) {
+      return this.config.step;
+    }
+    return 1;
+  }
+
   getMin() {
     if (this.config) {
       return this.config.min;

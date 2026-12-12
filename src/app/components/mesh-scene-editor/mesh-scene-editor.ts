@@ -30,11 +30,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
-import { GameMesh, GameMode, GameScenario } from '@mytypes/WorldAvatar';
+import { GameMesh, GameMeshInstance, GameMode, GameScenario } from '@mytypes/WorldAvatar';
 import { ConfirmDialogService } from 'src/app/services/confirm-dialog.service';
 import { OnOffToggleComponent } from 'src/app/components/fields/on-off-toggle/on-off-toggle';
 import { FileFieldComponent } from 'src/app/components/fields/file-field/file-field';
-import { FileDetailDataType, FilePickedDataType, ImageGalleryType } from 'src/types/fieldsTypes';
+import {
+  FileDetailDataType,
+  FilePickedDataType,
+  ImageGalleryType,
+  SliderDetailDataType,
+} from 'src/types/fieldsTypes';
+import { SliderComponent } from 'src/app/components/fields/slider/slider';
+import { MatSelectModule } from '@angular/material/select';
 import { PhotoGallery } from 'src/app/components/photo-gallery/photo-gallery';
 import { AvatarService } from 'src/app/services/avatar.service';
 import { FileService } from 'src/app/services/file.srv';
@@ -74,6 +81,8 @@ const SNAPSHOT_FRONTS: SnapshotType[] = [
     OnOffToggleComponent,
     FileFieldComponent,
     PhotoGallery,
+    SliderComponent,
+    MatSelectModule,
     TranslatePipe,
     AsyncPipe,
     DecimalPipe,
@@ -96,6 +105,11 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   meshesForm: FormGroup;
   instancesForm: FormGroup;
   @ViewChild('meshesScroll') meshesScroll?: ElementRef<HTMLElement>;
+  @ViewChild('instancesScroll') instancesScroll?: ElementRef<HTMLElement>;
+  // Rotation around the vertical axis, in degrees
+  readonly rotationSliderConfig: SliderDetailDataType = { min: 0, max: 360, step: 1 };
+  // Exponent of the scale: the real scale is Math.pow(10, value)
+  readonly scaleSliderConfig: SliderDetailDataType = { min: -1, max: 1, step: 0.01 };
   @ViewChildren(FileFieldComponent) fileFields!: QueryList<FileFieldComponent>;
   // One file config per mesh id, so postProcess knows which mesh the picked file belongs to
   private meshFileConfigs = new Map<string, FileDetailDataType>();
@@ -112,7 +126,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     private fileSrv: FileService,
   ) {
     this.meshesForm = this.buildMeshesForm([]);
-    this.instancesForm = this.fb.group({});
+    this.instancesForm = this.buildInstancesForm([]);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -135,7 +149,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
         ? (this.draftMode.scenarios[this.scenarioId] ?? null)
         : null;
     this.meshesForm = this.buildMeshesForm(this.draftScenario?.meshes ?? []);
-    this.instancesForm = this.fb.group({});
+    this.instancesForm = this.buildInstancesForm(this.draftScenario?.mesheInstances ?? []);
   }
 
   get meshes(): FormArray {
@@ -275,6 +289,13 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     this.releaseSnapshots(meshId);
     this.meshFileConfigs.delete(meshId);
     this.meshes.removeAt(meshIndex);
+    // Instances of the removed mesh must pick another one before saving
+    this.instances.controls.forEach((instance) => {
+      if (instance.get('meshId')?.value == meshId) {
+        instance.get('meshId')?.setValue(null);
+        instance.get('meshId')?.markAsTouched();
+      }
+    });
     this.cdr.detectChanges();
   }
 
@@ -284,6 +305,78 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       return;
     }
     element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' });
+  }
+
+  get instances(): FormArray {
+    return this.instancesForm.get('instances') as FormArray;
+  }
+
+  private buildInstancesForm(instances: GameMeshInstance[]): FormGroup {
+    return this.fb.group({
+      instances: this.fb.array(instances.map((instance) => this.buildInstanceGroup(instance))),
+    });
+  }
+
+  private buildInstanceGroup(instance?: Partial<GameMeshInstance>): FormGroup {
+    return this.fb.group({
+      id: [instance?.id ?? crypto.randomUUID()],
+      meshId: [instance?.meshId ?? null, Validators.required],
+      collide: [instance?.collide === true],
+      pickable: [instance?.pickable === true],
+      rotation: [typeof instance?.rotation == 'number' ? instance.rotation : 0],
+      scale: [typeof instance?.scale == 'number' ? instance.scale : 0],
+      // Read only here: only displayed
+      location: [instance?.location ?? { x: 0, y: 0, z: 0 }],
+    });
+  }
+
+  addInstance(): void {
+    // A search would hide the new instance, so clear it first
+    this.instancesSearchControl.setValue('');
+    this.instances.push(this.buildInstanceGroup());
+    this.cdr.detectChanges();
+    this.scrollToBottom(this.instancesScroll);
+  }
+
+  async removeInstance(instanceIndex: number): Promise<void> {
+    const confirm = await this.confirmSrv.confirm({
+      title: 'confirm.sure',
+      message: 'confirm.erase_cant_undo',
+      langFolder: 'general',
+    });
+    if (!confirm) {
+      return;
+    }
+    this.instances.removeAt(instanceIndex);
+    this.cdr.detectChanges();
+  }
+
+  // Options of the mesh drop down: the meshes as they are being edited in the first tab
+  get meshOptions(): { id: string; name: string }[] {
+    return this.meshes.value.map((mesh: { id: string; name: string }) => ({
+      id: mesh.id,
+      name: mesh.name,
+    }));
+  }
+
+  getMeshName(meshId: string | null): string {
+    if (!meshId) {
+      return '';
+    }
+    return this.meshes.value.find((mesh: { id: string }) => mesh.id == meshId)?.name ?? '';
+  }
+
+  matchesInstanceSearch(index: number): boolean {
+    const query = (this.instancesSearchControl.value ?? '').trim().toLowerCase();
+    if (!query) {
+      return true;
+    }
+    const meshName = this.getMeshName(this.instances.at(index).get('meshId')?.value);
+    return meshName.toLowerCase().includes(query);
+  }
+
+  hasVisibleInstances(): boolean {
+    return this.instances.controls.some((_, index) => this.matchesInstanceSearch(index));
   }
 
   matchesMeshSearch(index: number): boolean {
@@ -299,19 +392,31 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     return this.meshes.controls.some((_, index) => this.matchesMeshSearch(index));
   }
 
-  async saveMeshes(): Promise<void> {
+  // Both tabs edit the same draft and instances point to meshes, so every Save button saves both
+  async saveAll(): Promise<void> {
     if (!this.draftMode || !this.draftScenario) {
       return;
     }
-    if (this.meshesForm.invalid) {
+    if (this.meshesForm.invalid || this.instancesForm.invalid) {
       this.meshesForm.markAllAsTouched();
+      this.instancesForm.markAllAsTouched();
+      // Show the first tab with an error
+      this.selectedTabIndex = this.meshesForm.invalid ? 0 : 1;
+      this.cdr.detectChanges();
       return;
     }
     // Upload the picked files first, so the urls point to files that exist
     await this.syncIfNeeded();
     await this.uploadPendingSnapshots();
+    this.applyMeshes(this.draftScenario);
+    this.applyInstances(this.draftScenario);
+    this.save.emit(this.draftMode);
+  }
+
+  // draftScenario lives inside draftMode.scenarios, so these update the copy, not the live mode
+  private applyMeshes(scenario: GameScenario): void {
     // Keep the fields this editor does not handle yet
-    const previous = new Map((this.draftScenario.meshes ?? []).map((mesh) => [mesh.id, mesh]));
+    const previous = new Map((scenario.meshes ?? []).map((mesh) => [mesh.id, mesh]));
     const formMeshes: {
       id: string;
       name: string;
@@ -321,8 +426,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       corner: Point3D;
       gallery: ImageGalleryType[];
     }[] = this.meshes.value;
-    // draftScenario lives inside draftMode.scenarios, so this updates the copy, not the live mode
-    this.draftScenario.meshes = formMeshes.map((formMesh) => ({
+    scenario.meshes = formMeshes.map((formMesh) => ({
       ...(previous.get(formMesh.id) ?? this.newMeshDefaults()),
       id: formMesh.id,
       name: formMesh.name,
@@ -332,7 +436,37 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       corner: formMesh.corner,
       gallery: formMesh.gallery,
     }));
-    this.save.emit(this.draftMode);
+  }
+
+  private applyInstances(scenario: GameScenario): void {
+    const previous = new Map((scenario.mesheInstances ?? []).map((instance) => [instance.id, instance]));
+    const formInstances: {
+      id: string;
+      meshId: string;
+      collide: boolean;
+      pickable: boolean;
+      rotation: number;
+      scale: number;
+      location: Point3D;
+    }[] = this.instances.value;
+    scenario.mesheInstances = formInstances.map((formInstance) => {
+      const old = previous.get(formInstance.id);
+      const instance: GameMeshInstance = {
+        ...old,
+        id: formInstance.id,
+        meshId: formInstance.meshId,
+        collide: formInstance.collide,
+        pickable: formInstance.pickable,
+        location: formInstance.location,
+        // Degrees around the up axis
+        rotation: formInstance.rotation,
+        // Stored as the exponent: the real scale is Math.pow(10, value)
+        scale: formInstance.scale,
+      };
+      // Transient, not intended to be saved
+      delete instance.ref;
+      return instance;
+    });
   }
 
   async syncIfNeeded(): Promise<void> {
@@ -340,17 +474,6 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     for (let i = 0; i < fields.length; i++) {
       await fields[i].syncIfNeeded();
     }
-  }
-
-  saveInstances(): void {
-    if (!this.draftMode || !this.draftScenario) {
-      return;
-    }
-    if (this.instancesForm.invalid) {
-      this.instancesForm.markAllAsTouched();
-      return;
-    }
-    this.save.emit(this.draftMode);
   }
 
   private newMeshDefaults(): Omit<GameMesh, 'id' | 'name'> {

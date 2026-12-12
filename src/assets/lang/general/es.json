@@ -100,7 +100,40 @@
         "search": {
           "label": "Buscar instancia",
           "placeholder": "Buscar por nombre...",
-          "clear": "Borrar consulta"
+          "clear": "Borrar consulta",
+          "empty": "No se encontraron instancias con la consulta."
+        },
+        "instance": {
+          "prefix": "Instancia",
+          "mesh": {
+            "label": "Malla",
+            "unnamed": "Malla",
+            "required": "Elige una malla",
+            "none": "Primero agrega una malla en la pestaña Mallas."
+          },
+          "collide": {
+            "label": "Colisiona"
+          },
+          "pickable": {
+            "label": "Seleccionable"
+          },
+          "rotation": {
+            "label": "Rotación (grados)"
+          },
+          "scale": {
+            "label": "Escala (log10)"
+          },
+          "location": {
+            "label": "Ubicación"
+          }
+        },
+        "buttons": {
+          "add": {
+            "label": "Agregar instancia"
+          },
+          "delete": {
+            "tooltip": "Eliminar instancia"
+          }
         }
       }
     }
