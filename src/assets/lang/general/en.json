@@ -65,7 +65,18 @@
         "search": {
           "label": "Search mesh",
           "placeholder": "Search by name...",
-          "clear": "Clear search"
+          "clear": "Clear search",
+          "empty": "No meshes matching the search were found."
+        },
+        "mesh": {
+          "name": {
+            "label": "Name"
+          }
+        },
+        "buttons": {
+          "add": {
+            "label": "Add mesh"
+          }
         }
       },
       "instances": {

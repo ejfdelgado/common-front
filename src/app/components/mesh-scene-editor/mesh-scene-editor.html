@@ -1,7 +1,7 @@
 <mat-tab-group class="full-width full-height" (selectedTabChange)="onTabChange($event)">
 
     <mat-tab id="meshes" [label]="('mesh_scene_editor.tabs.meshes.title' | translate : 'general' | async) ?? ''">
-        <div class="tab_content">
+        <form [formGroup]="meshesForm" class="tab_content">
             <div class="tab_top">
                 <mat-form-field class="full-width" appearance="outline">
                     <mat-label>{{ "mesh_scene_editor.tabs.meshes.search.label" | translate : "general" | async
@@ -19,20 +19,41 @@
                 </mat-form-field>
             </div>
 
-            <div class="tab_scroll">
+            <div class="tab_scroll" formArrayName="meshes">
+                @for (meshGroup of meshes.controls; track meshGroup.get('id')?.value; let meshIndex = $index) {
+                @if (matchesMeshSearch(meshIndex)) {
+                <mat-card class="item_card" [formGroupName]="meshIndex">
+                    <mat-card-content>
+                        <mat-form-field class="full-width" appearance="outline">
+                            <mat-label>{{ "mesh_scene_editor.tabs.meshes.mesh.name.label" | translate : "general" |
+                                async }}</mat-label>
+                            <input matInput formControlName="name">
+                        </mat-form-field>
+                    </mat-card-content>
+                </mat-card>
+                }
+                }
+                @if (meshes.controls.length > 0 && !hasVisibleMeshes()) {
+                <div class="empty_state">{{ "mesh_scene_editor.tabs.meshes.search.empty" | translate : "general" |
+                    async }}</div>
+                }
             </div>
 
             <div class="tab_bottom">
+                <button mat-stroked-button type="button" (click)="addMesh()">
+                    <mat-icon>add</mat-icon>
+                    {{ "mesh_scene_editor.tabs.meshes.buttons.add.label" | translate : "general" | async }}
+                </button>
                 <button mat-flat-button color="primary" type="button">
                     <mat-icon>check</mat-icon>
                     {{ "buttons.save" | translate : "general" | async }}
                 </button>
             </div>
-        </div>
+        </form>
     </mat-tab>
 
     <mat-tab id="instances" [label]="('mesh_scene_editor.tabs.instances.title' | translate : 'general' | async) ?? ''">
-        <div class="tab_content">
+        <form [formGroup]="instancesForm" class="tab_content">
             <div class="tab_top">
                 <mat-form-field class="full-width" appearance="outline">
                     <mat-label>{{ "mesh_scene_editor.tabs.instances.search.label" | translate : "general" | async
@@ -59,7 +80,7 @@
                     {{ "buttons.save" | translate : "general" | async }}
                 </button>
             </div>
-        </div>
+        </form>
     </mat-tab>
 
 </mat-tab-group>

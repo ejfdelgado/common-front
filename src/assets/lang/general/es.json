@@ -65,7 +65,18 @@
         "search": {
           "label": "Buscar malla",
           "placeholder": "Buscar por nombre...",
-          "clear": "Borrar consulta"
+          "clear": "Borrar consulta",
+          "empty": "No se encontraron mallas con la consulta."
+        },
+        "mesh": {
+          "name": {
+            "label": "Nombre"
+          }
+        },
+        "buttons": {
+          "add": {
+            "label": "Agregar malla"
+          }
         }
       },
       "instances": {
