@@ -478,7 +478,9 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
 
   // Options of the mesh drop down: the meshes as they are being edited in the first tab
   get meshOptions(): { id: string; name: string }[] {
-    return this.meshes.value.map((mesh: { id: string; name: string }) => ({
+    return this.meshes.value.filter((e: any) => {
+      return !e.isTerrain;
+    }).map((mesh: { id: string; name: string }) => ({
       id: mesh.id,
       name: mesh.name,
     }));

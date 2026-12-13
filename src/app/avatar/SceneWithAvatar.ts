@@ -53,6 +53,18 @@ import {
 export const BUCKET_PATH = BUCKET_ROOT + 'avatar_assets/';
 export const ROOT_PATH = '/assets/models/';
 const USE_WORKER = false;
+// Max pointer movement (px) between down and up to count as a click and not as an orbit drag
+const EDIT_PICK_MAX_MOVE_PX = 5;
+
+export interface EditPickType {
+  // The mesh actually hit by the ray
+  object: THREE.Object3D;
+  // Its ancestor that is a direct child of the scene (for loaded meshes, named with the mesh instance id)
+  root: THREE.Object3D;
+  // Hit point in world coordinates
+  point: THREE.Vector3;
+  distance: number;
+}
 
 export abstract class SceneWithAvatar extends THREE.Scene {
   bounds: DOMRect;
@@ -70,6 +82,11 @@ export abstract class SceneWithAvatar extends THREE.Scene {
   originalPelvisRotation: THREE.Euler | null = null;
 
   editInteraction: boolean = false;
+  // Last object picked with a click while editInteraction is true (null when the click hit nothing)
+  lastEditPick: EditPickType | null = null;
+  private editPickRaycaster = new THREE.Raycaster();
+  private editPickDown: { x: number; y: number; pointerId: number } | null = null;
+  private editPickElement: HTMLElement | null = null;
 
   avatarState: AvatarLocationState = {
     positionX: 0,
@@ -101,6 +118,125 @@ export abstract class SceneWithAvatar extends THREE.Scene {
 
   useEditInteraction(val: boolean) {
     this.editInteraction = val;
+    if (val) {
+      this.attachEditPickListeners();
+    } else {
+      this.detachEditPickListeners();
+    }
+  }
+
+  /**
+   * Called after every click while editInteraction is true, with the first object hit
+   * by the ray from the camera, or null when nothing was hit. Override it to react.
+   */
+  protected onEditPick(pick: EditPickType | null): void {}
+
+  private attachEditPickListeners() {
+    const element = this.renderer?.domElement;
+    if (!element || this.editPickElement === element) {
+      return;
+    }
+    this.detachEditPickListeners();
+    element.addEventListener('pointerdown', this.onEditPointerDown);
+    element.addEventListener('pointerup', this.onEditPointerUp);
+    this.editPickElement = element;
+  }
+
+  private detachEditPickListeners() {
+    if (!this.editPickElement) {
+      return;
+    }
+    this.editPickElement.removeEventListener('pointerdown', this.onEditPointerDown);
+    this.editPickElement.removeEventListener('pointerup', this.onEditPointerUp);
+    this.editPickElement = null;
+    this.editPickDown = null;
+  }
+
+  // Arrow functions keep `this` and the same reference for removeEventListener
+  private onEditPointerDown = (event: PointerEvent) => {
+    // Only the main button (left mouse, touch, pen)
+    if (event.button !== 0) {
+      this.editPickDown = null;
+      return;
+    }
+    this.editPickDown = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+  };
+
+  private onEditPointerUp = (event: PointerEvent) => {
+    const down = this.editPickDown;
+    this.editPickDown = null;
+    if (!this.editInteraction || !down || down.pointerId !== event.pointerId) {
+      return;
+    }
+    // A drag is an orbit movement, not a click
+    if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > EDIT_PICK_MAX_MOVE_PX) {
+      return;
+    }
+    const pick = this.pickFromScreen(event.clientX, event.clientY);
+    this.lastEditPick = pick;
+    this.onEditPick(pick);
+  };
+
+  /**
+   * Casts a ray from the camera through the given screen point (client coordinates)
+   * and returns the first visible mesh hit, or null.
+   */
+  pickFromScreen(clientX: number, clientY: number): EditPickType | null {
+    const camera = this.camera;
+    const element = this.renderer?.domElement;
+    if (!camera || !element) {
+      return null;
+    }
+    const rect = element.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) {
+      return null;
+    }
+    // Normalized device coordinates: -1..1, y up
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    this.editPickRaycaster.setFromCamera(ndc, camera);
+    const hits = this.editPickRaycaster.intersectObjects(this.children, true);
+    for (const hit of hits) {
+      if (!this.isEditPickable(hit.object)) {
+        continue;
+      }
+      return {
+        object: hit.object,
+        root: this.getSceneRoot(hit.object),
+        point: hit.point.clone(),
+        distance: hit.distance,
+      };
+    }
+    return null;
+  }
+
+  // Meshes only, visible (the raycaster ignores `visible`), and not part of a gizmo
+  private isEditPickable(object: THREE.Object3D): boolean {
+    if (!(object as THREE.Mesh).isMesh) {
+      return false;
+    }
+    let current: THREE.Object3D | null = object;
+    while (current && current !== this) {
+      if (!current.visible) {
+        return false;
+      }
+      // TransformControls helpers (gizmo and plane) are added to the scene
+      if (current.type.startsWith('TransformControls') || current.userData['ignoreEditPick']) {
+        return false;
+      }
+      current = current.parent;
+    }
+    return true;
+  }
+
+  private getSceneRoot(object: THREE.Object3D): THREE.Object3D {
+    let current = object;
+    while (current.parent && current.parent !== this) {
+      current = current.parent;
+    }
+    return current;
   }
 
   makeBoneBackupInternal(
