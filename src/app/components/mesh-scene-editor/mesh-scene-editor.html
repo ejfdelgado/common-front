@@ -34,7 +34,7 @@
                             <mat-icon>delete</mat-icon>
                         </button>
                     </mat-card-header>
-                    <mat-card-content>
+                    <mat-card-content class="fields_container">
                         <mat-form-field class="full-width" appearance="outline">
                             <mat-label>{{ "mesh_scene_editor.tabs.meshes.mesh.name.label" | translate : "general" |
                                 async }}</mat-label>
@@ -114,8 +114,11 @@
                 }
                 @for (instanceGroup of instances.controls; track instanceGroup.get('id')?.value; let instanceIndex =
                 $index) {
+                <!-- pointerdown too: the toggles are images and never receive focus -->
                 <mat-card class="item_card" [formGroupName]="instanceIndex"
-                    [class.hidden]="!matchesInstanceSearch(instanceIndex)">
+                    [class.hidden]="!matchesInstanceSearch(instanceIndex)"
+                    [class.last_selected]="isLastSelected(instanceGroup)"
+                    (focusin)="selectInstance(instanceIndex)" (pointerdown)="selectInstance(instanceIndex)">
                     <mat-card-header class="item_header">
                         <mat-card-title class="item_title highligted_text">{{
                             "mesh_scene_editor.tabs.instances.instance.prefix" | translate : "general" | async }} {{
@@ -126,7 +129,7 @@
                             <mat-icon>delete</mat-icon>
                         </button>
                     </mat-card-header>
-                    <mat-card-content>
+                    <mat-card-content class="fields_container">
                         <mat-form-field class="full-width" appearance="outline">
                             <mat-label>{{ "mesh_scene_editor.tabs.instances.instance.mesh.label" | translate :
                                 "general" | async }}</mat-label>

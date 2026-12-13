@@ -39,24 +39,26 @@ export abstract class CommonComponent {
     });
   }
 
+  // ControlValueAccessor contract: each call REPLACES the previous handler. When Angular moves the
+  // field to another FormControl (e.g. the parent form is rebuilt) it registers a noop that throws
+  // "There is no FormControl instance attached..." in dev mode; accumulating handlers kept that
+  // noop (and the old control's handler) alive, so the new control never received the value.
   registerOnChange(fn: (value: any) => void): Function {
-    const list = this.onChangeList;
-    list.push(fn);
+    this.onChangeList = [fn];
     return () => {
-      const ix = list.indexOf(fn);
+      const ix = this.onChangeList.indexOf(fn);
       if (ix >= 0) {
-        list.splice(ix, 1);
+        this.onChangeList.splice(ix, 1);
       }
     };
   }
 
   registerOnTouched(fn: () => void): Function {
-    const list = this.onTouchedList;
-    list.push(fn);
+    this.onTouchedList = [fn];
     return () => {
-      const ix = list.indexOf(fn);
+      const ix = this.onTouchedList.indexOf(fn);
       if (ix >= 0) {
-        list.splice(ix, 1);
+        this.onTouchedList.splice(ix, 1);
       }
     };
   }

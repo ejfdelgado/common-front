@@ -49,6 +49,7 @@ import { AuthService } from 'src/app/services/auth.service';
 import { getBucketPath } from 'src/app/tools/BucketPaths';
 import { SnapshotType } from '@mytypes/ActionGameTypes';
 import { Point3D } from '@mytypes/BodyTypes';
+import { Subscription } from 'rxjs';
 
 const SNAPSHOT_SIZE = 256;
 const SNAPSHOT_IMAGE_TYPE = 'image/png';
@@ -118,6 +119,13 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   // Same height as the generated snapshots, so they are shown at their real size
   readonly galleryHeight = `${SNAPSHOT_SIZE + 100}px`;
 
+  // Instance the user last interacted with (focus or click inside its card)
+  lastSelected: GameMeshInstance | null = null;
+  // Keeps lastSelected up to date while its card is edited
+  private lastSelectedSub: Subscription | null = null;
+
+  lastSelectedMesh: GameMesh | null = null;
+
   constructor(
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
@@ -136,6 +144,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.lastSelectedSub?.unsubscribe();
     this.releaseAllSnapshots();
   }
 
@@ -150,6 +159,17 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
         : null;
     this.meshesForm = this.buildMeshesForm(this.draftScenario?.meshes ?? []);
     this.instancesForm = this.buildInstancesForm(this.draftScenario?.mesheInstances ?? []);
+    // Keep the selection when the instance still exists (e.g. after a save), refreshed from the new data
+    // The old subscription points to a form group that no longer exists
+    this.lastSelectedSub?.unsubscribe();
+    this.lastSelectedSub = null;
+    const selectedIndex = this.instances.controls.findIndex(
+      (control) => control.get('id')?.value === this.lastSelected?.id,
+    );
+    this.lastSelected = null;
+    if (selectedIndex >= 0) {
+      this.selectInstance(selectedIndex);
+    }
   }
 
   get meshes(): FormArray {
@@ -338,6 +358,46 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     this.scrollToBottom(this.instancesScroll);
   }
 
+  // Called on focusin / pointerdown anywhere inside an instance card
+  selectInstance(instanceIndex: number): void {
+    const group = this.instances.at(instanceIndex);
+    if (!group) {
+      return;
+    }
+    if (this.lastSelected?.id === group.get('id')?.value && this.lastSelectedSub) {
+      return;
+    }
+    this.lastSelectedSub?.unsubscribe();
+    this.lastSelected = this.toMeshInstance(group.value);
+    this.lastSelectedSub = group.valueChanges.subscribe((value) => {
+      this.lastSelected = this.toMeshInstance(value);
+    });
+  }
+
+  isLastSelected(instanceGroup: AbstractControl): boolean {
+    return !!this.lastSelected && this.lastSelected.id === instanceGroup.get('id')?.value;
+  }
+
+  private toMeshInstance(value: {
+    id: string;
+    meshId: string;
+    collide: boolean;
+    pickable: boolean;
+    rotation: number;
+    scale: number;
+    location: Point3D;
+  }): GameMeshInstance {
+    return {
+      id: value.id,
+      meshId: value.meshId,
+      collide: value.collide,
+      pickable: value.pickable,
+      location: value.location,
+      rotation: value.rotation,
+      scale: value.scale,
+    };
+  }
+
   async removeInstance(instanceIndex: number): Promise<void> {
     const confirm = await this.confirmSrv.confirm({
       title: 'confirm.sure',
@@ -346,6 +406,11 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     });
     if (!confirm) {
       return;
+    }
+    if (this.lastSelected?.id === this.instances.at(instanceIndex).get('id')?.value) {
+      this.lastSelectedSub?.unsubscribe();
+      this.lastSelectedSub = null;
+      this.lastSelected = null;
     }
     this.instances.removeAt(instanceIndex);
     this.cdr.detectChanges();
@@ -439,7 +504,9 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   }
 
   private applyInstances(scenario: GameScenario): void {
-    const previous = new Map((scenario.mesheInstances ?? []).map((instance) => [instance.id, instance]));
+    const previous = new Map(
+      (scenario.mesheInstances ?? []).map((instance) => [instance.id, instance]),
+    );
     const formInstances: {
       id: string;
       meshId: string;
