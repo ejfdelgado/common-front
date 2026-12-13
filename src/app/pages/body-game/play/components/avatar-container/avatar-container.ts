@@ -6,6 +6,7 @@ import {
   ElementRef,
   EventEmitter,
   HostListener,
+  Input,
   OnDestroy,
   OnInit,
   Output,
@@ -48,6 +49,18 @@ export class AvatarContainer
 {
   @ViewChild('myparent') parentRef!: ElementRef;
   @ViewChild('mycanvas') canvasRef!: ElementRef;
+
+  private _editInteraction: boolean = false;
+  // Forwarded to the scene, which picks objects with mouse clicks while it is true
+  @Input()
+  set editInteraction(value: boolean) {
+    this._editInteraction = value;
+    // Before ngAfterViewInit there is no scene yet: it is applied when the scene is created
+    this.scene?.useEditInteraction(value);
+  }
+  get editInteraction(): boolean {
+    return this._editInteraction;
+  }
 
   hasMobile: boolean;
   @Output() headUpLog: EventEmitter<any> = new EventEmitter();
@@ -122,6 +135,8 @@ export class AvatarContainer
     const theCanvas = this.canvasRef.nativeElement;
     this.scene = new BasicScene(theCanvas, this.bounds, this.indicatorSrv, this.http);
     this.scene.initialize();
+    // The renderer exists only after initialize, and the pick listeners need its canvas
+    this.scene.useEditInteraction(this._editInteraction);
     this.sceneCreated.resolve();
     this.loop();
   }

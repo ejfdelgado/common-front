@@ -10,7 +10,7 @@
     }
 
     <app-avatar-container #three_component (headUpLog)="headUpLog($event)"
-        (notifications)="notifications($event)"></app-avatar-container>
+        (notifications)="notifications($event)" [editInteraction]="started == 'edit'"></app-avatar-container>
 
     @if (started == 'stop') {
     <div class="start_container no_mouse">
