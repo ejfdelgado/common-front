@@ -69,6 +69,8 @@ export abstract class SceneWithAvatar extends THREE.Scene {
   computingIK: boolean = false;
   originalPelvisRotation: THREE.Euler | null = null;
 
+  editInteraction: boolean = false;
+
   avatarState: AvatarLocationState = {
     positionX: 0,
     positionY: 0,
@@ -95,6 +97,10 @@ export abstract class SceneWithAvatar extends THREE.Scene {
 
   makeTPoseBoneBackup(model: THREE.Object3D<THREE.Object3DEventMap>) {
     this.makeBoneBackupInternal(model, this.tPoseBackup);
+  }
+
+  useEditInteraction(val: boolean) {
+    this.editInteraction = val;
   }
 
   makeBoneBackupInternal(
