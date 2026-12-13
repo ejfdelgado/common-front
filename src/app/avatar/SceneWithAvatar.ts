@@ -125,11 +125,16 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     }
   }
 
+  // Set by the container that owns the scene, to be told about every edit pick
+  editPickListener: ((pick: EditPickType | null) => void) | null = null;
+
   /**
    * Called after every click while editInteraction is true, with the first object hit
-   * by the ray from the camera, or null when nothing was hit. Override it to react.
+   * by the ray from the camera, or null when nothing was hit.
    */
-  protected onEditPick(pick: EditPickType | null): void {}
+  protected onEditPick(pick: EditPickType | null): void {
+    this.editPickListener?.(pick);
+  }
 
   private attachEditPickListeners() {
     const element = this.renderer?.domElement;

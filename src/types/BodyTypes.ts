@@ -163,6 +163,8 @@ export type AvatarEvent =
   // app / scene
   | 'START_ALL' | 'STOP_ALL' | 'SCENE_LOADED' | 'WON_MODE'
   | 'SAVE_APPLY_SCENARIO' | 'VOICE_COMMAND' | 'STAND2MATRIX'
+  // edit mode: object picked with a mouse click, data: { name: string | null }
+  | 'EDIT_PICK'
   // google map
   | 'MAP_GESTURE'
   // Leader board

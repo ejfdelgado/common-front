@@ -336,6 +336,11 @@ export abstract class ConfigurableGame extends AuthenticatedComponent {
     } else if (event.name == 'SAVE_APPLY_SCENARIO') {
       const scenario = event.data;
       this.saveAndApplyScenario(scenario);
+    } else if (event.name == 'EDIT_PICK') {
+      this.onEditPick(event.data?.name ?? null);
     }
   }
+
+  // Name of the object clicked in the scene while editing (null when nothing was hit)
+  onEditPick(name: string | null): void {}
 }

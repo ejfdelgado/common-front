@@ -47,6 +47,8 @@ const MODEL_NAME_PARENT = 'room-public';
 })
 export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('tracker_component') trackerComponent!: ComponentP2P;
+  // Only present while editing (inside the @if of the template)
+  @ViewChild(MeshSceneEditorComponent) meshSceneEditor?: MeshSceneEditorComponent;
   statusBarConfig: StatusBarConfigType = {
     hamburgerHighlight: true,
   };
@@ -382,6 +384,12 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
   getIframeSrc() {
     const lang = this.configSrv.getCurrentLanguage();
     return getAssistanteIframeSrc(ASISTANT_ID[lang], this.sanitizer);
+  }
+
+  override onEditPick(name: string | null): void {
+    if (name) {
+      this.meshSceneEditor?.selectInstanceById(name);
+    }
   }
 
   editWorldMeshes(val: boolean) {

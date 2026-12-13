@@ -434,6 +434,31 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     });
   }
 
+  /**
+   * Selects the mesh instance with this id (e.g. the object clicked in the 3D scene).
+   * @returns true when an instance matched
+   */
+  selectInstanceById(id: string): boolean {
+    const index = this.instances.controls.findIndex((control) => control.get('id')?.value === id);
+    if (index < 0) {
+      return false;
+    }
+    this.selectInstance(index);
+    // Show it: Instances tab, not hidden by the search, scrolled into view
+    this.selectedTabIndex = 1;
+    if (!this.matchesInstanceSearch(index)) {
+      this.instancesSearchControl.setValue('');
+    }
+    // The click comes from a canvas listener, outside Angular: refresh the view explicitly
+    this.cdr.detectChanges();
+    requestAnimationFrame(() => {
+      this.instancesScroll?.nativeElement
+        .querySelectorAll('.item_card')
+        [index]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    return true;
+  }
+
   isLastSelected(instanceGroup: AbstractControl): boolean {
     return !!this.lastSelected && this.lastSelected.id === instanceGroup.get('id')?.value;
   }

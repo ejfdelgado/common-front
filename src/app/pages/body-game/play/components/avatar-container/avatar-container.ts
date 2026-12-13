@@ -135,6 +135,10 @@ export class AvatarContainer
     const theCanvas = this.canvasRef.nativeElement;
     this.scene = new BasicScene(theCanvas, this.bounds, this.indicatorSrv, this.http);
     this.scene.initialize();
+    // Scene picks go up as events: the root name of a loaded scenario mesh is its mesh instance id
+    this.scene.editPickListener = (pick) => {
+      this.events.emit({ name: 'EDIT_PICK', data: { name: pick ? pick.root.name : null } });
+    };
     // The renderer exists only after initialize, and the pick listeners need its canvas
     this.scene.useEditInteraction(this._editInteraction);
     this.sceneCreated.resolve();

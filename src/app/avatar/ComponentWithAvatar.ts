@@ -127,7 +127,7 @@ export abstract class ComponentWithAvatar
         controller.onEvent(event);
       });
       // Scale event
-      const SCALED_EVENTS = ['WON_MODE', 'SAVE_APPLY_SCENARIO', 'MAP_GESTURE'];
+      const SCALED_EVENTS = ['WON_MODE', 'SAVE_APPLY_SCENARIO', 'MAP_GESTURE', 'EDIT_PICK'];
       if (SCALED_EVENTS.indexOf(event.name) >= 0) {
         //Next mode logic
         this.notifyEvent(event);
