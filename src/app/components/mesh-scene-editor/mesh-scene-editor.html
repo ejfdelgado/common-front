@@ -23,7 +23,10 @@
             <div class="tab_scroll" formArrayName="meshes" #meshesScroll>
                 @for (meshGroup of meshes.controls; track meshGroup.get('id')?.value; let meshIndex = $index) {
                 <!-- Hidden instead of removed: removing it would lose a picked file not uploaded yet -->
-                <mat-card class="item_card" [formGroupName]="meshIndex" [class.hidden]="!matchesMeshSearch(meshIndex)">
+                <!-- pointerdown too: the toggle is an image and never receives focus -->
+                <mat-card class="item_card" [formGroupName]="meshIndex" [class.hidden]="!matchesMeshSearch(meshIndex)"
+                    [class.last_selected]="isLastSelectedMesh(meshGroup)"
+                    (focusin)="selectMesh(meshIndex)" (pointerdown)="selectMesh(meshIndex)">
                     <mat-card-header class="item_header">
                         <mat-card-title class="item_title highligted_text">{{
                             "mesh_scene_editor.tabs.meshes.mesh.prefix" | translate : "general" | async }} {{

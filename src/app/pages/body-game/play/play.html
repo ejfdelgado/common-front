@@ -9,7 +9,9 @@
                 (save)="saveAndApplyMeshesAndInstances($event)"></app-mesh-scene-editor>
             }
         </div>
+        @if (trackerComponent && trackerComponent.started !== 'edit') {
         <app-statusbar [config]="statusBarConfig" [title]="''"></app-statusbar>
+        }
         <div class="left_bottom_buttons">
             @if (hasAllRoles(['body_game_editor', 'owner'])) {
                 @if (trackerComponent.started == 'stop') {

@@ -124,7 +124,10 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   // Keeps lastSelected up to date while its card is edited
   private lastSelectedSub: Subscription | null = null;
 
+  // Mesh the user last interacted with (focus or click inside its card)
   lastSelectedMesh: GameMesh | null = null;
+  // Keeps lastSelectedMesh up to date while its card is edited
+  private lastSelectedMeshSub: Subscription | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -145,6 +148,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.lastSelectedSub?.unsubscribe();
+    this.lastSelectedMeshSub?.unsubscribe();
     this.releaseAllSnapshots();
   }
 
@@ -170,6 +174,57 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     if (selectedIndex >= 0) {
       this.selectInstance(selectedIndex);
     }
+    // Same for the selected mesh
+    this.lastSelectedMeshSub?.unsubscribe();
+    this.lastSelectedMeshSub = null;
+    const selectedMeshIndex = this.meshes.controls.findIndex(
+      (control) => control.get('id')?.value === this.lastSelectedMesh?.id,
+    );
+    this.lastSelectedMesh = null;
+    if (selectedMeshIndex >= 0) {
+      this.selectMesh(selectedMeshIndex);
+    }
+  }
+
+  // Called on focusin / pointerdown anywhere inside a mesh card
+  selectMesh(meshIndex: number): void {
+    const group = this.meshes.at(meshIndex);
+    if (!group) {
+      return;
+    }
+    if (this.lastSelectedMesh?.id === group.get('id')?.value && this.lastSelectedMeshSub) {
+      return;
+    }
+    this.lastSelectedMeshSub?.unsubscribe();
+    this.lastSelectedMesh = this.toGameMesh(group.value);
+    // Also follows postProcessMesh, which fills bbox, corner and gallery after a file is picked
+    this.lastSelectedMeshSub = group.valueChanges.subscribe((value) => {
+      this.lastSelectedMesh = this.toGameMesh(value);
+    });
+  }
+
+  isLastSelectedMesh(meshGroup: AbstractControl): boolean {
+    return !!this.lastSelectedMesh && this.lastSelectedMesh.id === meshGroup.get('id')?.value;
+  }
+
+  private toGameMesh(value: {
+    id: string;
+    name: string;
+    url: string | null;
+    isTerrain: boolean;
+    bbox: Point3D;
+    corner: Point3D;
+    gallery: ImageGalleryType[];
+  }): GameMesh {
+    return {
+      id: value.id,
+      name: value.name,
+      url: value.url ?? '',
+      isTerrain: value.isTerrain,
+      bbox: value.bbox,
+      corner: value.corner,
+      gallery: value.gallery,
+    };
   }
 
   get meshes(): FormArray {
@@ -308,6 +363,11 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     const meshId = this.meshes.at(meshIndex).get('id')?.value;
     this.releaseSnapshots(meshId);
     this.meshFileConfigs.delete(meshId);
+    if (this.lastSelectedMesh?.id === meshId) {
+      this.lastSelectedMeshSub?.unsubscribe();
+      this.lastSelectedMeshSub = null;
+      this.lastSelectedMesh = null;
+    }
     this.meshes.removeAt(meshIndex);
     // Instances of the removed mesh must pick another one before saving
     this.instances.controls.forEach((instance) => {
