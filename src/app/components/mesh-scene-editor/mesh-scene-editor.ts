@@ -207,6 +207,35 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     return !!this.lastSelectedMesh && this.lastSelectedMesh.id === meshGroup.get('id')?.value;
   }
 
+  /**
+   * Selects the mesh with this id (e.g. the mesh of the object clicked in the 3D scene).
+   * @returns true when a mesh matched
+   */
+  selectMeshById(id: string, automaticDisplay: boolean = false): boolean {
+    const index = this.meshes.controls.findIndex((control) => control.get('id')?.value === id);
+    if (index < 0) {
+      return false;
+    }
+    this.selectMesh(index);
+    // Show it: Meshes tab, not hidden by the search, scrolled into view
+    if (automaticDisplay) {
+      this.selectedTabIndex = 0;
+      if (!this.matchesMeshSearch(index)) {
+        this.meshesSearchControl.setValue('');
+      }
+    }
+    // The click may come from a canvas listener, outside Angular: refresh the view explicitly
+    this.cdr.detectChanges();
+    if (automaticDisplay) {
+      requestAnimationFrame(() => {
+        this.meshesScroll?.nativeElement
+          .querySelectorAll('.item_card')
+          [index]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+    return true;
+  }
+
   private toGameMesh(value: {
     id: string;
     name: string;
@@ -429,6 +458,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     }
     this.lastSelectedSub?.unsubscribe();
     this.lastSelected = this.toMeshInstance(group.value);
+    this.selectMeshById(this.lastSelected.meshId, false);
     this.lastSelectedSub = group.valueChanges.subscribe((value) => {
       this.lastSelected = this.toMeshInstance(value);
     });
@@ -438,24 +468,28 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
    * Selects the mesh instance with this id (e.g. the object clicked in the 3D scene).
    * @returns true when an instance matched
    */
-  selectInstanceById(id: string): boolean {
+  selectInstanceById(id: string, automaticDisplay: boolean = false): boolean {
     const index = this.instances.controls.findIndex((control) => control.get('id')?.value === id);
     if (index < 0) {
       return false;
     }
     this.selectInstance(index);
-    // Show it: Instances tab, not hidden by the search, scrolled into view
-    this.selectedTabIndex = 1;
-    if (!this.matchesInstanceSearch(index)) {
-      this.instancesSearchControl.setValue('');
+    if (automaticDisplay) {
+      // Show it: Instances tab, not hidden by the search, scrolled into view
+      this.selectedTabIndex = 1;
+      if (!this.matchesInstanceSearch(index)) {
+        this.instancesSearchControl.setValue('');
+      }
     }
     // The click comes from a canvas listener, outside Angular: refresh the view explicitly
     this.cdr.detectChanges();
-    requestAnimationFrame(() => {
-      this.instancesScroll?.nativeElement
-        .querySelectorAll('.item_card')
-        [index]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
+    if (automaticDisplay) {
+      requestAnimationFrame(() => {
+        this.instancesScroll?.nativeElement
+          .querySelectorAll('.item_card')
+          [index]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
     return true;
   }
 
@@ -503,12 +537,14 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
 
   // Options of the mesh drop down: the meshes as they are being edited in the first tab
   get meshOptions(): { id: string; name: string }[] {
-    return this.meshes.value.filter((e: any) => {
-      return !e.isTerrain;
-    }).map((mesh: { id: string; name: string }) => ({
-      id: mesh.id,
-      name: mesh.name,
-    }));
+    return this.meshes.value
+      .filter((e: any) => {
+        return !e.isTerrain;
+      })
+      .map((mesh: { id: string; name: string }) => ({
+        id: mesh.id,
+        name: mesh.name,
+      }));
   }
 
   getMeshName(meshId: string | null): string {

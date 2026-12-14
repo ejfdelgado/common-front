@@ -388,7 +388,7 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
 
   override onEditPick(name: string | null): void {
     if (name) {
-      this.meshSceneEditor?.selectInstanceById(name);
+      this.meshSceneEditor?.selectInstanceById(name, true);
     }
   }
 
