@@ -107,8 +107,7 @@ Select every bone and redefine with a brush
 npm install -g @gltf-transform/cli
 
 # resize all textures to max 1024 and convert to WebP
-gltf-transform resize female_dog_joined_.glb female_dog_joined_2.glb --width 1024 --height 1024
-gltf-transform webp female_dog_joined_2.glb female_dog_joined_3.glb
+gltf-transform resize terrain_fixed.glb terrain_fixed2.glb --width 1024 --height 1024 && gltf-transform webp terrain_fixed2.glb terrain_fixed3.glb
 
 # or KTX2/Basis compression (GPU-friendly, best for web/three.js)
 gltf-transform etc1s out.glb compressed.glb
