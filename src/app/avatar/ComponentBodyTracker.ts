@@ -972,6 +972,7 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
   }
 
   setStartedState(next: GAME_STATE_TYPE) {
+    ModuloSonido.play('/assets/sounds/message.mp3');
     this.started = next;
   }
 }
