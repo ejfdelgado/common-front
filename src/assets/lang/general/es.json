@@ -132,7 +132,7 @@
           "location": {
             "label": "Ubicación",
             "edit": {
-              "tooltip": "Ubicarla en la vista 3D: haz clic o arrastra sobre el terreno y suelta, o presiona Enter. La rueda la rota, Shift + rueda la escala (Esc cancela)"
+              "tooltip": "Ubicarla en la vista 3D: haz clic o arrastra sobre el terreno y suelta, o presiona Enter / Tab. La rueda la rota, Shift + rueda la escala (Esc cancela). Tab también entra a este modo para la instancia seleccionada"
             }
           }
         },

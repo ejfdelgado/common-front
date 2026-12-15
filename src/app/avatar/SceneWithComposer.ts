@@ -1543,13 +1543,15 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     }
   };
 
-  // Escape undoes the changes, Enter applies them (like releasing the button)
+  // Escape undoes the changes; Enter or Tab (the key that entered the mode) apply them,
+  // like releasing the button
   private onLocationKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.preventDefault();
       this.cancelLocationEditing();
-    } else if (event.key === 'Enter') {
-      // Also keeps Enter from clicking the focused location button again or submitting a form
+    } else if (event.key === 'Enter' || event.key === 'Tab') {
+      // Also keeps Enter from clicking the focused location button again or submitting a form,
+      // Tab from moving the focus, and the editor from entering the mode again with this Tab
       event.preventDefault();
       this.applyLocationEditing();
     }

@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   EventEmitter,
+  HostListener,
   Input,
   OnChanges,
   OnDestroy,
@@ -921,6 +922,55 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       instance.ref = { ...savedMesh, ...meshValue } as GameMesh;
     }
     return instance;
+  }
+
+  /**
+   * Tab with a selected instance enters its location editing (the editor only exists in edit
+   * mode). While editing, the 3D view takes Tab to leave it, and marks it as handled.
+   * Tab keeps moving the focus as usual in text fields and in overlays (dialogs, drop downs).
+   */
+  @HostListener('window:keydown', ['$event'])
+  onWindowKeyDown(event: KeyboardEvent): void {
+    if (
+      event.key !== 'Tab' ||
+      event.shiftKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.metaKey ||
+      event.defaultPrevented ||
+      this.locationEditingMeshInstance ||
+      !this.lastSelected
+    ) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (target && (this.isTextEntry(target) || target.closest('.cdk-overlay-container'))) {
+      return;
+    }
+    const selectedId = this.lastSelected.id;
+    const index = this.instances.controls.findIndex(
+      (control) => control.get('id')?.value === selectedId,
+    );
+    if (index < 0) {
+      return;
+    }
+    event.preventDefault();
+    this.startLocationEditing(index);
+    this.cdr.detectChanges();
+  }
+
+  // Where Tab is part of typing / moving between fields
+  private isTextEntry(element: HTMLElement): boolean {
+    if (element.isContentEditable || element.tagName === 'TEXTAREA') {
+      return true;
+    }
+    if (element.tagName === 'INPUT') {
+      const type = (element as HTMLInputElement).type;
+      return !['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'color'].includes(
+        type,
+      );
+    }
+    return false;
   }
 
   // Enters location editing for this instance: it becomes the selected one and the 3D view takes the mouse
