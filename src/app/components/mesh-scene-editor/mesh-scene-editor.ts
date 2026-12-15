@@ -846,7 +846,6 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       // From the saved meshes (applyMeshes runs first), so the stored box always matches them
       const mesh = scenario.meshes.find((candidate) => candidate.id === formInstance.meshId);
       const instance: GameMeshInstance = {
-        ...computeMeshInstanceBounds(formInstance, mesh),
         ...old,
         id: formInstance.id,
         meshId: formInstance.meshId,
@@ -857,6 +856,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
         rotation: formInstance.rotation,
         // Stored as the exponent: the real scale is Math.pow(10, value)
         scale: formInstance.scale,
+        // After ...old: the saved box must follow the current location, rotation and scale
+        ...computeMeshInstanceBounds(formInstance, mesh),
       };
       // Transient, not intended to be saved
       delete instance.ref;

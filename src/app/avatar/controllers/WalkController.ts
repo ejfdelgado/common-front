@@ -131,8 +131,11 @@ export class WalkController extends SceneControllerAbstract {
 
     this.scene.avatarState.rotationY += (frontData.angle + Math.PI / 2) * this.ROTATION_AMOUNT;
     const advanceFront = getAvatarFront(this.scene.avatarState.rotationY);
+    const { positionX: fromX, positionZ: fromZ } = this.scene.avatarState;
     this.scene.avatarState.positionX += advanceFront.x * this.stepSize * this.STEP_AMOUNT * forward;
     this.scene.avatarState.positionZ += advanceFront.z * this.stepSize * this.STEP_AMOUNT * forward;
+    // Never inside a mesh instance with collide = true
+    this.scene.resolveAvatarCollisions(fromX, fromZ);
   }
 
   computeKCal(): number {

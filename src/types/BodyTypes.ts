@@ -194,6 +194,12 @@ export interface ControllerUpdateResponse {
 export const AVATAR_NAME = 'avatar';
 export const AVATAR_PELVIS_HEIGHT = 0.95;
 export const AVATAR_ELEVATION_FIX = 0.1;
+// Collision with mesh instances (collide = true), in world units (meters)
+// The avatar is a vertical cylinder: this radius, from its feet (positionY) up to this height
+export const AVATAR_COLLISION_RADIUS = 0.3;
+export const AVATAR_COLLISION_HEIGHT = 1.8;
+// Objects whose top is lower than this over the feet do not block (the avatar steps over them)
+export const AVATAR_STEP_HEIGHT = 0.3;
 export const VERTICAL_JUMP_PONDERATION = 1.2;
 
 export interface AvatarLocationState {

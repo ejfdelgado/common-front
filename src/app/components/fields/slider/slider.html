@@ -2,5 +2,7 @@
   <span class="slider_label">{{ label }}</span>
   <input class="slider_input" type="range" [min]="getMin()" [max]="getMax()" [step]="getStep()" [value]="value ?? getMin()"
     [disabled]="disabled" (input)="onSliderChange($event)" />
-  <span class="slider_value">{{ value ?? getMin() }}</span>
+  <input class="slider_number" type="number" [min]="getMin()" [max]="getMax()" [step]="getStep()"
+    [value]="value ?? getMin()" [disabled]="disabled" (input)="onNumberInput($event)"
+    (change)="onNumberCommit($event)" />
 </div>

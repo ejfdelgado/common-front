@@ -221,8 +221,11 @@ export class HandsWalkController extends SceneControllerAbstract {
     // Translation along the avatar front: hand up walks forward
     const advanceFront = getAvatarFront(this.scene.avatarState.rotationY);
     const scaledAdvance = advance * this.TRANSLATION_SENSITIVITY;
+    const { positionX: fromX, positionZ: fromZ } = this.scene.avatarState;
     this.scene.avatarState.positionX += advanceFront.x * scaledAdvance;
     this.scene.avatarState.positionZ += advanceFront.z * scaledAdvance;
+    // Never inside a mesh instance with collide = true
+    this.scene.resolveAvatarCollisions(fromX, fromZ);
   }
 
   displayLeftDelta() {

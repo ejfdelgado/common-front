@@ -22,16 +22,32 @@
     }
 }
 
-.slider_value {
-    min-width: 2.5em;
+.slider_number {
+    width: 5.5em;
+    padding: 0.25em 0.4em;
+    font: inherit;
     text-align: right;
     font-variant-numeric: tabular-nums;
+    // The container is .noselect; the typed value must stay editable/selectable
+    -webkit-user-select: text;
+    user-select: text;
+
+    // [step] only sets the arrows' increment; typed values off the step grid are valid here
+    &:invalid {
+        box-shadow: none;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
 }
 
 .disabled {
     cursor: not-allowed;
 
-    .slider_input {
+    .slider_input,
+    .slider_number {
         pointer-events: none;
     }
 }

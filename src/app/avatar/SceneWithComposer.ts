@@ -6,6 +6,9 @@ import { CameraByPassShader } from './shaders/CameraByPass';
 import {
   AnimatedElements,
   AnimationSpecType,
+  AVATAR_COLLISION_HEIGHT,
+  AVATAR_COLLISION_RADIUS,
+  AVATAR_STEP_HEIGHT,
   AvatarLocationState,
   MAX_FRAMES_PER_FILE,
   Point3D,
@@ -33,6 +36,24 @@ const CLOSENESS_DISTANCE = 30;
 const REFRESH_AVATAR_DISTANCE = 0.1*CLOSENESS_DISTANCE;
 // Paint mode: max pointer movement (px) between down and up to count as a click
 const PAINT_MAX_MOVE_PX = 5;
+
+/**
+ * A mesh instance with collide = true, ready to test the avatar against it.
+ * Its model box, in the instance frame (rotated with the instance, already scaled):
+ * x in [x0, x1], z in [z0, z1]. The world box (min / max) is the cheap first test.
+ */
+interface AvatarCollider {
+  instanceId: string;
+  min: Point3D;
+  max: Point3D;
+  location: Point3D;
+  cos: number;
+  sin: number;
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+}
 
 interface TerrainTriangle {
   a: THREE.Vector3;
@@ -62,6 +83,8 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   // Location used by the last filterMeshesCloseToLocation, and the scenario it filtered
   private lastFilterLocation: Point3D | null = null;
   private lastRefreshScenario: GameScenario | null = null;
+  // Mesh instances with collide = true among the close ones, see resolveAvatarCollisions
+  private avatarColliders: AvatarCollider[] = [];
   // Refreshes queued or running: while any, the per-frame check does not queue another one
   private refreshPending = 0;
 
@@ -648,6 +671,210 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     return run;
   }
 
+  // Collider of an instance with collide = true and a model box; null for anything else
+  private toAvatarCollider(meshInstance: GameMeshInstance): AvatarCollider | null {
+    const mesh = meshInstance.ref;
+    if (meshInstance.collide !== true || !mesh || mesh.isTerrain || !mesh.bbox || !mesh.corner) {
+      return null;
+    }
+    // A mesh without a processed model has no box
+    if (mesh.bbox.x <= 0 && mesh.bbox.z <= 0) {
+      return null;
+    }
+    const location = meshInstance.location ?? { x: 0, y: 0, z: 0 };
+    const degrees = typeof meshInstance.rotation == 'number' ? meshInstance.rotation : 0;
+    const exponent = typeof meshInstance.scale == 'number' ? meshInstance.scale : 0;
+    const factor = Math.pow(10, exponent);
+    const radians = THREE.MathUtils.degToRad(degrees);
+    // Computed, not the stored min / max: the collision must match the transform exactly, even
+    // with data saved stale (it is only done for the close instances that collide)
+    const bounds = computeMeshInstanceBounds(meshInstance, mesh);
+    return {
+      instanceId: meshInstance.id,
+      min: bounds.min,
+      max: bounds.max,
+      location,
+      cos: Math.cos(radians),
+      sin: Math.sin(radians),
+      x0: mesh.corner.x * factor,
+      x1: (mesh.corner.x + mesh.bbox.x) * factor,
+      z0: mesh.corner.z * factor,
+      z1: (mesh.corner.z + mesh.bbox.z) * factor,
+    };
+  }
+
+  /**
+   * Keeps the avatar out of the mesh instances with collide = true. Call it right after moving
+   * avatarState (x / z), with where the avatar was before the move:
+   * - The move is walked in steps no longer than the avatar radius, so a fast move does not
+   *   jump through a thin wall.
+   * - On every step the avatar is pushed out of what it entered, the shortest way, so it slides
+   *   along walls instead of stopping.
+   * - When it can not get out (e.g. squeezed between two objects) it stays at the last free step.
+   * The avatar is a vertical cylinder (AVATAR_COLLISION_RADIUS, from its feet to
+   * AVATAR_COLLISION_HEIGHT); objects lower than AVATAR_STEP_HEIGHT or above its head do not block.
+   * @returns true when the avatar location was corrected
+   */
+  resolveAvatarCollisions(fromX: number, fromZ: number): boolean {
+    const state = this.avatarState;
+    const targetX = state.positionX;
+    const targetZ = state.positionZ;
+    const feet = state.positionY;
+    // Only the ones at the height of the body
+    const colliders = this.avatarColliders.filter(
+      (collider) =>
+        collider.max.y > feet + AVATAR_STEP_HEIGHT && collider.min.y < feet + AVATAR_COLLISION_HEIGHT,
+    );
+    if (colliders.length === 0) {
+      return false;
+    }
+    // A step never longer than the radius: the center can not pass a wall's face in one step
+    const STEP = AVATAR_COLLISION_RADIUS;
+    const PROGRESS = 1e-6;
+    const length = Math.hypot(targetX - fromX, targetZ - fromZ);
+    // Sliding can take more steps than the straight line; this only bounds the loop
+    const maxSteps = 2 * Math.ceil(length / STEP) + 2;
+    let x = fromX;
+    let z = fromZ;
+    let corrected = false;
+    // Already inside (e.g. placed there, or an object added over it): out first
+    const start = this.pushOutOfColliders(x, z, colliders);
+    if (start?.moved) {
+      x = start.x;
+      z = start.z;
+      corrected = true;
+    }
+    for (let i = 0; i < maxSteps; i++) {
+      // Each step heads to the target from where the previous one ended (after a slide too)
+      const remaining = Math.hypot(targetX - x, targetZ - z);
+      if (remaining < PROGRESS) {
+        break;
+      }
+      const fraction = Math.min(1, STEP / remaining);
+      const resolved = this.pushOutOfColliders(
+        x + (targetX - x) * fraction,
+        z + (targetZ - z) * fraction,
+        colliders,
+      );
+      if (!resolved) {
+        // No way out: stay at the last free step
+        corrected = true;
+        break;
+      }
+      const progress = Math.hypot(resolved.x - x, resolved.z - z);
+      x = resolved.x;
+      z = resolved.z;
+      if (resolved.moved) {
+        corrected = true;
+        // Pushed back to where it was: blocked, no slide left
+        if (progress < PROGRESS) {
+          break;
+        }
+      } else if (fraction === 1) {
+        // Reached the target freely
+        break;
+      }
+    }
+    // Untouched when nothing was in the way (the steps add rounding errors)
+    if (corrected) {
+      state.positionX = x;
+      state.positionZ = z;
+    }
+    return corrected;
+  }
+
+  /**
+   * Pushes the point out of every collider it overlaps (a few passes, because getting out of
+   * one may put it into another one).
+   * @returns the free point (moved: it had to be pushed), or null when no free point was found
+   */
+  private pushOutOfColliders(
+    x: number,
+    z: number,
+    colliders: AvatarCollider[],
+  ): { x: number; z: number; moved: boolean } | null {
+    const MAX_PASSES = 4;
+    let movedAny = false;
+    for (let pass = 0; pass < MAX_PASSES; pass++) {
+      let moved = false;
+      for (const collider of colliders) {
+        const out = this.pushOutOfCollider(x, z, collider);
+        if (out) {
+          x = out.x;
+          z = out.z;
+          moved = true;
+        }
+      }
+      if (!moved) {
+        return { x, z, moved: movedAny };
+      }
+      movedAny = true;
+    }
+    return null;
+  }
+
+  /**
+   * Circle (the avatar) against the instance's rotated box.
+   * @returns where the circle just touches the box, or null when it does not overlap it
+   */
+  private pushOutOfCollider(
+    x: number,
+    z: number,
+    collider: AvatarCollider,
+  ): { x: number; z: number } | null {
+    const r = AVATAR_COLLISION_RADIUS;
+    const { min, max } = collider;
+    // Cheap test first: far from the world box
+    if (x < min.x - r || x > max.x + r || z < min.z - r || z > max.z + r) {
+      return null;
+    }
+    const { cos, sin, location, x0, x1, z0, z1 } = collider;
+    // To the instance frame: undo the translation and the rotation around the up axis
+    const dx = x - location.x;
+    const dz = z - location.z;
+    let lx = dx * cos - dz * sin;
+    let lz = dx * sin + dz * cos;
+    // On the border counts as inside: outside, the nearest point is always at some distance
+    const inside = lx >= x0 && lx <= x1 && lz >= z0 && lz <= z1;
+    if (inside) {
+      // Center inside the box: out through the nearest side
+      const toLeft = lx - x0;
+      const toRight = x1 - lx;
+      const toBack = lz - z0;
+      const toFront = z1 - lz;
+      const nearest = Math.min(toLeft, toRight, toBack, toFront);
+      if (nearest === toLeft) {
+        lx = x0 - r;
+      } else if (nearest === toRight) {
+        lx = x1 + r;
+      } else if (nearest === toBack) {
+        lz = z0 - r;
+      } else {
+        lz = z1 + r;
+      }
+    } else {
+      // Center outside: only the part of the circle may be in, measured from the nearest point
+      const nearestX = Math.min(Math.max(lx, x0), x1);
+      const nearestZ = Math.min(Math.max(lz, z0), z1);
+      const offsetX = lx - nearestX;
+      const offsetZ = lz - nearestZ;
+      const distanceSq = offsetX * offsetX + offsetZ * offsetZ;
+      // A point already pushed out sits at r: rounding must not count it as inside again
+      const TOLERANCE = 1e-6;
+      if (distanceSq >= (r - TOLERANCE) * (r - TOLERANCE)) {
+        return null;
+      }
+      const distance = Math.sqrt(distanceSq);
+      lx = nearestX + (offsetX / distance) * r;
+      lz = nearestZ + (offsetZ / distance) * r;
+    }
+    // Back to the world: rotate and translate again
+    return {
+      x: lx * cos + lz * sin + location.x,
+      z: -lx * sin + lz * cos + location.z,
+    };
+  }
+
   /**
    * Keeps the mesh instances whose world box (min / max) is within distance of the location:
    * the distance is from the point to the nearest point of the box (0 when inside it), so a big
@@ -701,6 +928,10 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       z: filterLocation.positionZ,
     };
     this.lastRefreshScenario = scene;
+    // The close ones are the only ones the avatar can reach before the next refresh
+    this.avatarColliders = meshes
+      .map((meshInstance) => this.toAvatarCollider(meshInstance))
+      .filter((collider): collider is AvatarCollider => collider !== null);
 
     const actualMeshNames = meshes.map((el) => {
       return el.id;
