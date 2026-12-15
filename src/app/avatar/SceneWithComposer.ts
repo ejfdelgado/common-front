@@ -55,6 +55,10 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   // Debounces indexTerrain while a terrain instance is being previewed
   private previewTerrainTimeout: ReturnType<typeof setTimeout> | null = null;
 
+  // Edit mode only: replaces avatarState when choosing which meshes are close enough to load.
+  // The avatar itself does not move
+  fakeAvatarLocation: AvatarLocationState | null = null;
+
   // Location editing: the mesh instance is placed where the mouse ray hits the terrain
   // Set by the container that owns the scene, to be told about every location change
   locationEditListener: ((event: MeshInstanceLocationEditEvent) => void) | null = null;
@@ -633,9 +637,9 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
 
     // Be aware of all the meshes
     const allMeshes = this.getAllMeshInstances(scene);
-    // Filter only the meshes close to the avatar
+    // Filter only the meshes close to the avatar (in edit mode, close to the fake location)
     const meshes = this.filterMeshesCloseToLocation(
-      this.avatarState,
+      this.fakeAvatarLocation ?? this.avatarState,
       allMeshes,
       CLOSENESS_DISTANCE,
     );
@@ -812,6 +816,70 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
         this.previewTerrainTimeout = null;
         this.indexTerrain();
       }, 300);
+    }
+  }
+
+  override useEditInteraction(val: boolean) {
+    super.useEditInteraction(val);
+    if (!val) {
+      // The fake location only exists in edit mode
+      this.fakeAvatarLocation = null;
+    }
+  }
+
+  // null goes back to the real avatar location
+  setFakeAvatarLocation(location: Point3D | null): void {
+    this.fakeAvatarLocation = location
+      ? { positionX: location.x, positionY: location.y, positionZ: location.z, rotationY: 0 }
+      : null;
+  }
+
+  /**
+   * Places the camera so the box fills the view, like AvatarService.postProcess3DModel frames a
+   * model: looks at the box center from a direction (here the current one, so the view does not
+   * flip) at a distance where the box's bounding sphere fits.
+   * The field of view is kept: it is the live camera, so the distance does the framing instead.
+   * The orbit controls then rotate around the box center.
+   */
+  fitCameraToBox(min: Point3D, max: Point3D): void {
+    const camera = this.camera;
+    if (!camera) {
+      return;
+    }
+    const box = new THREE.Box3(
+      new THREE.Vector3(min.x, min.y, min.z),
+      new THREE.Vector3(max.x, max.y, max.z),
+    );
+    if (box.isEmpty()) {
+      return;
+    }
+    const center = box.getCenter(new THREE.Vector3());
+    // A box without size (instance without mesh) still gets a small framing
+    const radius = Math.max(box.getBoundingSphere(new THREE.Sphere()).radius, 0.5);
+    // Current direction from the orbit center to the camera
+    const direction = camera.position.clone().sub(this.orbitals?.target ?? center);
+    if (direction.lengthSq() < 1e-12) {
+      direction.set(1, 0.5, 1);
+    }
+    direction.normalize();
+    // The sphere fits when it is inside the narrowest of the vertical and horizontal fov
+    const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+    const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
+    const halfFov = Math.min(verticalFov, horizontalFov) / 2;
+    const margin = 1.05;
+    const distance = (radius * margin) / Math.sin(halfFov);
+
+    camera.position.copy(center).addScaledVector(direction, distance);
+    camera.lookAt(center);
+    // Keep the whole box between the clipping planes
+    if (camera.far < distance + radius * 1.1) {
+      camera.far = distance + radius * 1.1;
+    }
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+    if (this.orbitals) {
+      this.orbitals.target.copy(center);
+      this.orbitals.update();
     }
   }
 

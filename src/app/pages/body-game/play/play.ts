@@ -401,6 +401,13 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
     this.meshSceneEditor?.onLocationEditEvent(event);
   }
 
+  // From the editor: an instance was selected (list or 3D click)
+  onInstanceFocus(event: { instance: GameMeshInstance; instances: GameMeshInstance[] }): void {
+    this.trackerComponent.focusMeshInstance(event.instance, event.instances).catch((err) => {
+      console.error(err);
+    });
+  }
+
   // From the editor: an instance to place with the mouse, or null to stop placing it
   onLocationEditing(instance: GameMeshInstance | null): void {
     if (!instance) {
@@ -422,6 +429,8 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
       this.trackerComponent.setStartedState('edit');
     } else {
       this.trackerComponent.cancelMeshInstanceLocationEditing();
+      // Before restoring: the restore must load the meshes close to the real avatar
+      this.trackerComponent.clearFakeAvatarLocation();
       this.trackerComponent.setStartedState('stop');
       // Leaving the editor discards unsaved previews (rotation / scale sliders)
       this.trackerComponent.restoreScenarioMeshes();

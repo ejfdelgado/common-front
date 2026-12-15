@@ -694,6 +694,29 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
     this.getAvatarContainer()?.scene?.previewMeshInstanceTransform(instance);
   }
 
+  /**
+   * Edit mode: puts the fake avatar location on this instance, reloads the meshes close to it and
+   * frames it with the camera.
+   * @param draftInstances the editor's instances (unsaved changes included), so the refresh keeps
+   * the previews instead of going back to the saved values
+   */
+  public async focusMeshInstance(instance: GameMeshInstance, draftInstances: GameMeshInstance[]) {
+    const scene = this.getAvatarContainer()?.scene;
+    if (!scene || !this.scenario) {
+      return;
+    }
+    scene.setFakeAvatarLocation(instance.location ?? null);
+    await scene.refreshLoadedMeshes({ ...this.scenario, mesheInstances: draftInstances });
+    if (instance.min && instance.max) {
+      scene.fitCameraToBox(instance.min, instance.max);
+    }
+  }
+
+  // Leaving edit mode: the meshes are chosen by the real avatar location again
+  public clearFakeAvatarLocation() {
+    this.getAvatarContainer()?.scene?.setFakeAvatarLocation(null);
+  }
+
   // Places this mesh instance with the mouse in the 3D view (orbit controls are disabled meanwhile)
   public startMeshInstanceLocationEditing(instance: GameMeshInstance): boolean {
     return this.getAvatarContainer()?.scene?.startLocationEditing(instance) ?? false;

@@ -109,6 +109,12 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   @Output() instanceTransform = new EventEmitter<GameMeshInstance>();
   // Asks the 3D view to place this instance with the mouse (orbit controls off), or null to stop
   @Output() locationEditing = new EventEmitter<GameMeshInstance | null>();
+  // Fired when an instance gets selected, so the 3D view moves to it. instances are all the
+  // instances of the form (unsaved changes included)
+  @Output() instanceFocus = new EventEmitter<{
+    instance: GameMeshInstance;
+    instances: GameMeshInstance[];
+  }>();
   draftMode: GameMode | null = null;
   draftScenario: GameScenario | null = null;
   selectedTabIndex = 0;
@@ -188,7 +194,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     );
     this.lastSelected = null;
     if (selectedIndex >= 0) {
-      this.selectInstance(selectedIndex);
+      // Only selected again: the view stays where the user left it
+      this.selectInstance(selectedIndex, false);
     }
     // Same for the selected mesh
     this.lastSelectedMeshSub?.unsubscribe();
@@ -505,8 +512,11 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     this.scrollToBottom(this.instancesScroll);
   }
 
-  // Called on focusin / pointerdown anywhere inside an instance card
-  selectInstance(instanceIndex: number): void {
+  /**
+   * Called on focusin / pointerdown anywhere inside an instance card, and for 3D clicks.
+   * @param focus false to only select it, without moving the 3D view to it
+   */
+  selectInstance(instanceIndex: number, focus: boolean = true): void {
     const group = this.instances.at(instanceIndex);
     if (!group) {
       return;
@@ -520,6 +530,12 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     this.lastSelectedSub = group.valueChanges.subscribe((value) => {
       this.lastSelected = this.toMeshInstance(value);
     });
+    if (focus) {
+      this.instanceFocus.emit({
+        instance: { ...this.lastSelected },
+        instances: this.instances.controls.map((control) => this.toMeshInstance(control.value)),
+      });
+    }
   }
 
   /**
