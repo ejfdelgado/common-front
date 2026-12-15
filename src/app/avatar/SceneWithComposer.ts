@@ -29,6 +29,7 @@ import { EventEmitter } from '@angular/core';
 import { MESH_OPTIONS, MESH_OPTIONS_DEFAULT } from 'src/types/WorldAvatarLibrary';
 
 const CLOSENESS_DISTANCE = 10;
+const REFRESH_AVATAR_DISTANCE = 0.1*CLOSENESS_DISTANCE;
 
 interface TerrainTriangle {
   a: THREE.Vector3;
@@ -54,6 +55,12 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   private terrainGrid: TerrainGrid | null = null;
   // Debounces indexTerrain while a terrain instance is being previewed
   private previewTerrainTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  // Location used by the last filterMeshesCloseToLocation, and the scenario it filtered
+  private lastFilterLocation: Point3D | null = null;
+  private lastRefreshScenario: GameScenario | null = null;
+  // Refreshes queued or running: while any, the per-frame check does not queue another one
+  private refreshPending = 0;
 
   // Edit mode only: replaces avatarState when choosing which meshes are close enough to load.
   // The avatar itself does not move
@@ -131,6 +138,30 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     if (this.animating) {
       this.animationHeartBeat();
     }
+    this.refreshLoadedMeshesIfMoved();
+  }
+
+  /**
+   * Called every frame: loads / unloads the close meshes again, but only once the avatar (or the
+   * fake location in edit mode) is more than REFRESH_AVATAR_DISTANCE away from where the last
+   * filter ran, and never while a refresh is still running.
+   */
+  private refreshLoadedMeshesIfMoved(): void {
+    const filterLocation = this.lastFilterLocation;
+    const scenario = this.lastRefreshScenario;
+    if (!filterLocation || !scenario || this.refreshPending > 0) {
+      return;
+    }
+    const location = this.fakeAvatarLocation ?? this.avatarState;
+    const dx = location.positionX - filterLocation.x;
+    const dy = location.positionY - filterLocation.y;
+    const dz = location.positionZ - filterLocation.z;
+    if (dx * dx + dy * dy + dz * dz <= REFRESH_AVATAR_DISTANCE * REFRESH_AVATAR_DISTANCE) {
+      return;
+    }
+    this.refreshLoadedMeshes(scenario).catch((err) => {
+      console.error(err);
+    });
   }
 
   setupEffects(innerWidth: number, innerHeight: number) {
@@ -590,10 +621,14 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
    * @param scene
    */
   refreshLoadedMeshes(scene: GameScenario, forceRefresh: boolean = false): Promise<void> {
+    this.refreshPending++;
     // A failed refresh must not block the following ones
     const run = this.refreshQueue
       .catch(() => {})
-      .then(() => this.doRefreshLoadedMeshes(scene, forceRefresh));
+      .then(() => this.doRefreshLoadedMeshes(scene, forceRefresh))
+      .finally(() => {
+        this.refreshPending--;
+      });
     this.refreshQueue = run;
     return run;
   }
@@ -638,11 +673,19 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     // Be aware of all the meshes
     const allMeshes = this.getAllMeshInstances(scene);
     // Filter only the meshes close to the avatar (in edit mode, close to the fake location)
+    const filterLocation = this.fakeAvatarLocation ?? this.avatarState;
     const meshes = this.filterMeshesCloseToLocation(
-      this.fakeAvatarLocation ?? this.avatarState,
+      filterLocation,
       allMeshes,
       CLOSENESS_DISTANCE,
     );
+    // Where and with what the filter ran: the next refresh waits for the avatar to move away
+    this.lastFilterLocation = {
+      x: filterLocation.positionX,
+      y: filterLocation.positionY,
+      z: filterLocation.positionZ,
+    };
+    this.lastRefreshScenario = scene;
 
     const actualMeshNames = meshes.map((el) => {
       return el.id;
