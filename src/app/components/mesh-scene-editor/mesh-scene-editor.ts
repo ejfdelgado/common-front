@@ -130,6 +130,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   lastSelectedMesh: GameMesh | null = null;
   // Keeps lastSelectedMesh up to date while its card is edited
   private lastSelectedMeshSub: Subscription | null = null;
+  // This reference allows to know wich mesh instance is being object of editing the location
+  locationEditingMeshInstance: GameMeshInstance | null = null;
 
   constructor(
     private fb: FormBuilder,
