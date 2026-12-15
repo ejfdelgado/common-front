@@ -1,7 +1,9 @@
 import {
+    AVATAR_ELEVATION_FIX,
     AvatarBodyEvent,
     BodyKeyPointData,
     ControllerUpdateResponse,
+    VERTICAL_JUMP_PONDERATION,
 } from "@mytypes/BodyTypes";
 import { SceneControllerAbstract } from "@avatar/controllers/SceneControllerAbstract";
 import { computeBodyPointAverage } from "@avatar/utils/AvatarUtilities";
@@ -11,7 +13,7 @@ import { BodyPoseKey } from "@mytypes/BodyParts";
 
 export class Stand2dController extends SceneControllerAbstract {
     HORIZONTAL_DISPLACEMENT_PONDERATION = 1.2;
-    VERTICAL_JUMP_PONDERATION = 1.2;
+    
     MIN_SCORE: number = 0.8;
     floorSignalLowPass: SignalLowPass = new SignalLowPass(900);
     heightSignalLowPass: SignalLowPass = new SignalLowPass(2000);
@@ -113,7 +115,7 @@ export class Stand2dController extends SceneControllerAbstract {
             }
             this.transformationMatrix = new THREE.Matrix4().makeTranslation(
                 xShiftReal * this.HORIZONTAL_DISPLACEMENT_PONDERATION,
-                -1 * this.min3DYValue + jumpY * this.VERTICAL_JUMP_PONDERATION,
+                -1 * this.min3DYValue + AVATAR_ELEVATION_FIX + jumpY * VERTICAL_JUMP_PONDERATION,
                 0,
             );
         }

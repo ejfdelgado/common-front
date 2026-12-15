@@ -189,6 +189,8 @@ export interface ControllerUpdateResponse {
 
 export const AVATAR_NAME = 'avatar';
 export const AVATAR_PELVIS_HEIGHT = 0.95;
+export const AVATAR_ELEVATION_FIX = 0.1;
+export const VERTICAL_JUMP_PONDERATION = 1.2;
 
 export interface AvatarLocationState {
   positionX: number;
