@@ -277,6 +277,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       // Without a field of their own: filled by postProcessMesh when a model is picked
       bbox: [mesh?.bbox ?? { x: 0, y: 0, z: 0 }],
       corner: [mesh?.corner ?? { x: 0, y: 0, z: 0 }],
+      sizeMB: [mesh?.sizeMB ?? 0],
       gallery: [mesh?.gallery ?? []],
     });
   }
@@ -311,7 +312,9 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     }
     this.releaseSnapshots(meshId);
     this.pendingSnapshots.set(meshId, urls);
-    group.patchValue({ bbox, corner, gallery: this.toGallery(urls) });
+    // Size of the picked .glb, in MB with 2 decimals
+    const sizeMB = Math.round((data.blob.size / (1024 * 1024)) * 100) / 100;
+    group.patchValue({ bbox, corner, sizeMB, gallery: this.toGallery(urls) });
     this.cdr.detectChanges();
   }
 

@@ -84,6 +84,9 @@
           },
           "corner": {
             "label": "Min corner"
+          },
+          "sizeMB": {
+            "label": "File size"
           }
         },
         "buttons": {

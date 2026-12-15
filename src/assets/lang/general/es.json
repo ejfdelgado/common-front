@@ -84,6 +84,9 @@
           },
           "corner": {
             "label": "Esquina mínima"
+          },
+          "sizeMB": {
+            "label": "Tamaño del archivo"
           }
         },
         "buttons": {

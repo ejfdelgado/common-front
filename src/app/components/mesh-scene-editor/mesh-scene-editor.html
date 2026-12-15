@@ -65,6 +65,11 @@
                                 x: {{ corner?.x | number : '1.0-3' }}, y: {{ corner?.y | number : '1.0-3' }}, z: {{
                                 corner?.z | number : '1.0-3' }}
                             </div>
+                            <div>
+                                <span class="read_only_label">{{ "mesh_scene_editor.tabs.meshes.mesh.sizeMB.label" |
+                                    translate : "general" | async }}:</span>
+                                {{ meshGroup.get('sizeMB')?.value | number : '1.0-2' }} MB
+                            </div>
                         </div>
                         <app-on-off-toggle
                             [label]="'mesh_scene_editor.tabs.meshes.mesh.isTerrain.label' | translate : 'general' | async"
