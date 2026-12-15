@@ -109,6 +109,9 @@ npm install -g @gltf-transform/cli
 # resize all textures to max 1024 and convert to WebP
 gltf-transform resize terrain_fixed.glb terrain_fixed2.glb --width 1024 --height 1024 && gltf-transform webp terrain_fixed2.glb terrain_fixed3.glb
 
+gltf-transform webp flower01_decimated_downscale.glb flower01_decimated_downscale_web.glb
+
+
 # or KTX2/Basis compression (GPU-friendly, best for web/three.js)
 gltf-transform etc1s out.glb compressed.glb
 ```

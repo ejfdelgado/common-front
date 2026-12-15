@@ -4,31 +4,81 @@
 #   2. <name><suffix>_downscale.glb           gltf-transform resize (textures max TEXTURE_SIZE x TEXTURE_SIZE)
 #   3. <name><suffix>_downscale_web.glb       gltf-transform webp (textures converted to WebP)
 #
-# Usage: ./clean_decimate.sh [DIR] [SUFFIX] [RATIO] [MERGE_DIST]
-#   DIR         folder with the .glb files      (default: current folder)
-#   SUFFIX      added to the file name          (default: _decimated)
-#   RATIO       decimate collapse ratio         (default: 0.1)
-#   MERGE_DIST  merge by distance threshold     (default: 0.0001)
+# Usage: ./clean_decimate.sh [DIR] [key=value ...]
 #
-# Environment:
-#   BLENDER=/path/to/blender              Blender binary          (default: blender)
-#   GLTF_TRANSFORM=/path/to/gltf-transform                        (default: gltf-transform)
-#   TEXTURE_SIZE=1024                     max texture width/height for the resize stage
+#   key             default            meaning
+#   dir             .                  folder with the .glb files (can also be given without "dir=")
+#   suffix          _decimated         added to the output file names
+#   ratio           0.1                decimate collapse ratio (0 < ratio <= 1)
+#   merge_dist      0.0001             merge by distance threshold
+#   texture_size    1024               max texture width/height for the resize stage (px)
+#   blender         blender            Blender binary
+#   gltf_transform  gltf-transform     gltf-transform binary
+#
+# Keys are case-insensitive. Except dir, the same names in UPPER CASE also work as environment
+# variables (e.g. TEXTURE_SIZE=512 ./clean_decimate.sh); key=value arguments win over them.
+#
+# Examples:
+#   ./clean_decimate.sh src/assets/models
+#   ./clean_decimate.sh src/assets/models texture_size=512
+#   ./clean_decimate.sh dir=~/Downloads suffix=_low ratio=0.25 merge_dist=0.001 texture_size=2048
 
 set -u
 
-DIR="${1:-.}"
-SUFFIX="${2:-_decimated}"
-RATIO="${3:-0.1}"
-MERGE_DIST="${4:-0.0001}"
+usage() {
+  sed -n '2,/^$/s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"
+}
+
+# Defaults (environment variables override them, key=value arguments override both).
+DIR="."   # not read from the environment: DIR is too generic a name
+SUFFIX="${SUFFIX:-_decimated}"
+RATIO="${RATIO:-0.1}"
+MERGE_DIST="${MERGE_DIST:-0.0001}"
+TEXTURE_SIZE="${TEXTURE_SIZE:-1024}"
 BLENDER="${BLENDER:-blender}"
 GLTF_TRANSFORM="${GLTF_TRANSFORM:-gltf-transform}"
-TEXTURE_SIZE="${TEXTURE_SIZE:-1024}"
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help|help) usage; exit 0 ;;
+    *=*)
+      key="${arg%%=*}"; value="${arg#*=}"
+      value="${value/#\~/$HOME}"   # allow dir=~/Downloads
+      case "${key,,}" in
+        dir)            DIR="$value" ;;
+        suffix)         SUFFIX="$value" ;;
+        ratio)          RATIO="$value" ;;
+        merge_dist)     MERGE_DIST="$value" ;;
+        texture_size)   TEXTURE_SIZE="$value" ;;
+        blender)        BLENDER="$value" ;;
+        gltf_transform) GLTF_TRANSFORM="$value" ;;
+        *) echo "Unknown key: $key (run with --help)" >&2; exit 2 ;;
+      esac ;;
+    *) DIR="$arg" ;;   # a bare argument is the folder
+  esac
+done
+
+number='^([0-9]+\.?[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?$'
+if [[ -z "$SUFFIX" ]]; then
+  echo "suffix must not be empty (outputs would overwrite the originals)" >&2; exit 2
+fi
+if ! [[ "$RATIO" =~ $number ]] || ! awk -v r="$RATIO" 'BEGIN { exit !(r > 0 && r <= 1) }'; then
+  echo "ratio must be a number > 0 and <= 1, got: $RATIO" >&2; exit 2
+fi
+if ! [[ "$MERGE_DIST" =~ $number ]]; then
+  echo "merge_dist must be a number >= 0, got: $MERGE_DIST" >&2; exit 2
+fi
+if ! [[ "$TEXTURE_SIZE" =~ ^[1-9][0-9]*$ ]]; then
+  echo "texture_size must be a positive integer, got: $TEXTURE_SIZE" >&2; exit 2
+fi
+
+echo "dir=$DIR suffix=$SUFFIX ratio=$RATIO merge_dist=$MERGE_DIST texture_size=$TEXTURE_SIZE"
+
 PY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/clean_decimate.py"
 
 for tool in "$BLENDER" "$GLTF_TRANSFORM"; do
   if ! command -v "$tool" >/dev/null 2>&1; then
-    echo "Not found: $tool (set BLENDER=... or GLTF_TRANSFORM=... to its path)" >&2
+    echo "Not found: $tool (pass blender=... or gltf_transform=... with its path)" >&2
     exit 1
   fi
 done
