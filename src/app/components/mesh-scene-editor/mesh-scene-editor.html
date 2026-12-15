@@ -158,10 +158,12 @@
 
                         <app-slider
                             [label]="'mesh_scene_editor.tabs.instances.instance.rotation.label' | translate : 'general' | async"
-                            formControlName="rotation" [config]="rotationSliderConfig"></app-slider>
+                            formControlName="rotation" [config]="rotationSliderConfig"
+                            (ngModelChange)="meshInstanceRotationEvent(toMeshInstanceWithRef(instanceGroup), $event)"></app-slider>
                         <app-slider
                             [label]="'mesh_scene_editor.tabs.instances.instance.scale.label' | translate : 'general' | async"
-                            formControlName="scale" [config]="scaleSliderConfig"></app-slider>
+                            formControlName="scale" [config]="scaleSliderConfig"
+                            (ngModelChange)="meshInstanceScaleEvent(toMeshInstanceWithRef(instanceGroup), $event)"></app-slider>
 
                         <!-- Read only: only displayed -->
                         <div class="read_only_values">

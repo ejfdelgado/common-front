@@ -243,6 +243,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     isTerrain: boolean;
     bbox: Point3D;
     corner: Point3D;
+    sizeMB: number,
     gallery: ImageGalleryType[];
   }): GameMesh {
     return {
@@ -253,6 +254,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       bbox: value.bbox,
       corner: value.corner,
       gallery: value.gallery,
+      sizeMB: value.sizeMB,
     };
   }
 
@@ -286,7 +288,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
         template:
           'avatar_game/${user.uid}/meshes/${date.year}-${date.month}-${date.day}/${random}.${extension}',
         mimeTypes: ['.glb'],
-        maxSizeMB: 60,
+        maxSizeMB: 10,
         postProcess: (data) => this.postProcessMesh(meshId, data),
       };
       this.meshFileConfigs.set(meshId, config);
@@ -673,6 +675,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       corner: { x: 0, y: 0, z: 0 },
       gallery: [],
       isTerrain: false,
+      sizeMB: 0,
     };
   }
 
@@ -682,5 +685,24 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
 
   clearSearch(control: FormControl) {
     control.setValue('');
+  }
+
+  // Current form state of the instance, with ref pointing to its mesh (live form values)
+  toMeshInstanceWithRef(instanceGroup: AbstractControl): GameMeshInstance {
+    const instance = this.toMeshInstance(instanceGroup.value);
+    const meshValue = this.meshes.value.find((mesh: { id: string }) => mesh.id == instance.meshId);
+    if (meshValue) {
+      const savedMesh = this.draftScenario?.meshes?.find((mesh) => mesh.id == instance.meshId);
+      instance.ref = { ...savedMesh, ...meshValue } as GameMesh;
+    }
+    return instance;
+  }
+
+  meshInstanceRotationEvent(instance: GameMeshInstance, rotation: number) {
+    console.log(`${instance.ref?.name} rotation ${rotation}`);
+  }
+
+  meshInstanceScaleEvent(instance: GameMeshInstance, scale: number) {
+    console.log(`${instance.ref?.name} scale ${scale}`);
   }
 }

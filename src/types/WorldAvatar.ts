@@ -138,6 +138,7 @@ export interface GameMesh {
   corner: Point3D;
   gallery: ImageGalleryType[];
   isTerrain: boolean;
+  sizeMB: number;
 }
 
 export interface GameMeshInstance {
