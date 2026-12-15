@@ -98,6 +98,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   @Input() scenarioId: string | null = null;
   // Fired with the edited copy of the mode when any tab is saved
   @Output() save = new EventEmitter<GameMode>();
+  // Fired on every rotation/scale slider change, for a live (unsaved) preview in the 3D scene
+  @Output() instanceTransform = new EventEmitter<GameMeshInstance>();
   draftMode: GameMode | null = null;
   draftScenario: GameScenario | null = null;
   selectedTabIndex = 0;
@@ -702,10 +704,10 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   }
 
   meshInstanceRotationEvent(instance: GameMeshInstance, rotation: number) {
-    console.log(`${instance.ref?.name} rotation ${rotation}`);
+    this.instanceTransform.emit({ ...instance, rotation });
   }
 
   meshInstanceScaleEvent(instance: GameMeshInstance, scale: number) {
-    console.log(`${instance.ref?.name} scale ${scale}`);
+    this.instanceTransform.emit({ ...instance, scale });
   }
 }

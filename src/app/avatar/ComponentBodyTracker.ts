@@ -29,6 +29,7 @@ import {
   AvatarModel,
   AvatarStoredDataType,
   GAME_STATE_TYPE,
+  GameMeshInstance,
   GameMode,
   GameScenario,
   GameSelection,
@@ -686,6 +687,18 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
       loading.done();
     }
     return this.world;
+  }
+
+  // Live preview while editing: moves only this instance's loaded model, nothing is saved
+  public previewMeshInstance(instance: GameMeshInstance) {
+    this.getAvatarContainer()?.scene?.previewMeshInstanceTransform(instance);
+  }
+
+  // Undoes unsaved previews: puts every loaded model back where the live scenario says
+  public async restoreScenarioMeshes() {
+    if (this.scenario) {
+      await this.getAvatarContainer()?.scene?.refreshLoadedMeshes(this.scenario);
+    }
   }
 
   public async reloadModeAndScenario(notifyPeers?: boolean) {

@@ -397,6 +397,8 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
       this.trackerComponent.setStartedState('edit');
     } else {
       this.trackerComponent.setStartedState('stop');
+      // Leaving the editor discards unsaved previews (rotation / scale sliders)
+      this.trackerComponent.restoreScenarioMeshes();
     }
     requestAnimationFrame(() => {
       this.trackerComponent.adjustSize();

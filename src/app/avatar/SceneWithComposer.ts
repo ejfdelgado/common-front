@@ -49,6 +49,8 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   outlinePass: OutlinePass | null = null;
   terrainMeshes: THREE.Object3D<THREE.Object3DEventMap>[] = [];
   private terrainGrid: TerrainGrid | null = null;
+  // Debounces indexTerrain while a terrain instance is being previewed
+  private previewTerrainTimeout: ReturnType<typeof setTimeout> | null = null;
   // Last queued refreshLoadedMeshes, so refreshes run one after the other
   private refreshQueue: Promise<void> = Promise.resolve();
   characterList: CharacterSpec[] = [];
@@ -746,6 +748,27 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       model.updateMatrixWorld(true);
     }
     return changed;
+  }
+
+  /**
+   * Live preview of one instance's location, rotation and scale (e.g. while a slider is dragged).
+   * Only touches the already loaded model, so it is cheap enough to call on every change.
+   */
+  previewMeshInstanceTransform(meshInstance: GameMeshInstance): void {
+    const loaded = this.previousLoadedMeshes.find((model) => model.name === meshInstance.id);
+    if (!loaded || !this.applyMeshInstanceTransform(loaded, meshInstance)) {
+      return;
+    }
+    // Re-indexing terrain is expensive: do it once the changes stop
+    if (this.terrainMeshes.includes(loaded)) {
+      if (this.previewTerrainTimeout) {
+        clearTimeout(this.previewTerrainTimeout);
+      }
+      this.previewTerrainTimeout = setTimeout(() => {
+        this.previewTerrainTimeout = null;
+        this.indexTerrain();
+      }, 300);
+    }
   }
 
   async initializeScenario(scene: GameScenario) {
