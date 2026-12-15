@@ -576,6 +576,10 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   }
 
   private async doRefreshLoadedMeshes(scene: GameScenario, forceRefresh: boolean) {
+    const FADE_D1 = 0;
+    const FADE_D2 = 15;
+    const FADE_D3 = 30;
+    const FADE_D4 = 45;
     // Clean highlighted meshes
     if (this.outlinePass) {
       this.outlinePass.selectedObjects = [];
@@ -653,8 +657,26 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
             terrainChanged = true;
           }
           // Terrain stays opaque, everything else fades when near the camera
-          if (this.camera && !mesh.isTerrain) {
-            this.makeObjectTransparentToCamera(model, this.camera, 0, 15, 30, 45);
+          if (this.camera) {
+            if (mesh.isTerrain) {
+              this.makeObjectTransparentToCamera(
+                model,
+                this.camera,
+                FADE_D1,
+                FADE_D1,
+                FADE_D3,
+                FADE_D4,
+              );
+            } else {
+              this.makeObjectTransparentToCamera(
+                model,
+                this.camera,
+                FADE_D1,
+                FADE_D2,
+                FADE_D3,
+                FADE_D4,
+              );
+            }
           }
         }
         // Apply location, rotation and scale from meshInstance, also to the ones already loaded
@@ -677,7 +699,10 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
    * from the file, which is kept (in userData) so applying it again never accumulates.
    * @returns true when the transform changed
    */
-  private applyMeshInstanceTransform(model: THREE.Object3D, meshInstance: GameMeshInstance): boolean {
+  private applyMeshInstanceTransform(
+    model: THREE.Object3D,
+    meshInstance: GameMeshInstance,
+  ): boolean {
     if (!model.userData['baseTransform']) {
       model.userData['baseTransform'] = {
         position: model.position.clone(),
