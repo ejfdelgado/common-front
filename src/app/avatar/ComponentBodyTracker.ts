@@ -694,6 +694,16 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
     this.getAvatarContainer()?.scene?.previewMeshInstanceTransform(instance);
   }
 
+  // Places this mesh instance with the mouse in the 3D view (orbit controls are disabled meanwhile)
+  public startMeshInstanceLocationEditing(instance: GameMeshInstance): boolean {
+    return this.getAvatarContainer()?.scene?.startLocationEditing(instance) ?? false;
+  }
+
+  // Leaves location editing without moving the instance (no event is sent back)
+  public cancelMeshInstanceLocationEditing() {
+    this.getAvatarContainer()?.scene?.cancelLocationEditing(false);
+  }
+
   // Undoes unsaved previews: puts every loaded model back where the live scenario says
   public async restoreScenarioMeshes() {
     if (this.scenario) {

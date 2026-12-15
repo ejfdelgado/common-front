@@ -8,6 +8,7 @@ import {
   AnimationSpecType,
   AvatarLocationState,
   MAX_FRAMES_PER_FILE,
+  Point3D,
   StoredAvatarAnimation,
 } from '@mytypes/BodyTypes';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -19,6 +20,7 @@ import {
   GameMeshInstance,
   GameMode,
   GameScenario,
+  MeshInstanceLocationEditEvent,
   resolveMeshUrl,
 } from '@mytypes/WorldAvatar';
 import { loadAnimationFromBucket, loadNextChunkIfNeeded } from './utils/AnimationUtiles';
@@ -51,6 +53,27 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   private terrainGrid: TerrainGrid | null = null;
   // Debounces indexTerrain while a terrain instance is being previewed
   private previewTerrainTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  // Location editing: the mesh instance is placed where the mouse ray hits the terrain
+  // Set by the container that owns the scene, to be told about every location change
+  locationEditListener: ((event: MeshInstanceLocationEditEvent) => void) | null = null;
+  private locationEditing: {
+    instance: GameMeshInstance;
+    original: Point3D;
+    // Last valid point (null until the first one)
+    last: Point3D | null;
+    element: HTMLElement;
+    // Pointer being dragged (null until the button is pressed)
+    pointerId: number | null;
+    // Latest move not processed yet: moves are processed once per animation frame
+    pendingMove: { x: number; y: number } | null;
+    frame: number | null;
+    orbitalsEnabled: boolean;
+    cursor: string;
+  } | null = null;
+  private locationRaycaster = new THREE.Raycaster();
+  // Infinite terrain at height 0, used when the ray hits no terrain
+  private readonly groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   // Last queued refreshLoadedMeshes, so refreshes run one after the other
   private refreshQueue: Promise<void> = Promise.resolve();
   characterList: CharacterSpec[] = [];
@@ -769,6 +792,194 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
         this.indexTerrain();
       }, 300);
     }
+  }
+
+  protected override isEditPickBlocked(): boolean {
+    return this.locationEditing !== null;
+  }
+
+  isLocationEditing(): boolean {
+    return this.locationEditing !== null;
+  }
+
+  /**
+   * Enters location editing for this mesh instance: orbit controls are disabled and a left
+   * click / drag places the instance where the mouse ray hits the terrain (or the y=0 plane).
+   * Releasing the button ends it, Escape cancels it.
+   * @returns false when the scene has no canvas yet
+   */
+  startLocationEditing(instance: GameMeshInstance): boolean {
+    this.cancelLocationEditing(false);
+    const element = this.renderer?.domElement;
+    if (!element) {
+      return false;
+    }
+    const original = instance.location ?? { x: 0, y: 0, z: 0 };
+    this.locationEditing = {
+      instance: { ...instance, location: { ...original } },
+      original: { ...original },
+      last: null,
+      element,
+      pointerId: null,
+      pendingMove: null,
+      frame: null,
+      orbitalsEnabled: this.orbitals?.enabled ?? false,
+      cursor: element.style.cursor,
+    };
+    if (this.orbitals) {
+      this.orbitals.enabled = false;
+    }
+    element.style.cursor = 'crosshair';
+    element.addEventListener('pointerdown', this.onLocationPointerDown);
+    element.addEventListener('pointermove', this.onLocationPointerMove);
+    element.addEventListener('pointerup', this.onLocationPointerUp);
+    element.addEventListener('pointercancel', this.onLocationPointerCancel);
+    window.addEventListener('keydown', this.onLocationKeyDown);
+    return true;
+  }
+
+  /**
+   * Leaves location editing and puts the model back where it was.
+   * @param notify false when the caller already knows (e.g. the editor is closing)
+   */
+  cancelLocationEditing(notify: boolean = true): void {
+    const editing = this.locationEditing;
+    if (!editing) {
+      return;
+    }
+    this.previewMeshInstanceTransform({ ...editing.instance, location: editing.original });
+    this.finishLocationEditing(notify ? 'cancel' : null, editing.original);
+  }
+
+  // Removes listeners, gives the mouse back to the orbit controls and notifies how it ended
+  private finishLocationEditing(phase: 'end' | 'cancel' | null, location: Point3D | null): void {
+    const editing = this.locationEditing;
+    if (!editing) {
+      return;
+    }
+    this.locationEditing = null;
+    const { element } = editing;
+    if (editing.frame !== null) {
+      cancelAnimationFrame(editing.frame);
+    }
+    if (editing.pointerId !== null && element.hasPointerCapture(editing.pointerId)) {
+      element.releasePointerCapture(editing.pointerId);
+    }
+    element.removeEventListener('pointerdown', this.onLocationPointerDown);
+    element.removeEventListener('pointermove', this.onLocationPointerMove);
+    element.removeEventListener('pointerup', this.onLocationPointerUp);
+    element.removeEventListener('pointercancel', this.onLocationPointerCancel);
+    window.removeEventListener('keydown', this.onLocationKeyDown);
+    element.style.cursor = editing.cursor;
+    if (this.orbitals) {
+      this.orbitals.enabled = editing.orbitalsEnabled;
+    }
+    if (phase) {
+      this.locationEditListener?.({ instanceId: editing.instance.id, phase, location });
+    }
+  }
+
+  // Arrow functions keep `this` and the same reference for removeEventListener
+  private onLocationPointerDown = (event: PointerEvent) => {
+    const editing = this.locationEditing;
+    // Only the main button (left mouse, touch, pen), and one pointer at a time
+    if (!editing || event.button !== 0 || editing.pointerId !== null) {
+      return;
+    }
+    event.preventDefault();
+    editing.pointerId = event.pointerId;
+    // Keeps receiving moves and the release even outside the canvas
+    editing.element.setPointerCapture(event.pointerId);
+    this.moveLocationEditingTo(event.clientX, event.clientY);
+  };
+
+  private onLocationPointerMove = (event: PointerEvent) => {
+    const editing = this.locationEditing;
+    if (!editing || editing.pointerId !== event.pointerId) {
+      return;
+    }
+    editing.pendingMove = { x: event.clientX, y: event.clientY };
+    if (editing.frame === null) {
+      editing.frame = requestAnimationFrame(() => {
+        editing.frame = null;
+        const move = editing.pendingMove;
+        editing.pendingMove = null;
+        if (move && this.locationEditing === editing) {
+          this.moveLocationEditingTo(move.x, move.y);
+        }
+      });
+    }
+  };
+
+  private onLocationPointerUp = (event: PointerEvent) => {
+    const editing = this.locationEditing;
+    if (!editing || editing.pointerId !== event.pointerId) {
+      return;
+    }
+    this.moveLocationEditingTo(event.clientX, event.clientY);
+    this.finishLocationEditing('end', editing.last);
+  };
+
+  // The browser took the pointer (e.g. a touch became a scroll): nothing is applied
+  private onLocationPointerCancel = (event: PointerEvent) => {
+    if (this.locationEditing?.pointerId === event.pointerId) {
+      this.cancelLocationEditing();
+    }
+  };
+
+  private onLocationKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.cancelLocationEditing();
+    }
+  };
+
+  // Places the instance at the point under the mouse; a ray to the sky is ignored
+  private moveLocationEditingTo(clientX: number, clientY: number): void {
+    const editing = this.locationEditing;
+    if (!editing) {
+      return;
+    }
+    const location = this.locationFromScreen(clientX, clientY, editing.instance.id);
+    if (!location) {
+      return;
+    }
+    editing.last = location;
+    editing.instance = { ...editing.instance, location };
+    this.previewMeshInstanceTransform(editing.instance);
+    this.locationEditListener?.({ instanceId: editing.instance.id, phase: 'move', location });
+  }
+
+  /**
+   * Casts a ray from the camera through the screen point and returns the first terrain hit.
+   * Without a terrain hit it uses an infinite terrain at height 0, and null when the ray
+   * misses that too (pointing above the horizon).
+   * @param ignoreName the model being moved is never a target, even if it is terrain
+   */
+  private locationFromScreen(clientX: number, clientY: number, ignoreName: string): Point3D | null {
+    const camera = this.camera;
+    const element = this.renderer?.domElement;
+    if (!camera || !element) {
+      return null;
+    }
+    const rect = element.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) {
+      return null;
+    }
+    // Normalized device coordinates: -1..1, y up
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    this.locationRaycaster.setFromCamera(ndc, camera);
+    const targets = this.terrainMeshes.filter((terrain) => terrain.name !== ignoreName);
+    const hit = this.locationRaycaster
+      .intersectObjects(targets, true)
+      .find((candidate) => (candidate.object as THREE.Mesh).isMesh);
+    const point =
+      hit?.point ??
+      this.locationRaycaster.ray.intersectPlane(this.groundPlane, new THREE.Vector3());
+    return point ? { x: point.x, y: point.y, z: point.z } : null;
   }
 
   async initializeScenario(scene: GameScenario) {

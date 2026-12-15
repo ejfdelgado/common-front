@@ -165,6 +165,8 @@ export type AvatarEvent =
   | 'SAVE_APPLY_SCENARIO' | 'VOICE_COMMAND' | 'STAND2MATRIX'
   // edit mode: object picked with a mouse click, data: { name: string | null }
   | 'EDIT_PICK'
+  // edit mode: mesh instance placed with the mouse, data: MeshInstanceLocationEditEvent
+  | 'EDIT_LOCATION'
   // google map
   | 'MAP_GESTURE'
   // Leader board

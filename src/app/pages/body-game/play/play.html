@@ -7,7 +7,8 @@
                 <app-mesh-scene-editor class="mesh_editor" [mode]="trackerComponent.mode"
                 [scenarioId]="trackerComponent.selectedItems.scenario"
                 (save)="saveAndApplyMeshesAndInstances($event)"
-                (instanceTransform)="trackerComponent.previewMeshInstance($event)"></app-mesh-scene-editor>
+                (instanceTransform)="trackerComponent.previewMeshInstance($event)"
+                (locationEditing)="onLocationEditing($event)"></app-mesh-scene-editor>
             }
         </div>
         @if (trackerComponent && trackerComponent.started !== 'edit') {

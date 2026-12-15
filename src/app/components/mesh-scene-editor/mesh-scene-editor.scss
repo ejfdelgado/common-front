@@ -103,6 +103,34 @@ mat-tab-group {
   font-weight: bold;
 }
 
+.location_row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+// Small icon button beside the location label
+.location_button {
+  --mat-icon-button-state-layer-size: 28px;
+  width: 28px;
+  height: 28px;
+  padding: 2px;
+  opacity: 1;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  // Location editing in progress for this instance
+  &.location_editing {
+    color: white;
+    background-color: rgb(0, 120, 215);
+  }
+}
+
 // Highlight of the last selected mesh or mesh instance
 .item_card.last_selected {
   background-color: rgb(235, 250, 255);

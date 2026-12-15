@@ -127,7 +127,10 @@
             "label": "Escala (log10)"
           },
           "location": {
-            "label": "Ubicación"
+            "label": "Ubicación",
+            "edit": {
+              "tooltip": "Ubicarla en la vista 3D: haz clic o arrastra sobre el terreno y suelta (Esc cancela)"
+            }
           }
         },
         "buttons": {

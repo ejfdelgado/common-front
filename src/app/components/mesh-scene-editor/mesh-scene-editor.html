@@ -170,12 +170,19 @@
                             formControlName="scale" [config]="scaleSliderConfig"
                             (ngModelChange)="meshInstanceScaleEvent(toMeshInstanceWithRef(instanceGroup), $event)"></app-slider>
 
-                        <!-- Read only: only displayed -->
+                        <!-- Not typed: set by placing the instance in the 3D view -->
                         <div class="read_only_values">
                             @let location = instanceGroup.get('location')?.value;
-                            <div>
+                            <div class="location_row">
                                 <span class="read_only_label">{{ "mesh_scene_editor.tabs.instances.instance.location.label" |
                                     translate : "general" | async }}:</span>
+                                <button mat-icon-button type="button" class="location_button"
+                                    [class.location_editing]="isLocationEditing(instanceGroup)"
+                                    [disabled]="!!locationEditingMeshInstance && !isLocationEditing(instanceGroup)"
+                                    [matTooltip]="('mesh_scene_editor.tabs.instances.instance.location.edit.tooltip' | translate : 'general' | async) ?? ''"
+                                    (click)="startLocationEditing(instanceIndex)">
+                                    <mat-icon>my_location</mat-icon>
+                                </button>
                                 x: {{ location?.x | number : '1.0-3' }}, y: {{ location?.y | number : '1.0-3' }}, z: {{
                                 location?.z | number : '1.0-3' }}
                             </div>

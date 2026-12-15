@@ -30,7 +30,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
-import { GameMesh, GameMeshInstance, GameMode, GameScenario } from '@mytypes/WorldAvatar';
+import {
+  GameMesh,
+  GameMeshInstance,
+  GameMode,
+  GameScenario,
+  MeshInstanceLocationEditEvent,
+} from '@mytypes/WorldAvatar';
 import { ConfirmDialogService } from 'src/app/services/confirm-dialog.service';
 import { OnOffToggleComponent } from 'src/app/components/fields/on-off-toggle/on-off-toggle';
 import { FileFieldComponent } from 'src/app/components/fields/file-field/file-field';
@@ -100,6 +106,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   @Output() save = new EventEmitter<GameMode>();
   // Fired on every rotation/scale slider change, for a live (unsaved) preview in the 3D scene
   @Output() instanceTransform = new EventEmitter<GameMeshInstance>();
+  // Asks the 3D view to place this instance with the mouse (orbit controls off), or null to stop
+  @Output() locationEditing = new EventEmitter<GameMeshInstance | null>();
   draftMode: GameMode | null = null;
   draftScenario: GameScenario | null = null;
   selectedTabIndex = 0;
@@ -151,6 +159,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopLocationEditing();
     this.lastSelectedSub?.unsubscribe();
     this.lastSelectedMeshSub?.unsubscribe();
     this.releaseAllSnapshots();
@@ -158,6 +167,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
 
   // Discards any unsaved edit and starts again from a fresh copy of the live mode
   resetDraft(): void {
+    // The instance being placed belongs to the form about to be replaced
+    this.stopLocationEditing();
     this.releaseAllSnapshots();
     this.meshFileConfigs.clear();
     this.draftMode = this.mode ? structuredClone(this.mode) : null;
@@ -703,6 +714,54 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       instance.ref = { ...savedMesh, ...meshValue } as GameMesh;
     }
     return instance;
+  }
+
+  // Enters location editing for this instance: it becomes the selected one and the 3D view takes the mouse
+  startLocationEditing(instanceIndex: number): void {
+    if (this.locationEditingMeshInstance) {
+      return;
+    }
+    this.selectInstance(instanceIndex);
+    if (!this.lastSelected) {
+      return;
+    }
+    this.locationEditingMeshInstance = { ...this.lastSelected };
+    this.locationEditing.emit({ ...this.locationEditingMeshInstance });
+  }
+
+  // Leaves location editing from the editor side (the 3D view is told to stop without moving it)
+  stopLocationEditing(): void {
+    if (!this.locationEditingMeshInstance) {
+      return;
+    }
+    this.locationEditingMeshInstance = null;
+    this.locationEditing.emit(null);
+  }
+
+  isLocationEditing(instanceGroup: AbstractControl): boolean {
+    return this.locationEditingMeshInstance?.id === instanceGroup.get('id')?.value;
+  }
+
+  /**
+   * Location from the 3D view: every move updates the form, and end / cancel leave the mode.
+   * On cancel the location is the original one, so the form goes back to it.
+   */
+  onLocationEditEvent(event: MeshInstanceLocationEditEvent): void {
+    const editing = this.locationEditingMeshInstance;
+    if (!editing || editing.id !== event.instanceId) {
+      return;
+    }
+    const group = this.instances.controls.find((control) => control.get('id')?.value === editing.id);
+    const location = group?.get('location');
+    if (location && event.location) {
+      location.setValue({ x: event.location.x, y: event.location.y, z: event.location.z });
+      location.markAsDirty();
+    }
+    if (event.phase !== 'move') {
+      this.locationEditingMeshInstance = null;
+    }
+    // The events come from canvas listeners, outside Angular: refresh the view explicitly
+    this.cdr.detectChanges();
   }
 
   meshInstanceRotationEvent(instance: GameMeshInstance, rotation: number) {

@@ -152,6 +152,18 @@ export interface GameMeshInstance {
   scale: number;
 }
 
+/**
+ * Location editing of a mesh instance with the mouse in the 3D view.
+ * - move: pointer down or drag, location is the new point
+ * - end: pointer released, location is the final point (null when no valid point was found)
+ * - cancel: Escape, location is the original one
+ */
+export interface MeshInstanceLocationEditEvent {
+  instanceId: string;
+  phase: 'move' | 'end' | 'cancel';
+  location: Point3D | null;
+}
+
 export interface GameStep {
   label: string;
   options: GameStepOption[];

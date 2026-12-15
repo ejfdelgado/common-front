@@ -32,7 +32,12 @@ import { ConfigService } from '@services/config.service';
 import { ConfigurableGame } from 'src/app/avatar/ConfigurableGame';
 import { FileService } from 'src/app/services/file.srv';
 import { getAssistanteIframeSrc, getClientRef } from '../../alterego/common';
-import { ANALYTICS_ID, ASISTANT_ID } from 'src/types/WorldAvatar';
+import {
+  ANALYTICS_ID,
+  ASISTANT_ID,
+  GameMeshInstance,
+  MeshInstanceLocationEditEvent,
+} from 'src/types/WorldAvatar';
 import { AnalyticsService } from 'src/app/services/analytics.service';
 import { LeaderBoardService } from 'src/app/services/leaderboard.service';
 import { getRoomData } from 'src/app/avatar/utils/AvatarUtilities';
@@ -392,10 +397,31 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
     }
   }
 
+  override onEditLocation(event: MeshInstanceLocationEditEvent): void {
+    this.meshSceneEditor?.onLocationEditEvent(event);
+  }
+
+  // From the editor: an instance to place with the mouse, or null to stop placing it
+  onLocationEditing(instance: GameMeshInstance | null): void {
+    if (!instance) {
+      this.trackerComponent.cancelMeshInstanceLocationEditing();
+      return;
+    }
+    if (!this.trackerComponent.startMeshInstanceLocationEditing(instance)) {
+      // No 3D view to place it in: let the editor leave the mode
+      this.meshSceneEditor?.onLocationEditEvent({
+        instanceId: instance.id,
+        phase: 'cancel',
+        location: null,
+      });
+    }
+  }
+
   editWorldMeshes(val: boolean) {
     if (val) {
       this.trackerComponent.setStartedState('edit');
     } else {
+      this.trackerComponent.cancelMeshInstanceLocationEditing();
       this.trackerComponent.setStartedState('stop');
       // Leaving the editor discards unsaved previews (rotation / scale sliders)
       this.trackerComponent.restoreScenarioMeshes();

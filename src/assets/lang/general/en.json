@@ -127,7 +127,10 @@
             "label": "Scale (log10)"
           },
           "location": {
-            "label": "Location"
+            "label": "Location",
+            "edit": {
+              "tooltip": "Place it in the 3D view: click or drag over the terrain and release (Esc cancels)"
+            }
           }
         },
         "buttons": {

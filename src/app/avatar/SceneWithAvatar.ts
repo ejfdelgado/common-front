@@ -157,10 +157,15 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     this.editPickDown = null;
   }
 
+  // True while another edit interaction owns the mouse (e.g. placing a mesh instance)
+  protected isEditPickBlocked(): boolean {
+    return false;
+  }
+
   // Arrow functions keep `this` and the same reference for removeEventListener
   private onEditPointerDown = (event: PointerEvent) => {
     // Only the main button (left mouse, touch, pen)
-    if (event.button !== 0) {
+    if (event.button !== 0 || this.isEditPickBlocked()) {
       this.editPickDown = null;
       return;
     }

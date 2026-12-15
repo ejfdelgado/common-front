@@ -139,6 +139,10 @@ export class AvatarContainer
     this.scene.editPickListener = (pick) => {
       this.events.emit({ name: 'EDIT_PICK', data: { name: pick ? pick.root.name : null } });
     };
+    // Location editing of a mesh instance (move / end / cancel) goes up the same way
+    this.scene.locationEditListener = (event) => {
+      this.events.emit({ name: 'EDIT_LOCATION', data: event });
+    };
     // The renderer exists only after initialize, and the pick listeners need its canvas
     this.scene.useEditInteraction(this._editInteraction);
     this.sceneCreated.resolve();

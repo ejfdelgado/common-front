@@ -15,6 +15,7 @@ import {
   AvatarStoredDataType,
   GameMode,
   GameScenario,
+  MeshInstanceLocationEditEvent,
   WorldAvatar,
   WorldAvatarEdit,
 } from 'src/types/WorldAvatar';
@@ -338,9 +339,14 @@ export abstract class ConfigurableGame extends AuthenticatedComponent {
       this.saveAndApplyScenario(scenario);
     } else if (event.name == 'EDIT_PICK') {
       this.onEditPick(event.data?.name ?? null);
+    } else if (event.name == 'EDIT_LOCATION') {
+      this.onEditLocation(event.data);
     }
   }
 
   // Name of the object clicked in the scene while editing (null when nothing was hit)
   onEditPick(name: string | null): void {}
+
+  // A mesh instance being placed with the mouse moved, was released or was cancelled
+  onEditLocation(event: MeshInstanceLocationEditEvent): void {}
 }
