@@ -28,7 +28,7 @@ import { loadAnimationFromBucket, loadNextChunkIfNeeded } from './utils/Animatio
 import { EventEmitter } from '@angular/core';
 import { MESH_OPTIONS, MESH_OPTIONS_DEFAULT } from 'src/types/WorldAvatarLibrary';
 
-const CLOSENESS_DISTANCE = 10;
+const CLOSENESS_DISTANCE = 30;
 const REFRESH_AVATAR_DISTANCE = 0.1*CLOSENESS_DISTANCE;
 
 interface TerrainTriangle {
