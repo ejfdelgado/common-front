@@ -77,7 +77,7 @@
             "label": "Is terrain"
           },
           "paint": {
-            "label": "Paint in the 3D view (each click adds an instance, Esc stops)"
+            "label": "Paint in the 3D view (each click adds an instance, Enter or Esc stops)"
           },
           "url": {
             "label": "3d Model"
@@ -132,7 +132,7 @@
           "location": {
             "label": "Location",
             "edit": {
-              "tooltip": "Place it in the 3D view: click or drag over the terrain and release. Wheel rotates, Shift + wheel scales (Esc cancels)"
+              "tooltip": "Place it in the 3D view: click or drag over the terrain and release, or press Enter. Wheel rotates, Shift + wheel scales (Esc cancels)"
             }
           }
         },

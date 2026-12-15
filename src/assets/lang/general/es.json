@@ -77,7 +77,7 @@
             "label": "Es terreno"
           },
           "paint": {
-            "label": "Pintar en la vista 3D (cada clic agrega una instancia, Esc termina)"
+            "label": "Pintar en la vista 3D (cada clic agrega una instancia, Enter o Esc termina)"
           },
           "url": {
             "label": "Modelo 3d"
@@ -132,7 +132,7 @@
           "location": {
             "label": "Ubicación",
             "edit": {
-              "tooltip": "Ubicarla en la vista 3D: haz clic o arrastra sobre el terreno y suelta. La rueda la rota, Shift + rueda la escala (Esc cancela)"
+              "tooltip": "Ubicarla en la vista 3D: haz clic o arrastra sobre el terreno y suelta, o presiona Enter. La rueda la rota, Shift + rueda la escala (Esc cancela)"
             }
           }
         },

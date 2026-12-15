@@ -885,6 +885,47 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   }
 
   /**
+   * Removes a mesh instance from the view right away (e.g. deleted in the editor, not saved yet):
+   * its model is unloaded and it stops colliding. Queued with the refreshes, so one still
+   * loading can not add it back; the next refreshes no longer have it either.
+   */
+  removeLoadedMeshInstance(instanceId: string): Promise<void> {
+    const run = this.refreshQueue
+      .catch(() => {})
+      .then(() => {
+        const model = this.previousLoadedMeshes.find((loaded) => loaded.name === instanceId);
+        if (model) {
+          this.previousLoadedMeshes = this.previousLoadedMeshes.filter((loaded) => loaded !== model);
+          if (this.outlinePass) {
+            this.outlinePass.selectedObjects = this.outlinePass.selectedObjects.filter(
+              (selected) => selected !== model,
+            );
+          }
+          this.remove(model);
+          this.disposeObject3D(model);
+          const terrainIndex = this.terrainMeshes.indexOf(model);
+          if (terrainIndex >= 0) {
+            this.terrainMeshes.splice(terrainIndex, 1);
+            this.indexTerrain();
+          }
+        }
+        this.avatarColliders = this.avatarColliders.filter(
+          (collider) => collider.instanceId !== instanceId,
+        );
+        // A copy: lastRefreshScenario may be the live scenario, which must not change
+        const scenario = this.lastRefreshScenario;
+        if (scenario?.mesheInstances?.some((instance) => instance.id === instanceId)) {
+          this.lastRefreshScenario = {
+            ...scenario,
+            mesheInstances: scenario.mesheInstances.filter((instance) => instance.id !== instanceId),
+          };
+        }
+      });
+    this.refreshQueue = run;
+    return run;
+  }
+
+  /**
    * Keeps the mesh instances whose world box (min / max) is within distance of the location:
    * the distance is from the point to the nearest point of the box (0 when inside it), so a big
    * mesh is kept when any part of it is close, not only its center.
@@ -1280,8 +1321,10 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     }
   };
 
+  // Escape or Enter stop painting; the instances already painted stay
   private onPaintKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' || event.key === 'Enter') {
+      // Also keeps Enter from clicking a focused button or submitting a form
       event.preventDefault();
       this.stopMeshPaint();
     }
@@ -1500,12 +1543,35 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     }
   };
 
+  // Escape undoes the changes, Enter applies them (like releasing the button)
   private onLocationKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.preventDefault();
       this.cancelLocationEditing();
+    } else if (event.key === 'Enter') {
+      // Also keeps Enter from clicking the focused location button again or submitting a form
+      event.preventDefault();
+      this.applyLocationEditing();
     }
   };
+
+  // Ends location editing keeping the current location, rotation and scale
+  private applyLocationEditing(): void {
+    const editing = this.locationEditing;
+    if (!editing) {
+      return;
+    }
+    // A drag move still waiting for its animation frame is the latest position: apply it first
+    const pending = editing.pendingMove;
+    if (pending) {
+      editing.pendingMove = null;
+      this.moveLocationEditingTo(pending.x, pending.y);
+    }
+    this.finishLocationEditing('end', editing.last, {
+      rotation: editing.instance.rotation,
+      scale: editing.instance.scale,
+    });
+  }
 
   // Places the instance at the point under the mouse; a ray to the sky is ignored
   private moveLocationEditingTo(clientX: number, clientY: number): void {

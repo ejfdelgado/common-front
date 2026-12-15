@@ -124,6 +124,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   }>();
   // Asks the 3D view to paint with this mesh (every click adds an instance), or null to stop
   @Output() meshPaint = new EventEmitter<GameMesh | null>();
+  // Fired with the id of an instance deleted (after confirmation), to remove it from the 3D view
+  @Output() instanceRemoved = new EventEmitter<string>();
   draftMode: GameMode | null = null;
   draftScenario: GameScenario | null = null;
   selectedTabIndex = 0;
@@ -740,12 +742,19 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     if (!confirm) {
       return;
     }
-    if (this.lastSelected?.id === this.instances.at(instanceIndex).get('id')?.value) {
+    const instanceId: string = this.instances.at(instanceIndex).get('id')?.value;
+    // Placing it with the mouse makes no sense any more
+    if (this.locationEditingMeshInstance?.id === instanceId) {
+      this.stopLocationEditing();
+    }
+    if (this.lastSelected?.id === instanceId) {
       this.lastSelectedSub?.unsubscribe();
       this.lastSelectedSub = null;
       this.lastSelected = null;
     }
     this.instances.removeAt(instanceIndex);
+    // Gone from the 3D view now too (it is only saved with the next save)
+    this.instanceRemoved.emit(instanceId);
     this.cdr.detectChanges();
   }
 

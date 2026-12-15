@@ -690,6 +690,11 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
   }
 
   // Live preview while editing: moves only this instance's loaded model, nothing is saved
+  // Edit mode: an instance deleted in the editor disappears from the 3D view right away (unsaved)
+  public async removeMeshInstanceFromScene(instanceId: string) {
+    await this.getAvatarContainer()?.scene?.removeLoadedMeshInstance(instanceId);
+  }
+
   public previewMeshInstance(instance: GameMeshInstance) {
     this.getAvatarContainer()?.scene?.previewMeshInstanceTransform(instance);
   }
