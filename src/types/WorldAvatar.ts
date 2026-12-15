@@ -210,9 +210,21 @@ export function computeMeshInstanceBounds(
  */
 export interface MeshInstanceLocationEditEvent {
   instanceId: string;
-  phase: 'move' | 'end' | 'cancel';
+  // transform: the mouse wheel changed rotation / scale (location stays null)
+  phase: 'move' | 'transform' | 'end' | 'cancel';
   location: Point3D | null;
+  // transform: the new values; cancel: the original ones
+  rotation?: number;
+  scale?: number;
 }
+
+// Editing limits of a mesh instance, shared by the editor sliders and the 3D view wheel
+// Rotation around the up axis, in degrees, kept in [0, 360)
+export const MESH_INSTANCE_ROTATION_STEP = 1;
+// Scale exponent: the real scale is 10^scale
+export const MESH_INSTANCE_SCALE_MIN = -1;
+export const MESH_INSTANCE_SCALE_MAX = 1;
+export const MESH_INSTANCE_SCALE_STEP = 0.01;
 
 /**
  * Paint mode in the 3D view: every click adds an instance of the mesh.

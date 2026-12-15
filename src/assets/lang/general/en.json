@@ -132,7 +132,7 @@
           "location": {
             "label": "Location",
             "edit": {
-              "tooltip": "Place it in the 3D view: click or drag over the terrain and release (Esc cancels)"
+              "tooltip": "Place it in the 3D view: click or drag over the terrain and release. Wheel rotates, Shift + wheel scales (Esc cancels)"
             }
           }
         },

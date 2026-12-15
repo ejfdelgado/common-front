@@ -35,6 +35,10 @@ import {
   GameMeshInstance,
   GameMode,
   GameScenario,
+  MESH_INSTANCE_ROTATION_STEP,
+  MESH_INSTANCE_SCALE_MAX,
+  MESH_INSTANCE_SCALE_MIN,
+  MESH_INSTANCE_SCALE_STEP,
   MeshInstanceLocationEditEvent,
   MeshPaintEvent,
   computeMeshInstanceBounds,
@@ -130,9 +134,17 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   @ViewChild('meshesScroll') meshesScroll?: ElementRef<HTMLElement>;
   @ViewChild('instancesScroll') instancesScroll?: ElementRef<HTMLElement>;
   // Rotation around the vertical axis, in degrees
-  readonly rotationSliderConfig: SliderDetailDataType = { min: 0, max: 360, step: 1 };
+  readonly rotationSliderConfig: SliderDetailDataType = {
+    min: 0,
+    max: 360,
+    step: MESH_INSTANCE_ROTATION_STEP,
+  };
   // Exponent of the scale: the real scale is Math.pow(10, value)
-  readonly scaleSliderConfig: SliderDetailDataType = { min: -1, max: 1, step: 0.01 };
+  readonly scaleSliderConfig: SliderDetailDataType = {
+    min: MESH_INSTANCE_SCALE_MIN,
+    max: MESH_INSTANCE_SCALE_MAX,
+    step: MESH_INSTANCE_SCALE_STEP,
+  };
   @ViewChildren(FileFieldComponent) fileFields!: QueryList<FileFieldComponent>;
   // One file config per mesh id, so postProcess knows which mesh the picked file belongs to
   private meshFileConfigs = new Map<string, FileDetailDataType>();
@@ -945,7 +957,18 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       location.setValue({ x: event.location.x, y: event.location.y, z: event.location.z });
       location.markAsDirty();
     }
-    if (event.phase !== 'move') {
+    // Mouse wheel (transform), or the original values back (cancel)
+    const rotation = group?.get('rotation');
+    if (rotation && typeof event.rotation == 'number') {
+      rotation.setValue(event.rotation);
+      rotation.markAsDirty();
+    }
+    const scale = group?.get('scale');
+    if (scale && typeof event.scale == 'number') {
+      scale.setValue(event.scale);
+      scale.markAsDirty();
+    }
+    if (event.phase === 'end' || event.phase === 'cancel') {
       this.locationEditingMeshInstance = null;
     }
     // The events come from canvas listeners, outside Angular: refresh the view explicitly

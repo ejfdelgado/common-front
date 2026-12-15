@@ -23,6 +23,10 @@ import {
   GameMeshInstance,
   GameMode,
   GameScenario,
+  MESH_INSTANCE_ROTATION_STEP,
+  MESH_INSTANCE_SCALE_MAX,
+  MESH_INSTANCE_SCALE_MIN,
+  MESH_INSTANCE_SCALE_STEP,
   MeshInstanceLocationEditEvent,
   MeshPaintEvent,
   computeMeshInstanceBounds,
@@ -120,6 +124,11 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     frame: number | null;
     orbitalsEnabled: boolean;
     cursor: string;
+    // Restored by Escape, like the location
+    originalRotation: number;
+    originalScale: number;
+    // Wheel movement not turned into whole ticks yet (in notches)
+    wheelRemainder: number;
   } | null = null;
   private locationRaycaster = new THREE.Raycaster();
   // Infinite terrain at height 0, used when the ray hits no terrain
@@ -1297,8 +1306,15 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       return false;
     }
     const original = instance.location ?? { x: 0, y: 0, z: 0 };
+    const originalRotation = typeof instance.rotation == 'number' ? instance.rotation : 0;
+    const originalScale = typeof instance.scale == 'number' ? instance.scale : 0;
     this.locationEditing = {
-      instance: { ...instance, location: { ...original } },
+      instance: {
+        ...instance,
+        location: { ...original },
+        rotation: originalRotation,
+        scale: originalScale,
+      },
       original: { ...original },
       last: null,
       element,
@@ -1307,6 +1323,9 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       frame: null,
       orbitalsEnabled: this.orbitals?.enabled ?? false,
       cursor: element.style.cursor,
+      originalRotation,
+      originalScale,
+      wheelRemainder: 0,
     };
     if (this.orbitals) {
       this.orbitals.enabled = false;
@@ -1316,6 +1335,8 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     element.addEventListener('pointermove', this.onLocationPointerMove);
     element.addEventListener('pointerup', this.onLocationPointerUp);
     element.addEventListener('pointercancel', this.onLocationPointerCancel);
+    // Not passive: preventDefault keeps the page from scrolling
+    element.addEventListener('wheel', this.onLocationWheel, { passive: false });
     window.addEventListener('keydown', this.onLocationKeyDown);
     return true;
   }
@@ -1329,12 +1350,25 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     if (!editing) {
       return;
     }
-    this.previewMeshInstanceTransform({ ...editing.instance, location: editing.original });
-    this.finishLocationEditing(notify ? 'cancel' : null, editing.original);
+    // Location, rotation and scale all go back to what they were
+    this.previewMeshInstanceTransform({
+      ...editing.instance,
+      location: editing.original,
+      rotation: editing.originalRotation,
+      scale: editing.originalScale,
+    });
+    this.finishLocationEditing(notify ? 'cancel' : null, editing.original, {
+      rotation: editing.originalRotation,
+      scale: editing.originalScale,
+    });
   }
 
   // Removes listeners, gives the mouse back to the orbit controls and notifies how it ended
-  private finishLocationEditing(phase: 'end' | 'cancel' | null, location: Point3D | null): void {
+  private finishLocationEditing(
+    phase: 'end' | 'cancel' | null,
+    location: Point3D | null,
+    transform: { rotation?: number; scale?: number } = {},
+  ): void {
     const editing = this.locationEditing;
     if (!editing) {
       return;
@@ -1351,15 +1385,72 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     element.removeEventListener('pointermove', this.onLocationPointerMove);
     element.removeEventListener('pointerup', this.onLocationPointerUp);
     element.removeEventListener('pointercancel', this.onLocationPointerCancel);
+    element.removeEventListener('wheel', this.onLocationWheel);
     window.removeEventListener('keydown', this.onLocationKeyDown);
     element.style.cursor = editing.cursor;
     if (this.orbitals) {
       this.orbitals.enabled = editing.orbitalsEnabled;
     }
     if (phase) {
-      this.locationEditListener?.({ instanceId: editing.instance.id, phase, location });
+      this.locationEditListener?.({
+        instanceId: editing.instance.id,
+        phase,
+        location,
+        ...transform,
+      });
     }
   }
+
+  /**
+   * Wheel while editing the location: every notch turns the instance one rotation step (degrees),
+   * or with Shift changes its scale one step. Wheel up turns counterclockwise seen from above /
+   * makes it bigger. Trackpads send many small events: they add up to whole notches.
+   */
+  private onLocationWheel = (event: WheelEvent) => {
+    const editing = this.locationEditing;
+    if (!editing) {
+      return;
+    }
+    event.preventDefault();
+    // With Shift some browsers scroll sideways: then the movement comes in deltaX
+    const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX;
+    // In notches: a mouse notch is ~100 px or 3 lines
+    const PIXELS_PER_NOTCH = 100;
+    const LINES_PER_NOTCH = 3;
+    const notches =
+      event.deltaMode === WheelEvent.DOM_DELTA_PIXEL
+        ? delta / PIXELS_PER_NOTCH
+        : event.deltaMode === WheelEvent.DOM_DELTA_LINE
+          ? delta / LINES_PER_NOTCH
+          : delta;
+    // Wheel down is a positive delta: up must increase
+    editing.wheelRemainder -= notches;
+    const ticks = Math.trunc(editing.wheelRemainder);
+    if (ticks === 0) {
+      return;
+    }
+    editing.wheelRemainder -= ticks;
+    const instance = editing.instance;
+    if (event.shiftKey) {
+      const scale = Math.min(
+        MESH_INSTANCE_SCALE_MAX,
+        Math.max(MESH_INSTANCE_SCALE_MIN, instance.scale + ticks * MESH_INSTANCE_SCALE_STEP),
+      );
+      // Steps of 0.01 add rounding errors: keep 2 decimals like the slider
+      editing.instance = { ...instance, scale: Math.round(scale * 100) / 100 };
+    } else {
+      const rotation = instance.rotation + ticks * MESH_INSTANCE_ROTATION_STEP;
+      editing.instance = { ...instance, rotation: ((rotation % 360) + 360) % 360 };
+    }
+    this.previewMeshInstanceTransform(editing.instance);
+    this.locationEditListener?.({
+      instanceId: editing.instance.id,
+      phase: 'transform',
+      location: null,
+      rotation: editing.instance.rotation,
+      scale: editing.instance.scale,
+    });
+  };
 
   // Arrow functions keep `this` and the same reference for removeEventListener
   private onLocationPointerDown = (event: PointerEvent) => {
