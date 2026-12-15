@@ -133,6 +133,7 @@ export abstract class ComponentWithAvatar
         'MAP_GESTURE',
         'EDIT_PICK',
         'EDIT_LOCATION',
+        'EDIT_PAINT',
       ];
       if (SCALED_EVENTS.indexOf(event.name) >= 0) {
         //Next mode logic

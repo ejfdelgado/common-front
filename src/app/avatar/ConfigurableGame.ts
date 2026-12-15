@@ -16,6 +16,7 @@ import {
   GameMode,
   GameScenario,
   MeshInstanceLocationEditEvent,
+  MeshPaintEvent,
   WorldAvatar,
   WorldAvatarEdit,
 } from 'src/types/WorldAvatar';
@@ -341,6 +342,8 @@ export abstract class ConfigurableGame extends AuthenticatedComponent {
       this.onEditPick(event.data?.name ?? null);
     } else if (event.name == 'EDIT_LOCATION') {
       this.onEditLocation(event.data);
+    } else if (event.name == 'EDIT_PAINT') {
+      this.onEditPaint(event.data);
     }
   }
 
@@ -349,4 +352,7 @@ export abstract class ConfigurableGame extends AuthenticatedComponent {
 
   // A mesh instance being placed with the mouse moved, was released or was cancelled
   onEditLocation(event: MeshInstanceLocationEditEvent): void {}
+
+  // Paint mode: a click asks for a new instance at a location, or the mode was cancelled
+  onEditPaint(event: MeshPaintEvent): void {}
 }

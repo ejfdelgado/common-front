@@ -214,6 +214,17 @@ export interface MeshInstanceLocationEditEvent {
   location: Point3D | null;
 }
 
+/**
+ * Paint mode in the 3D view: every click adds an instance of the mesh.
+ * - paint: a click hit the terrain (or the y=0 plane) at location
+ * - cancel: Escape (or another edit interaction) ended the paint mode, location is null
+ */
+export interface MeshPaintEvent {
+  meshId: string;
+  phase: 'paint' | 'cancel';
+  location: Point3D | null;
+}
+
 export interface GameStep {
   label: string;
   options: GameStepOption[];

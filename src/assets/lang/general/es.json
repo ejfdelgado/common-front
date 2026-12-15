@@ -76,6 +76,9 @@
           "isTerrain": {
             "label": "Es terreno"
           },
+          "paint": {
+            "label": "Pintar en la vista 3D (cada clic agrega una instancia, Esc termina)"
+          },
           "url": {
             "label": "Modelo 3d"
           },

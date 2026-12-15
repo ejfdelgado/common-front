@@ -143,6 +143,10 @@ export class AvatarContainer
     this.scene.locationEditListener = (event) => {
       this.events.emit({ name: 'EDIT_LOCATION', data: event });
     };
+    // Paint mode clicks (add an instance) and its cancel go up the same way
+    this.scene.meshPaintListener = (event) => {
+      this.events.emit({ name: 'EDIT_PAINT', data: event });
+    };
     // The renderer exists only after initialize, and the pick listeners need its canvas
     this.scene.useEditInteraction(this._editInteraction);
     this.sceneCreated.resolve();

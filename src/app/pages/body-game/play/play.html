@@ -9,7 +9,8 @@
                 (save)="saveAndApplyMeshesAndInstances($event)"
                 (instanceTransform)="trackerComponent.previewMeshInstance($event)"
                 (locationEditing)="onLocationEditing($event)"
-                (instanceFocus)="onInstanceFocus($event)"></app-mesh-scene-editor>
+                (instanceFocus)="onInstanceFocus($event)"
+                (meshPaint)="onMeshPaint($event)"></app-mesh-scene-editor>
             }
         </div>
         @if (trackerComponent && trackerComponent.started !== 'edit') {

@@ -167,6 +167,8 @@ export type AvatarEvent =
   | 'EDIT_PICK'
   // edit mode: mesh instance placed with the mouse, data: MeshInstanceLocationEditEvent
   | 'EDIT_LOCATION'
+  // edit mode: paint mode click or cancel, data: MeshPaintEvent
+  | 'EDIT_PAINT'
   // google map
   | 'MAP_GESTURE'
   // Leader board

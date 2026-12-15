@@ -699,17 +699,32 @@ export abstract class ComponentBodyTracker extends CommonSpeech {
    * frames it with the camera.
    * @param draftInstances the editor's instances (unsaved changes included), so the refresh keeps
    * the previews instead of going back to the saved values
+   * @param fitCamera false to load it without moving the camera (e.g. while painting)
    */
-  public async focusMeshInstance(instance: GameMeshInstance, draftInstances: GameMeshInstance[]) {
+  public async focusMeshInstance(
+    instance: GameMeshInstance,
+    draftInstances: GameMeshInstance[],
+    fitCamera: boolean = true,
+  ) {
     const scene = this.getAvatarContainer()?.scene;
     if (!scene || !this.scenario) {
       return;
     }
     scene.setFakeAvatarLocation(instance.location ?? null);
     await scene.refreshLoadedMeshes({ ...this.scenario, mesheInstances: draftInstances });
-    if (instance.min && instance.max) {
+    if (fitCamera && instance.min && instance.max) {
       scene.fitCameraToBox(instance.min, instance.max);
     }
+  }
+
+  // Paint mode: every click in the 3D view asks for a new instance of this mesh
+  public startMeshPaint(meshId: string): boolean {
+    return this.getAvatarContainer()?.scene?.startMeshPaint(meshId) ?? false;
+  }
+
+  // Leaves paint mode (no event is sent back)
+  public stopMeshPaint() {
+    this.getAvatarContainer()?.scene?.stopMeshPaint(false);
   }
 
   // Leaving edit mode: the meshes are chosen by the real avatar location again

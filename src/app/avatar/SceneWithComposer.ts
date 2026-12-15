@@ -21,6 +21,7 @@ import {
   GameMode,
   GameScenario,
   MeshInstanceLocationEditEvent,
+  MeshPaintEvent,
   computeMeshInstanceBounds,
   resolveMeshUrl,
 } from '@mytypes/WorldAvatar';
@@ -30,6 +31,8 @@ import { MESH_OPTIONS, MESH_OPTIONS_DEFAULT } from 'src/types/WorldAvatarLibrary
 
 const CLOSENESS_DISTANCE = 30;
 const REFRESH_AVATAR_DISTANCE = 0.1*CLOSENESS_DISTANCE;
+// Paint mode: max pointer movement (px) between down and up to count as a click
+const PAINT_MAX_MOVE_PX = 5;
 
 interface TerrainTriangle {
   a: THREE.Vector3;
@@ -65,6 +68,18 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   // Edit mode only: replaces avatarState when choosing which meshes are close enough to load.
   // The avatar itself does not move
   fakeAvatarLocation: AvatarLocationState | null = null;
+
+  // Paint mode: every click adds an instance of meshId where the mouse ray hits the terrain
+  // Set by the container that owns the scene, to be told about every paint click
+  meshPaintListener: ((event: MeshPaintEvent) => void) | null = null;
+  private meshPaint: {
+    meshId: string;
+    element: HTMLElement;
+    // Pointer pressed, to tell a click from a drag (null when no button is down)
+    down: { x: number; y: number; pointerId: number } | null;
+    orbitalsEnabled: boolean;
+    cursor: string;
+  } | null = null;
 
   // Location editing: the mesh instance is placed where the mouse ray hits the terrain
   // Set by the container that owns the scene, to be told about every location change
@@ -865,8 +880,9 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   override useEditInteraction(val: boolean) {
     super.useEditInteraction(val);
     if (!val) {
-      // The fake location only exists in edit mode
+      // The fake location and the paint mode only exist in edit mode
       this.fakeAvatarLocation = null;
+      this.stopMeshPaint(false);
     }
   }
 
@@ -927,8 +943,109 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
   }
 
   protected override isEditPickBlocked(): boolean {
-    return this.locationEditing !== null;
+    return this.locationEditing !== null || this.meshPaint !== null;
   }
+
+  isMeshPainting(): boolean {
+    return this.meshPaint !== null;
+  }
+
+  /**
+   * Enters paint mode with this mesh: orbit controls are disabled and every left click adds an
+   * instance where the mouse ray hits the terrain (or the y=0 plane). It stays on until Escape
+   * or stopMeshPaint. The instance itself is created by whoever listens (the editor).
+   * @returns false when the scene has no canvas yet
+   */
+  startMeshPaint(meshId: string): boolean {
+    this.stopMeshPaint(false);
+    // Only one edit interaction owns the mouse; first, so orbitalsEnabled below is the real one
+    this.cancelLocationEditing();
+    const element = this.renderer?.domElement;
+    if (!element) {
+      return false;
+    }
+    this.meshPaint = {
+      meshId,
+      element,
+      down: null,
+      orbitalsEnabled: this.orbitals?.enabled ?? false,
+      cursor: element.style.cursor,
+    };
+    if (this.orbitals) {
+      this.orbitals.enabled = false;
+    }
+    element.style.cursor = 'crosshair';
+    element.addEventListener('pointerdown', this.onPaintPointerDown);
+    element.addEventListener('pointerup', this.onPaintPointerUp);
+    element.addEventListener('pointercancel', this.onPaintPointerCancel);
+    window.addEventListener('keydown', this.onPaintKeyDown);
+    return true;
+  }
+
+  /**
+   * Leaves paint mode and gives the mouse back to the orbit controls.
+   * @param notify false when the caller already knows (e.g. the editor turned it off)
+   */
+  stopMeshPaint(notify: boolean = true): void {
+    const paint = this.meshPaint;
+    if (!paint) {
+      return;
+    }
+    this.meshPaint = null;
+    const { element } = paint;
+    element.removeEventListener('pointerdown', this.onPaintPointerDown);
+    element.removeEventListener('pointerup', this.onPaintPointerUp);
+    element.removeEventListener('pointercancel', this.onPaintPointerCancel);
+    window.removeEventListener('keydown', this.onPaintKeyDown);
+    element.style.cursor = paint.cursor;
+    if (this.orbitals) {
+      this.orbitals.enabled = paint.orbitalsEnabled;
+    }
+    if (notify) {
+      this.meshPaintListener?.({ meshId: paint.meshId, phase: 'cancel', location: null });
+    }
+  }
+
+  private onPaintPointerDown = (event: PointerEvent) => {
+    const paint = this.meshPaint;
+    // Only the main button (left mouse, touch, pen)
+    if (!paint || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    paint.down = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+  };
+
+  // A click (down and up without moving) paints; a drag paints nothing
+  private onPaintPointerUp = (event: PointerEvent) => {
+    const paint = this.meshPaint;
+    const down = paint?.down;
+    if (!paint || !down || down.pointerId !== event.pointerId) {
+      return;
+    }
+    paint.down = null;
+    if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > PAINT_MAX_MOVE_PX) {
+      return;
+    }
+    const location = this.locationFromScreen(event.clientX, event.clientY);
+    // A click on the sky paints nothing
+    if (location) {
+      this.meshPaintListener?.({ meshId: paint.meshId, phase: 'paint', location });
+    }
+  };
+
+  private onPaintPointerCancel = (event: PointerEvent) => {
+    if (this.meshPaint?.down?.pointerId === event.pointerId) {
+      this.meshPaint.down = null;
+    }
+  };
+
+  private onPaintKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.stopMeshPaint();
+    }
+  };
 
   isLocationEditing(): boolean {
     return this.locationEditing !== null;
@@ -942,6 +1059,8 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
    */
   startLocationEditing(instance: GameMeshInstance): boolean {
     this.cancelLocationEditing(false);
+    // Only one edit interaction owns the mouse; first, so orbitalsEnabled below is the real one
+    this.stopMeshPaint();
     const element = this.renderer?.domElement;
     if (!element) {
       return false;
@@ -1088,7 +1207,11 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
    * misses that too (pointing above the horizon).
    * @param ignoreName the model being moved is never a target, even if it is terrain
    */
-  private locationFromScreen(clientX: number, clientY: number, ignoreName: string): Point3D | null {
+  private locationFromScreen(
+    clientX: number,
+    clientY: number,
+    ignoreName: string | null = null,
+  ): Point3D | null {
     const camera = this.camera;
     const element = this.renderer?.domElement;
     if (!camera || !element) {

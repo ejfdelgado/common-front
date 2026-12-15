@@ -76,6 +76,9 @@
           "isTerrain": {
             "label": "Is terrain"
           },
+          "paint": {
+            "label": "Paint in the 3D view (each click adds an instance, Esc stops)"
+          },
           "url": {
             "label": "3d Model"
           },

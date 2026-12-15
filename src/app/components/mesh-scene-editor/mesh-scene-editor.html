@@ -74,6 +74,14 @@
                         <app-on-off-toggle
                             [label]="'mesh_scene_editor.tabs.meshes.mesh.isTerrain.label' | translate : 'general' | async"
                             [iconName]="'checkbox'" formControlName="isTerrain"></app-on-off-toggle>
+                        <!-- Edit interaction only, never saved. Not offered for terrain (it has no instances)
+                             nor for a mesh not saved yet (the 3D view could not show its instances) -->
+                        @if (!meshGroup.get('isTerrain')?.value && isMeshSaved(meshGroup.get('id')?.value)) {
+                        <app-on-off-toggle
+                            [label]="'mesh_scene_editor.tabs.meshes.mesh.paint.label' | translate : 'general' | async"
+                            [iconName]="'toggle'"
+                            [formControl]="getPaintControl(meshGroup.get('id')?.value)"></app-on-off-toggle>
+                        }
                     </mat-card-content>
                 </mat-card>
                 }

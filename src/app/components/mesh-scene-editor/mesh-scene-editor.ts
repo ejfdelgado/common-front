@@ -36,6 +36,7 @@ import {
   GameMode,
   GameScenario,
   MeshInstanceLocationEditEvent,
+  MeshPaintEvent,
   computeMeshInstanceBounds,
 } from '@mytypes/WorldAvatar';
 import { ConfirmDialogService } from 'src/app/services/confirm-dialog.service';
@@ -111,10 +112,14 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   @Output() locationEditing = new EventEmitter<GameMeshInstance | null>();
   // Fired when an instance gets selected, so the 3D view moves to it. instances are all the
   // instances of the form (unsaved changes included)
+  // fitCamera is false when the camera must stay (e.g. an instance just painted)
   @Output() instanceFocus = new EventEmitter<{
     instance: GameMeshInstance;
     instances: GameMeshInstance[];
+    fitCamera: boolean;
   }>();
+  // Asks the 3D view to paint with this mesh (every click adds an instance), or null to stop
+  @Output() meshPaint = new EventEmitter<GameMesh | null>();
   draftMode: GameMode | null = null;
   draftScenario: GameScenario | null = null;
   selectedTabIndex = 0;
@@ -147,6 +152,13 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   private lastSelectedMeshSub: Subscription | null = null;
   // This reference allows to know wich mesh instance is being object of editing the location
   locationEditingMeshInstance: GameMeshInstance | null = null;
+  // Selected Mesh to paint with
+  meshPaintWith: GameMesh | null = null;
+  // Paint toggle of each mesh (by mesh id). Not part of the mesh form: it is never saved
+  private paintControls = new Map<string, FormControl<boolean>>();
+  // Meshes saved with a 3D model: only those can be painted with, because the 3D view loads
+  // models from the saved meshes (an unsaved one would add instances that are not shown)
+  private savedMeshIds = new Set<string>();
 
   constructor(
     private fb: FormBuilder,
@@ -167,6 +179,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopLocationEditing();
+    this.stopMeshPaint();
     this.lastSelectedSub?.unsubscribe();
     this.lastSelectedMeshSub?.unsubscribe();
     this.releaseAllSnapshots();
@@ -185,6 +198,19 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
         : null;
     this.meshesForm = this.buildMeshesForm(this.draftScenario?.meshes ?? []);
     this.instancesForm = this.buildInstancesForm(this.draftScenario?.mesheInstances ?? []);
+    // The draft is a fresh copy of the saved mode, so its meshes are the saved ones
+    this.savedMeshIds = new Set(
+      (this.draftScenario?.meshes ?? []).filter((mesh) => !!mesh.url).map((mesh) => mesh.id),
+    );
+    // Painting goes on after a save, unless its mesh is gone (or became terrain)
+    if (this.meshPaintWith) {
+      const paintGroup = this.findMeshGroup(this.meshPaintWith.id);
+      if (paintGroup && !paintGroup.get('isTerrain')?.value && this.isMeshSaved(this.meshPaintWith.id)) {
+        this.meshPaintWith = this.toGameMesh(paintGroup.value);
+      } else {
+        this.stopMeshPaint();
+      }
+    }
     // Keep the selection when the instance still exists (e.g. after a save), refreshed from the new data
     // The old subscription points to a form group that no longer exists
     this.lastSelectedSub?.unsubscribe();
@@ -292,7 +318,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   }
 
   private buildMeshGroup(mesh?: Partial<GameMesh>): FormGroup {
-    return this.fb.group({
+    const group = this.fb.group({
       id: [mesh?.id ?? crypto.randomUUID()],
       name: [mesh?.name ?? '', Validators.required],
       url: [mesh?.url ?? ''],
@@ -303,6 +329,99 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       sizeMB: [mesh?.sizeMB ?? 0],
       gallery: [mesh?.gallery ?? []],
     });
+    // Terrain has no instances, so it can not be painted with. Lives as long as the group
+    group.get('isTerrain')?.valueChanges.subscribe((isTerrain) => {
+      if (isTerrain && this.meshPaintWith?.id === group.get('id')?.value) {
+        this.stopMeshPaint();
+      }
+    });
+    return group;
+  }
+
+  /**
+   * Paint toggle of a mesh card: on paints with that mesh (only one at a time), off stops.
+   * Created once per mesh id, so the template gets the same control on every check.
+   */
+  getPaintControl(meshId: string): FormControl<boolean> {
+    let control = this.paintControls.get(meshId);
+    if (!control) {
+      control = new FormControl(this.meshPaintWith?.id === meshId, { nonNullable: true });
+      control.valueChanges.subscribe((on) => {
+        if (on) {
+          this.startMeshPaint(meshId);
+        } else if (this.meshPaintWith?.id === meshId) {
+          this.stopMeshPaint();
+        }
+      });
+      this.paintControls.set(meshId, control);
+    }
+    return control;
+  }
+
+  // Paints with this mesh: the 3D view adds an instance of it on every click
+  isMeshSaved(meshId: string): boolean {
+    return this.savedMeshIds.has(meshId);
+  }
+
+  startMeshPaint(meshId: string): void {
+    const group = this.findMeshGroup(meshId);
+    if (!group || group.get('isTerrain')?.value || !this.isMeshSaved(meshId)) {
+      this.syncPaintControls();
+      return;
+    }
+    // Only one edit interaction owns the 3D view's mouse
+    this.stopLocationEditing();
+    this.meshPaintWith = this.toGameMesh(group.value);
+    this.syncPaintControls();
+    this.meshPaint.emit({ ...this.meshPaintWith });
+  }
+
+  // Stops painting from the editor side (the 3D view is told to stop)
+  stopMeshPaint(): void {
+    if (!this.meshPaintWith) {
+      return;
+    }
+    this.meshPaintWith = null;
+    this.syncPaintControls();
+    this.meshPaint.emit(null);
+  }
+
+  // Only the toggle of meshPaintWith is on. Without emitting, so it does not start / stop again
+  private syncPaintControls(): void {
+    this.paintControls.forEach((control, meshId) => {
+      control.setValue(this.meshPaintWith?.id === meshId, { emitEvent: false });
+    });
+  }
+
+  /**
+   * From the 3D view: a paint click adds an instance of the mesh at the clicked point (it becomes
+   * the selected instance and is loaded without moving the camera); cancel (Escape) turns the
+   * toggle off.
+   */
+  onMeshPaintEvent(event: MeshPaintEvent): void {
+    if (!this.meshPaintWith || this.meshPaintWith.id !== event.meshId) {
+      return;
+    }
+    if (event.phase === 'cancel') {
+      // The 3D view already left paint mode: nothing to emit
+      this.meshPaintWith = null;
+      this.syncPaintControls();
+    } else if (event.location) {
+      const { x, y, z } = event.location;
+      this.instances.push(
+        this.buildInstanceGroup({ meshId: event.meshId, location: { x, y, z } }),
+      );
+      this.selectInstance(this.instances.length - 1, false);
+      if (this.lastSelected) {
+        this.instanceFocus.emit({
+          instance: { ...this.lastSelected },
+          instances: this.instances.controls.map((control) => this.toMeshInstance(control.value)),
+          fitCamera: false,
+        });
+      }
+    }
+    // The events come from canvas listeners, outside Angular: refresh the view explicitly
+    this.cdr.detectChanges();
   }
 
   getMeshFileConfig(meshId: string): FileDetailDataType {
@@ -419,6 +538,10 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       return;
     }
     const meshId = this.meshes.at(meshIndex).get('id')?.value;
+    if (this.meshPaintWith?.id === meshId) {
+      this.stopMeshPaint();
+    }
+    this.paintControls.delete(meshId);
     this.releaseSnapshots(meshId);
     this.meshFileConfigs.delete(meshId);
     if (this.lastSelectedMesh?.id === meshId) {
@@ -534,6 +657,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       this.instanceFocus.emit({
         instance: { ...this.lastSelected },
         instances: this.instances.controls.map((control) => this.toMeshInstance(control.value)),
+        fitCamera: true,
       });
     }
   }
@@ -782,6 +906,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     if (this.locationEditingMeshInstance) {
       return;
     }
+    // Only one edit interaction owns the 3D view's mouse
+    this.stopMeshPaint();
     this.selectInstance(instanceIndex);
     if (!this.lastSelected) {
       return;

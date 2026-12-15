@@ -35,8 +35,10 @@ import { getAssistanteIframeSrc, getClientRef } from '../../alterego/common';
 import {
   ANALYTICS_ID,
   ASISTANT_ID,
+  GameMesh,
   GameMeshInstance,
   MeshInstanceLocationEditEvent,
+  MeshPaintEvent,
 } from 'src/types/WorldAvatar';
 import { AnalyticsService } from 'src/app/services/analytics.service';
 import { LeaderBoardService } from 'src/app/services/leaderboard.service';
@@ -402,10 +404,32 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
   }
 
   // From the editor: an instance was selected (list or 3D click)
-  onInstanceFocus(event: { instance: GameMeshInstance; instances: GameMeshInstance[] }): void {
-    this.trackerComponent.focusMeshInstance(event.instance, event.instances).catch((err) => {
-      console.error(err);
-    });
+  onInstanceFocus(event: {
+    instance: GameMeshInstance;
+    instances: GameMeshInstance[];
+    fitCamera: boolean;
+  }): void {
+    this.trackerComponent
+      .focusMeshInstance(event.instance, event.instances, event.fitCamera)
+      .catch((err) => {
+        console.error(err);
+      });
+  }
+
+  override onEditPaint(event: MeshPaintEvent): void {
+    this.meshSceneEditor?.onMeshPaintEvent(event);
+  }
+
+  // From the editor: the mesh to paint with, or null to stop painting
+  onMeshPaint(mesh: GameMesh | null): void {
+    if (!mesh) {
+      this.trackerComponent.stopMeshPaint();
+      return;
+    }
+    if (!this.trackerComponent.startMeshPaint(mesh.id)) {
+      // No 3D view to paint in: let the editor turn the toggle off
+      this.meshSceneEditor?.onMeshPaintEvent({ meshId: mesh.id, phase: 'cancel', location: null });
+    }
   }
 
   // From the editor: an instance to place with the mouse, or null to stop placing it
@@ -429,6 +453,7 @@ export class PlayComponent extends ConfigurableGame implements OnInit, OnDestroy
       this.trackerComponent.setStartedState('edit');
     } else {
       this.trackerComponent.cancelMeshInstanceLocationEditing();
+      this.trackerComponent.stopMeshPaint();
       // Before restoring: the restore must load the meshes close to the real avatar
       this.trackerComponent.clearFakeAvatarLocation();
       this.trackerComponent.setStartedState('stop');
