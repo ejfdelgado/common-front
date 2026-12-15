@@ -36,6 +36,7 @@ import {
   GameMode,
   GameScenario,
   MeshInstanceLocationEditEvent,
+  computeMeshInstanceBounds,
 } from '@mytypes/WorldAvatar';
 import { ConfirmDialogService } from 'src/app/services/confirm-dialog.service';
 import { OnOffToggleComponent } from 'src/app/components/fields/on-off-toggle/on-off-toggle';
@@ -330,6 +331,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     // Size of the picked .glb, in MB with 2 decimals
     const sizeMB = Math.round((data.blob.size / (1024 * 1024)) * 100) / 100;
     group.patchValue({ bbox, corner, sizeMB, gallery: this.toGallery(urls) });
+    this.updateInstanceBoundsOfMesh(meshId);
     this.cdr.detectChanges();
   }
 
@@ -447,7 +449,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   }
 
   private buildInstanceGroup(instance?: Partial<GameMeshInstance>): FormGroup {
-    return this.fb.group({
+    const group = this.fb.group({
       id: [instance?.id ?? crypto.randomUUID()],
       meshId: [instance?.meshId ?? null, Validators.required],
       collide: [instance?.collide === true],
@@ -456,7 +458,43 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       scale: [typeof instance?.scale == 'number' ? instance.scale : 0],
       // Read only here: only displayed
       location: [instance?.location ?? { x: 0, y: 0, z: 0 }],
+      // World bounding box, derived from location, rotation, scale and the mesh box
+      min: [instance?.min ?? { x: 0, y: 0, z: 0 }],
+      max: [instance?.max ?? { x: 0, y: 0, z: 0 }],
     });
+    // Computed now (older data has no min / max) and again on every change of what it depends on.
+    // The subscriptions live as long as the group, so they need no unsubscribe
+    this.updateInstanceBounds(group);
+    for (const name of ['location', 'rotation', 'scale', 'meshId']) {
+      group.get(name)?.valueChanges.subscribe(() => this.updateInstanceBounds(group));
+    }
+    return group;
+  }
+
+  /**
+   * Recomputes min / max of an instance group. Without emitting: it runs inside the change of
+   * location / rotation / scale / meshId, and the group's own valueChanges, emitted right after,
+   * already carries the new box.
+   */
+  private updateInstanceBounds(group: AbstractControl): void {
+    const meshId = group.get('meshId')?.value;
+    const mesh = meshId ? this.findMeshGroup(meshId)?.value : null;
+    const { min, max } = computeMeshInstanceBounds(
+      {
+        location: group.get('location')?.value,
+        rotation: group.get('rotation')?.value,
+        scale: group.get('scale')?.value,
+      },
+      mesh,
+    );
+    group.patchValue({ min, max }, { emitEvent: false });
+  }
+
+  // A mesh got a new box (new file): every instance of it gets a new world box
+  private updateInstanceBoundsOfMesh(meshId: string): void {
+    this.instances.controls
+      .filter((group) => group.get('meshId')?.value === meshId)
+      .forEach((group) => this.updateInstanceBounds(group));
   }
 
   addInstance(): void {
@@ -525,6 +563,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     rotation: number;
     scale: number;
     location: Point3D;
+    min: Point3D;
+    max: Point3D;
   }): GameMeshInstance {
     return {
       id: value.id,
@@ -534,6 +574,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       location: value.location,
       rotation: value.rotation,
       scale: value.scale,
+      min: value.min,
+      max: value.max,
     };
   }
 
@@ -661,7 +703,10 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     }[] = this.instances.value;
     scenario.mesheInstances = formInstances.map((formInstance) => {
       const old = previous.get(formInstance.id);
+      // From the saved meshes (applyMeshes runs first), so the stored box always matches them
+      const mesh = scenario.meshes.find((candidate) => candidate.id === formInstance.meshId);
       const instance: GameMeshInstance = {
+        ...computeMeshInstanceBounds(formInstance, mesh),
         ...old,
         id: formInstance.id,
         meshId: formInstance.meshId,

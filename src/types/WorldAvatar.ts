@@ -150,6 +150,56 @@ export interface GameMeshInstance {
   location: Point3D;
   rotation: number;//Rotation around Up axis in degrees
   scale: number;
+  min: Point3D;
+  max: Point3D;
+}
+
+/**
+ * World axis-aligned bounding box of a mesh instance, precomputed so the game can filter
+ * instances by distance without loading or transforming their models.
+ * Same transform as the scene (SceneWithComposer.applyMeshInstanceTransform):
+ * translate(location) * rotateY(rotation) * scale(10^scale), applied to the mesh box
+ * corner .. corner + bbox (measured with the model's own transform already applied).
+ * A rotated box is enclosed by the axis-aligned box of its 8 corners: it may be a bit bigger
+ * than the model, never smaller.
+ * Without mesh (or bbox) the box is the location point.
+ */
+export function computeMeshInstanceBounds(
+  instance: Pick<GameMeshInstance, 'location' | 'rotation' | 'scale'>,
+  mesh: Pick<GameMesh, 'bbox' | 'corner'> | null | undefined,
+): { min: Point3D; max: Point3D } {
+  const location = instance.location ?? { x: 0, y: 0, z: 0 };
+  const degrees = typeof instance.rotation == 'number' ? instance.rotation : 0;
+  const exponent = typeof instance.scale == 'number' ? instance.scale : 0;
+  const factor = Math.pow(10, exponent);
+  const radians = (degrees * Math.PI) / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const corner = mesh?.corner ?? { x: 0, y: 0, z: 0 };
+  const bbox = mesh?.bbox ?? { x: 0, y: 0, z: 0 };
+
+  const min = { x: Infinity, y: Infinity, z: Infinity };
+  const max = { x: -Infinity, y: -Infinity, z: -Infinity };
+  for (const x of [corner.x, corner.x + bbox.x]) {
+    for (const y of [corner.y, corner.y + bbox.y]) {
+      for (const z of [corner.z, corner.z + bbox.z]) {
+        const sx = x * factor;
+        const sy = y * factor;
+        const sz = z * factor;
+        // Rotation around the up (y) axis, as THREE.Quaternion.setFromAxisAngle((0, 1, 0), radians)
+        const wx = sx * cos + sz * sin + location.x;
+        const wy = sy + location.y;
+        const wz = -sx * sin + sz * cos + location.z;
+        min.x = Math.min(min.x, wx);
+        min.y = Math.min(min.y, wy);
+        min.z = Math.min(min.z, wz);
+        max.x = Math.max(max.x, wx);
+        max.y = Math.max(max.y, wy);
+        max.z = Math.max(max.z, wz);
+      }
+    }
+  }
+  return { min, max };
 }
 
 /**

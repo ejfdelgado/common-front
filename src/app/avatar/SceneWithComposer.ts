@@ -21,6 +21,7 @@ import {
   GameMode,
   GameScenario,
   MeshInstanceLocationEditEvent,
+  computeMeshInstanceBounds,
   resolveMeshUrl,
 } from '@mytypes/WorldAvatar';
 import { loadAnimationFromBucket, loadNextChunkIfNeeded } from './utils/AnimationUtiles';
@@ -551,22 +552,26 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
       list = scene.meshes
         .filter((el) => el.isTerrain)
         .map((el) => {
-          return {
+          const instance = {
             id: `mesh_${el.id}`,
             meshId: el.id,
             collide: false,
             pickable: false,
             ref: el,
           } as GameMeshInstance;
+          // Terrain is placed as loaded: no location, rotation or scale
+          return { ...instance, ...computeMeshInstanceBounds(instance, el) };
         });
     }
 
     if (scene.mesheInstances instanceof Array) {
       const temp: GameMeshInstance[] = scene.mesheInstances
-        .map((el) => ({
-          ...el,
-          ref: scene.meshes.find((a) => a.id === el.meshId),
-        }))
+        .map((el) => {
+          const ref = scene.meshes.find((a) => a.id === el.meshId);
+          // Instances saved before min / max existed get them here
+          const bounds = el.min && el.max ? {} : computeMeshInstanceBounds(el, ref);
+          return { ...el, ...bounds, ref };
+        })
         .filter((e) => !!e.ref);
       list.push(...temp);
     }
@@ -589,14 +594,30 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     return run;
   }
 
+  /**
+   * Keeps the mesh instances whose world box (min / max) is within distance of the location:
+   * the distance is from the point to the nearest point of the box (0 when inside it), so a big
+   * mesh is kept when any part of it is close, not only its center.
+   * Always kept: terrain (the ground the avatar stands on, used by getFirstHitFromTopToDown)
+   * and instances without a box.
+   */
   filterMeshesCloseToLocation(
     location: AvatarLocationState,
     meshes: GameMeshInstance[],
     distance: number,
   ): GameMeshInstance[] {
-    return meshes.filter(() => {
-      //
-      return true;
+    const maxDistanceSq = distance * distance;
+    const point = { x: location.positionX, y: location.positionY, z: location.positionZ };
+    return meshes.filter((meshInstance) => {
+      const { min, max } = meshInstance;
+      if (meshInstance.ref?.isTerrain || !min || !max) {
+        return true;
+      }
+      // Per axis: how far the point is outside the box (0 when within its range)
+      const dx = Math.max(min.x - point.x, 0, point.x - max.x);
+      const dy = Math.max(min.y - point.y, 0, point.y - max.y);
+      const dz = Math.max(min.z - point.z, 0, point.z - max.z);
+      return dx * dx + dy * dy + dz * dz <= maxDistanceSq;
     });
   }
 
