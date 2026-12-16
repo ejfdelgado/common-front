@@ -141,7 +141,7 @@
             "label": "Add instance"
           },
           "delete": {
-            "tooltip": "Delete instance"
+            "tooltip": "Delete instance (X)"
           }
         }
       }

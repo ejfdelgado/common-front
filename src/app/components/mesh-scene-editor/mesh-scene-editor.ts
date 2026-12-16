@@ -171,6 +171,8 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   meshPaintWith: GameMesh | null = null;
   // Paint toggle of each mesh (by mesh id). Not part of the mesh form: it is never saved
   private paintControls = new Map<string, FormControl<boolean>>();
+  // A delete confirmation is open: another one (e.g. pressing X again) is not opened
+  private removingInstance = false;
   // Meshes saved with a 3D model: only those can be painted with, because the 3D view loads
   // models from the saved meshes (an unsaved one would add instances that are not shown)
   private savedMeshIds = new Set<string>();
@@ -735,15 +737,31 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   }
 
   async removeInstance(instanceIndex: number): Promise<void> {
-    const confirm = await this.confirmSrv.confirm({
-      title: 'confirm.sure',
-      message: 'confirm.erase_cant_undo',
-      langFolder: 'general',
-    });
+    const instanceId: string | undefined = this.instances.at(instanceIndex)?.get('id')?.value;
+    if (!instanceId || this.removingInstance) {
+      return;
+    }
+    let confirm: boolean;
+    this.removingInstance = true;
+    try {
+      confirm = await this.confirmSrv.confirm({
+        title: 'confirm.sure',
+        message: 'confirm.erase_cant_undo',
+        langFolder: 'general',
+      });
+    } finally {
+      this.removingInstance = false;
+    }
     if (!confirm) {
       return;
     }
-    const instanceId: string = this.instances.at(instanceIndex).get('id')?.value;
+    // By id: the list may have changed while the dialog was open (e.g. painting)
+    instanceIndex = this.instances.controls.findIndex(
+      (control) => control.get('id')?.value === instanceId,
+    );
+    if (instanceIndex < 0) {
+      return;
+    }
     // Placing it with the mouse makes no sense any more
     if (this.locationEditingMeshInstance?.id === instanceId) {
       this.stopLocationEditing();
@@ -925,22 +943,21 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
   }
 
   /**
-   * Tab with a selected instance enters its location editing (the editor only exists in edit
-   * mode). While editing, the 3D view takes Tab to leave it, and marks it as handled.
-   * Tab keeps moving the focus as usual in text fields and in overlays (dialogs, drop downs).
+   * Keys for the selected instance (the editor only exists in edit mode):
+   * - Tab enters its location editing. While editing, the 3D view takes Tab to leave it, and
+   *   marks it as handled.
+   * - X (or x) deletes it, asking first like the delete button.
+   * They keep their usual meaning in text fields and in overlays (dialogs, drop downs).
    */
   @HostListener('window:keydown', ['$event'])
   onWindowKeyDown(event: KeyboardEvent): void {
-    if (
-      event.key !== 'Tab' ||
-      event.shiftKey ||
-      event.ctrlKey ||
-      event.altKey ||
-      event.metaKey ||
-      event.defaultPrevented ||
-      this.locationEditingMeshInstance ||
-      !this.lastSelected
-    ) {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented || !this.lastSelected) {
+      return;
+    }
+    const isTab = event.key === 'Tab' && !event.shiftKey;
+    // Case insensitive: Shift or Caps Lock give 'X'
+    const isDelete = event.key.toLowerCase() === 'x';
+    if (!isTab && !isDelete) {
       return;
     }
     const target = event.target as HTMLElement | null;
@@ -954,9 +971,17 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
     if (index < 0) {
       return;
     }
-    event.preventDefault();
-    this.startLocationEditing(index);
-    this.cdr.detectChanges();
+    if (isTab) {
+      if (this.locationEditingMeshInstance) {
+        return;
+      }
+      event.preventDefault();
+      this.startLocationEditing(index);
+      this.cdr.detectChanges();
+    } else {
+      event.preventDefault();
+      this.removeInstance(index).catch((err) => console.error(err));
+    }
   }
 
   // Where Tab is part of typing / moving between fields

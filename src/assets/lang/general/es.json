@@ -141,7 +141,7 @@
             "label": "Agregar instancia"
           },
           "delete": {
-            "tooltip": "Eliminar instancia"
+            "tooltip": "Eliminar instancia (X)"
           }
         }
       }
