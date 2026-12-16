@@ -1206,7 +1206,7 @@ export abstract class SceneWithComposer extends SceneWithAvatar {
     const verticalFov = THREE.MathUtils.degToRad(camera.fov);
     const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
     const halfFov = Math.min(verticalFov, horizontalFov) / 2;
-    const margin = 1.05;
+    const margin = 2;
     const distance = (radius * margin) / Math.sin(halfFov);
 
     camera.position.copy(center).addScaledVector(direction, distance);

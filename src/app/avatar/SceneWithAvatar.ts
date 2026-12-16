@@ -484,7 +484,7 @@ export abstract class SceneWithAvatar extends THREE.Scene {
     item: ItemModelRef,
     autoAdd: boolean = true,
   ): Promise<THREE.Object3D<THREE.Object3DEventMap>> {
-    return new Promise(async (resolve, reject) => {
+    const promise = new Promise<THREE.Object3D<THREE.Object3DEventMap>>(async (resolve, reject) => {
       const url = item.url;
       const partes = /([^.]+)$/.exec(item.url.replaceAll(/\?.*/gi, '').toLocaleLowerCase());
       // gets extension
@@ -520,6 +520,13 @@ export abstract class SceneWithAvatar extends THREE.Scene {
         }
       }
     });
+
+    const activity = this.startActivityIndicator();
+    promise.finally(() => {
+      activity.done();
+    });
+
+    return promise;
   }
 
   configureIK(
