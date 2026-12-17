@@ -1,4 +1,4 @@
-import { SelectOptionString } from './fieldsTypes';
+import { SelectOptionString } from 'src/types/SelectOptionTypes';
 import { AvatarPart, FeatureObjectAssetSet } from './WorldAvatar';
 
 const BUCKET_ROOT = 'https://storage.googleapis.com/pro-ejflab-assets/avatar_assets/';

@@ -1,5 +1,5 @@
 import { ChangeDetectorRef } from '@angular/core';
-import { SelectOptionAny } from 'src/types/fieldsTypes';
+import { SelectOptionAny } from 'src/types/SelectOptionTypes';
 import { TranslateService } from '../services/translate.service';
 
 export async function translateSelectOptions(

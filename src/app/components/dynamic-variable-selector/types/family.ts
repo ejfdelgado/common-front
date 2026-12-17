@@ -5,6 +5,7 @@ import { NumericComparable } from "./numeric";
 import { ObjComparable } from "./obj";
 import { TextComparable } from "./text";
 
+// Exrtract to library
 export class ComparableFamily {
     static getComparable(a: any): ComparableData {
         const type = typeof a;

@@ -27,7 +27,7 @@ import {
     stringifyValue
 } from '@components/dynamic-variable-selector/dynamic-variable-tools';
 import { ComparableFamily } from '@components/dynamic-variable-selector/types/family';
-import { SelectOptionString } from 'types/fieldsTypes';
+import { SelectOptionString } from 'src/types/SelectOptionTypes';
 
 // Edits a condition "a <type> b" where a and b are constants or paths inside json
 @Component({

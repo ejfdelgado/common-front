@@ -1,5 +1,6 @@
 import { ConditionType } from 'src/types/DynamicVariables';
-import { SelectOptionString } from 'src/types/fieldsTypes';
+import { SelectOptionString } from 'src/types/SelectOptionTypes';
+
 
 export class BoolComparable {
   static normalize(a: any): any {

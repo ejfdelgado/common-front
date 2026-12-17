@@ -16,16 +16,25 @@ import { MatTabChangeEvent, MatTabsModule } from '@angular/material/tabs';
 import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectModule } from '@angular/material/select';
-import { BACKGROUND_OPTIONS, ColorType, GameScenario, GameStep, GameStepOption, INTERACTION_OPTIONS, OBJECTS_OPTIONS, VIDEO_PREVIEW_OPTIONS } from 'src/types/WorldAvatar';
+import {
+  BACKGROUND_OPTIONS,
+  ColorType,
+  GameScenario,
+  GameStep,
+  GameStepOption,
+  INTERACTION_OPTIONS,
+  OBJECTS_OPTIONS,
+  VIDEO_PREVIEW_OPTIONS,
+} from 'src/types/WorldAvatar';
 import { EditableInput } from 'src/app/components/fields/editable-input/editable-input';
 import { RatingComponent } from 'src/app/components/fields/rating/rating';
 import { ColorPickerComponent } from 'src/app/components/fields/color-picker/color-picker';
 import {
   AudioDetailDataType,
   ImageGalleryConfigDataType,
-  SelectOptionString,
   SliderDetailDataType,
 } from 'src/types/fieldsTypes';
+import { SelectOptionString } from 'src/types/SelectOptionTypes';
 import { ImageFileComponent } from 'src/app/components/fields/image-field/image-field';
 import { ComponentBucketField } from 'src/types/ComponentBucketField';
 import { AudioFileComponent } from 'src/app/components/fields/sound-field/audio-field';
@@ -161,7 +170,7 @@ export class QuestionaireEditComponent {
       rotateMinSpeed: [data.stepsConfig?.selectionObjects?.rotateMinSpeed ?? 0],
       rotateAditionalSpeed: [data.stepsConfig?.selectionObjects?.rotateAditionalSpeed ?? 0],
       randomOrder: [data.stepsConfig?.selectionObjects?.randomOrder ?? false],
-      interaction: [data.stepsConfig?.interaction ?? "custom"],
+      interaction: [data.stepsConfig?.interaction ?? 'custom'],
     });
     this.keydownSub = this.dialogRef.keydownEvents().subscribe((event) => {
       if (event.key === 'Escape') {
@@ -387,13 +396,13 @@ export class QuestionaireEditComponent {
 
     const selectionObjectsValue = this.selectionObjectsForm.value;
 
-    if (selectionObjectsValue.interaction == "stand") {
+    if (selectionObjectsValue.interaction == 'stand') {
       selectionObjectsValue.shiftX = 50;
       selectionObjectsValue.offsetX = 70;
       selectionObjectsValue.shiftY = 50;
       selectionObjectsValue.offsetYUp = 40;
       selectionObjectsValue.offsetYDown = 90;
-    } else if (selectionObjectsValue.interaction == "sit") {
+    } else if (selectionObjectsValue.interaction == 'sit') {
       selectionObjectsValue.shiftX = 0;
       selectionObjectsValue.offsetX = 50;
       selectionObjectsValue.shiftY = 15;

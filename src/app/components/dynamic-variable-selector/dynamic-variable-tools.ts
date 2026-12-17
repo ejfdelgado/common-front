@@ -1,6 +1,7 @@
 import { ConditionDataType, DynamicVariableRef } from 'types/DynamicVariables';
 import { ComparableFamily } from './types/family';
 
+// Exrtract to library
 // Value at a dot separated path inside json, undefined if the path does not exist
 export function resolveJsonPath(json: any, path: string | null | undefined): any {
     if (!path) {

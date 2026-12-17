@@ -240,17 +240,3 @@ export interface SliderDetailDataType {
 export interface SliderDataType extends FieldDataType {
   slider: SliderDetailDataType;
 }
-
-export interface SelectOptionAny {
-  label: string;
-  // Used for translation
-  label_key?: string;
-}
-
-export interface SelectOptionBoolean extends SelectOptionAny {
-  value: boolean;
-}
-
-export interface SelectOptionString extends SelectOptionAny {
-  value: string;
-}

@@ -1,4 +1,6 @@
-import { SelectOptionString } from "./fieldsTypes";
+import { SelectOptionString } from 'src/types/SelectOptionTypes';
+
+// Exrtract to library
 
 export const VARIABLE_TYPE: SelectOptionString[] = [
     { label: 'Constant', value: 'CONS' },

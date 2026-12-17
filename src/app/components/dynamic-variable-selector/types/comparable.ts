@@ -1,5 +1,5 @@
 import { ConditionType } from 'src/types/DynamicVariables';
-import { SelectOptionString } from 'src/types/fieldsTypes';
+import { SelectOptionString } from 'src/types/SelectOptionTypes';
 
 export interface ComparableData {
   normalize(a: any): any;

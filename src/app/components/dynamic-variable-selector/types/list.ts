@@ -1,6 +1,6 @@
 import { sortify } from 'ejfdelgado-common-ts';
 import { ConditionType } from 'src/types/DynamicVariables';
-import { SelectOptionString } from 'src/types/fieldsTypes';
+import { SelectOptionString } from 'src/types/SelectOptionTypes';
 
 export class ListComparable {
   static normalize(a: any): any {

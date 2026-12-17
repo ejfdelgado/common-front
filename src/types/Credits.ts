@@ -1,4 +1,4 @@
-import { SelectOptionString } from './fieldsTypes';
+import { SelectOptionString } from 'src/types/SelectOptionTypes';
 
 export type LicenseRights =
   | 'CC0'
