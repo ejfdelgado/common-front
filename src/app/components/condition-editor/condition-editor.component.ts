@@ -16,18 +16,16 @@ import { MatIconModule } from '@angular/material/icon';
 import { DynamicVariableSelectorComponent } from '@components/dynamic-variable-selector/dynamic-variable-selector.component';
 import {
     CONDITION_TYPE,
+    ComparableFamily,
     ConditionDataType,
     ConditionType,
     DynamicVariableRef,
-    NEGATION_TYPE
-} from 'types/DynamicVariables';
-import {
+    NEGATION_TYPE,
+    SelectOptionString,
     evaluateCondition,
     resolveDynamicVariable,
     stringifyValue
-} from '@components/dynamic-variable-selector/dynamic-variable-tools';
-import { ComparableFamily } from '@components/dynamic-variable-selector/types/family';
-import { SelectOptionString } from 'src/types/SelectOptionTypes';
+} from 'ejfdelgado-common-ts';
 
 // Edits a condition "a <type> b" where a and b are constants or paths inside json
 @Component({

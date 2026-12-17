@@ -34,7 +34,7 @@ import {
   ImageGalleryConfigDataType,
   SliderDetailDataType,
 } from 'src/types/fieldsTypes';
-import { SelectOptionString } from 'src/types/SelectOptionTypes';
+import { SelectOptionString } from 'ejfdelgado-common-ts';
 import { ImageFileComponent } from 'src/app/components/fields/image-field/image-field';
 import { ComponentBucketField } from 'src/types/ComponentBucketField';
 import { AudioFileComponent } from 'src/app/components/fields/sound-field/audio-field';

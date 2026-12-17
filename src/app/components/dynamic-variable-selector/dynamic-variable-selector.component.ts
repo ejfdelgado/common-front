@@ -13,8 +13,7 @@ import { CommonModule } from '@angular/common';
 import { JsonPathEditorComponent } from '@components/json-path-editor/json-path-editor.component';
 import { JsonLeafEditorComponent } from '@components/json-editor/json-leaf-editor/json-leaf-editor.component';
 import { JSON_VALUE_TYPES } from '@components/json-editor/json-value-tools';
-import { DynamicVariableRef, DynamicVariableType, VARIABLE_TYPE } from 'types/DynamicVariables';
-import { resolveJsonPath, stringifyValue } from './dynamic-variable-tools';
+import { DynamicVariableRef, DynamicVariableType, VARIABLE_TYPE, resolveJsonPath, stringifyValue } from 'ejfdelgado-common-ts';
 
 @Component({
     selector: 'dynamic-variable-selector',

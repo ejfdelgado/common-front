@@ -1,4 +1,4 @@
-import { SelectOptionString } from 'src/types/SelectOptionTypes';
+import { SelectOptionString } from 'ejfdelgado-common-ts';
 
 export type LicenseRights =
   | 'CC0'

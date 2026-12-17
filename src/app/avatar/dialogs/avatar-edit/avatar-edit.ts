@@ -22,7 +22,7 @@ import { TranslatePipe } from 'src/app/pipes/translate.pipe';
 import { AsyncPipe } from '@angular/common';
 import { PhotoGallery } from 'src/app/components/photo-gallery/photo-gallery';
 import { FileDetailDataType, ImageGalleryType } from 'src/types/fieldsTypes';
-import { SelectOptionString } from 'src/types/SelectOptionTypes';
+import { SelectOptionString } from 'ejfdelgado-common-ts';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ModalService } from '@services/modal.service';
 import { FileFieldComponent } from 'src/app/components/fields/file-field/file-field';

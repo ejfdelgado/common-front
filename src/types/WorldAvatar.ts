@@ -1,7 +1,7 @@
 import { AnimationSpecType, AvatarLocationState, Point3D } from './BodyTypes';
 import { CopyRightCredit } from './Credits';
 import { ImageGalleryType } from './fieldsTypes';
-import { SelectOptionString, SelectOptionBoolean } from 'src/types/SelectOptionTypes';
+import { SelectOptionString, SelectOptionBoolean } from 'ejfdelgado-common-ts';
 import { AssistantDataType } from './ragTypes';
 import { ABCDType } from './WorldAvatarLibrary';
 
