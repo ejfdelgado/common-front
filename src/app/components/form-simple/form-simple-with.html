@@ -97,6 +97,9 @@
         } @else if (field.type=='condition') {
         <app-condition-editor [formControl]="formControlMap[field.key]" [json]="getConditionSource(field)"
             [placeholder]="field.label | translate : languageFolder | async"></app-condition-editor>
+        } @else if (field.type=='composite_condition') {
+        <app-composite-condition-editor [formControl]="formControlMap[field.key]" [json]="getCompositeConditionSource(field)"
+            [placeholder]="field.label | translate : languageFolder | async"></app-composite-condition-editor>
         }
         }
     </div>

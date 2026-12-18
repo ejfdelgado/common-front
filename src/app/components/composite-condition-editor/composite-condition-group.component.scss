@@ -1,0 +1,122 @@
+:host {
+    --action_color: rgb(94, 180, 255);
+    --action_color_hover: rgb(0, 21, 255);
+    --delete_color: rgb(218, 54, 51);
+    display: block;
+}
+
+// Every inner group is a nested div: border and a background that darkens with depth
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid gray;
+    border-left: 4px solid var(--action_color);
+    background-color: rgba(0, 0, 0, 0.03);
+}
+
+.group.root {
+    border-left-width: 1px;
+}
+
+.group_header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.group_label {
+    color: gray;
+    font-size: 0.9em;
+}
+
+.group_empty {
+    color: gray;
+    font-style: italic;
+    font-size: 0.9em;
+}
+
+.item_row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+// Fixed width so that the items line up, also the first one without operator
+.item_operator {
+    flex: none;
+    width: 70px;
+}
+
+.item_body {
+    flex: 1;
+    min-width: 0;
+}
+
+.item_actions {
+    flex: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+select {
+    padding: 5px;
+    border-radius: 5px;
+    border: 1px solid gray;
+    font-weight: bold;
+}
+
+.item_operator select {
+    width: 100%;
+}
+
+.icon_button {
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    border: none;
+    background: none;
+    color: var(--action_color);
+    cursor: pointer;
+}
+
+.icon_button:hover:not(:disabled) {
+    color: var(--action_color_hover);
+}
+
+.icon_button.delete {
+    color: var(--delete_color);
+}
+
+.icon_button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.group_add {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.add_button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px dashed var(--action_color);
+    background: none;
+    color: var(--action_color);
+    cursor: pointer;
+}
+
+.add_button:hover {
+    color: var(--action_color_hover);
+    border-color: var(--action_color_hover);
+}

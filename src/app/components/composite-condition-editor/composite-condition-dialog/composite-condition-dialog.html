@@ -1,0 +1,15 @@
+<h2 mat-dialog-title>{{ data.title || 'Edit conditions' }}</h2>
+<mat-dialog-content>
+    <div class="preview">
+        <span class="preview_text">{{ text() || '-' }}</span>
+        <mat-icon class="preview_result" [class.is_true]="isTrue()" [class.is_false]="!isTrue()"
+            [title]="'Result with the current data: ' + isTrue()">
+            {{ isTrue() ? 'check_circle' : 'cancel' }}
+        </mat-icon>
+    </div>
+    <app-composite-condition-group [group]="root" [json]="data.json" [root]="true"></app-composite-condition-group>
+</mat-dialog-content>
+<mat-dialog-actions>
+    <button mat-flat-button (click)="accept()"><mat-icon>check</mat-icon>Accept</button>
+    <button mat-button (click)="close()"><mat-icon>close</mat-icon>Cancel</button>
+</mat-dialog-actions>

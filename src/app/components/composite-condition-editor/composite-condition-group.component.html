@@ -1,0 +1,61 @@
+<div class="group" [ngClass]="{'root': root}">
+    <div class="group_header">
+        <select class="group_negation" [ngModel]="negationValue()" (ngModelChange)="changeNegation($event)"
+            title="Negate the whole group">
+            @for (option of negationType; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+            }
+        </select>
+        <span class="group_label">{{ root ? 'Conditions' : 'Group' }}</span>
+    </div>
+
+    @for (item of group.list; track item; let i = $index, first = $first, last = $last) {
+    <div class="item_row">
+        <div class="item_operator">
+            @if (!first) {
+            <select [ngModel]="operatorValue(item)" (ngModelChange)="changeOperator(item, $event)"
+                title="Joins this item with the previous one">
+                @for (option of operatorType; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+                }
+            </select>
+            }
+        </div>
+
+        <div class="item_body">
+            @if (item.kind === 'LEAF') {
+            <app-condition-editor [ngModel]="item" (ngModelChange)="changeLeaf(item, $event)"
+                [json]="json"></app-condition-editor>
+            } @else {
+            <app-composite-condition-group [group]="asGroup(item)" [json]="json"></app-composite-condition-group>
+            }
+        </div>
+
+        <div class="item_actions">
+            @if (group.list.length >= 2) {
+            <button type="button" class="icon_button" (click)="move(i, -1)" [disabled]="first" title="Move up">
+                <mat-icon>arrow_upward</mat-icon>
+            </button>
+            <button type="button" class="icon_button" (click)="move(i, 1)" [disabled]="last" title="Move down">
+                <mat-icon>arrow_downward</mat-icon>
+            </button>
+            }
+            <button type="button" class="icon_button delete" (click)="remove(item)"
+                [title]="item.kind === 'GROUP' ? 'Delete group' : 'Delete condition'">
+                <mat-icon>delete</mat-icon>
+            </button>
+        </div>
+    </div>
+    } @empty {
+    <div class="group_empty">Empty group: always true</div>
+    }
+
+    <div class="group_add">
+        <button type="button" class="add_button" (click)="addLeaf()">
+            <mat-icon>add</mat-icon>Condition
+        </button>
+        <button type="button" class="add_button" (click)="addGroup()">
+            <mat-icon>playlist_add</mat-icon>Group
+        </button>
+    </div>
+</div>

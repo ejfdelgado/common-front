@@ -1,0 +1,10 @@
+<div class="composite-condition-editor" [ngClass]="{'disabled': disabled}">
+  @if (text) {
+  <span class="condition_text" [title]="text">{{ text }}</span>
+  } @else {
+  <span class="condition_text placeholder">{{ placeholder || '-' }}</span>
+  }
+  @if (!disabled) {
+  <mat-icon class="edit_button" (click)="edit()" title="Edit">edit</mat-icon>
+  }
+</div>

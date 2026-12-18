@@ -24,6 +24,7 @@ export interface FieldDataType {
     | 'json_path'
     | 'dynamic_variable'
     | 'condition'
+    | 'composite_condition'
     | 'phone'
     | 'image-gallery'
     | 'camera-picker'
@@ -163,6 +164,13 @@ export interface FieldConditionDataType extends FieldDataType {
   condition: FieldJSONPathDetailDataType;
 }
 
+// Composite condition (CompositeConditionDataType: nested groups of conditions joined by AND / OR)
+
+export interface FieldCompositeConditionDataType extends FieldDataType {
+  // Same source options as json_path: the json used to pick the variables paths
+  compositeCondition: FieldJSONPathDetailDataType;
+}
+
 export interface FieldJSONPathDetailDataType {
   // Static json used to pick the path from
   json?: any;
@@ -202,6 +210,7 @@ export type AllFieldsDataType =
   | FieldJSONPathDataType
   | FieldDynamicVariableDataType
   | FieldConditionDataType
+  | FieldCompositeConditionDataType
   | ChipDataType
   | ContenteditableDataType
   | MDDataType
@@ -220,6 +229,7 @@ export interface JSONDetailDataType extends TemplateDetailDataType {
     | FieldJSONPathDataType
     | FieldDynamicVariableDataType
     | FieldConditionDataType
+    | FieldCompositeConditionDataType
     | ChipDataType
     | ContenteditableDataType
     | MDDataType

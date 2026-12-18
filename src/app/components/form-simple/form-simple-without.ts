@@ -35,6 +35,7 @@ import { JsonEditorComponent } from '@components/json-editor/json-editor.compone
 import { JsonPathEditorComponent } from '@components/json-path-editor/json-path-editor.component';
 import { DynamicVariableSelectorComponent } from '@components/dynamic-variable-selector/dynamic-variable-selector.component';
 import { ConditionEditorComponent } from '@components/condition-editor/condition-editor.component';
+import { CompositeConditionEditorComponent } from '@components/composite-condition-editor/composite-condition-editor.component';
 import { CameraPicker } from '@components/fields/camera-picker/camera-picker';
 import { MicPicker } from '@components/fields/mic-picker/mic-picker';
 import { SliderComponent } from '@components/fields/slider/slider';
@@ -65,6 +66,7 @@ import { TranslatePipe } from 'src/app/pipes/translate.pipe';
     JsonPathEditorComponent,
     DynamicVariableSelectorComponent,
     ConditionEditorComponent,
+    CompositeConditionEditorComponent,
     CameraPicker,
     MicPicker,
     SliderComponent,

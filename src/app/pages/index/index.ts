@@ -23,7 +23,13 @@ import { FormSimpleWithout } from '@components/form-simple/form-simple-without';
 import { FlatJsonDataType } from '@components/form-simple/form-simple';
 import { AllFieldsDataType, FilePickedDataType, ImageGalleryType } from 'types/fieldsTypes';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { MyTemplate } from 'ejfdelgado-common-ts';
+import {
+  CompositeConditionDataType,
+  ConditionType,
+  DynamicVariableRef,
+  LeafConditionDataType,
+  MyTemplate,
+} from 'ejfdelgado-common-ts';
 import { JsonEditorComponent } from '@components/json-editor/json-editor.component';
 import { FormsModule } from '@angular/forms';
 import { ConfigService } from '@services/config.service';
@@ -34,6 +40,47 @@ import { AvatarService } from 'src/app/services/avatar.service';
 import { Point3D } from 'src/types/BodyTypes';
 import { SnapshotType } from 'src/types/ActionGameTypes';
 import { PhotoGallery } from 'src/app/components/photo-gallery/photo-gallery';
+
+// Helpers to write the sample composite condition: a path inside model.raw, a constant and a leaf
+const variable = (path: string): DynamicVariableRef => ({ type: 'VAR', variable: path, constant: null });
+const constant = (value: any): DynamicVariableRef => ({ type: 'CONS', variable: '', constant: value });
+const leaf = (a: DynamicVariableRef, type: ConditionType, b: DynamicVariableRef): LeafConditionDataType => ({
+  kind: 'LEAF',
+  negated: false,
+  a,
+  type,
+  b,
+});
+
+// Sample value of the "Raw composite condition" field, true with model.raw:
+// person.age >= 18
+//   AND (person.colors CONTAINS "red" OR person.passion.experience > 20)
+//   AND NOT (person.profession == "Doctor" OR person.age < 18)
+const SAMPLE_COMPOSITE_CONDITION: CompositeConditionDataType = {
+  kind: 'GROUP',
+  negated: false,
+  list: [
+    leaf(variable('person.age'), '>=', constant(18)),
+    {
+      kind: 'GROUP',
+      operator: 'AND',
+      negated: false,
+      list: [
+        leaf(variable('person.colors'), 'CONTAINS', constant('red')),
+        { ...leaf(variable('person.passion.experience'), '>', constant(20)), operator: 'OR' },
+      ],
+    },
+    {
+      kind: 'GROUP',
+      operator: 'AND',
+      negated: true,
+      list: [
+        leaf(variable('person.profession'), '==', constant('Doctor')),
+        { ...leaf(variable('person.age'), '<', constant(18)), operator: 'OR' },
+      ],
+    },
+  ],
+};
 
 @Component({
   selector: 'app-index',
@@ -123,6 +170,13 @@ export class Index implements AfterViewInit {
       required: false,
       condition: { jsonKey: 'raw' },
     },
+    {
+      label: 'Raw composite condition',
+      type: 'composite_condition',
+      key: 'rawCompositeCondition',
+      required: false,
+      compositeCondition: { jsonKey: 'raw' },
+    },
     { label: 'Camera', type: 'camera-picker', key: 'camera', required: false },
     { label: 'Mic', type: 'mic-picker', key: 'mic', required: false },
     {
@@ -174,6 +228,7 @@ export class Index implements AfterViewInit {
         colors: ['red', 'green'],
       },
     },
+    rawCompositeCondition: SAMPLE_COMPOSITE_CONDITION,
     camera: null,
     document: null,
   };
