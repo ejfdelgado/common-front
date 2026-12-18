@@ -5,8 +5,15 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { firstValueFrom } from 'rxjs';
 import { ConditionEditorComponent } from '@components/condition-editor/condition-editor.component';
+import {
+    ConditionDialog,
+    ConditionDialogData,
+    ConditionDialogResult
+} from '@components/condition-editor/condition-dialog/condition-dialog';
 import { ConfirmDialogService } from 'src/app/services/confirm-dialog.service';
 import {
     CompositeConditionDataType,
@@ -17,10 +24,16 @@ import {
     LeafConditionDataType,
     NEGATION_TYPE,
     compositeConditionToText,
+    conditionToText,
+    evaluateCompositeCondition,
+    resolveDynamicVariable,
+    stringifyValue,
 } from 'ejfdelgado-common-ts';
+import { ConditionResultComponent } from './condition-result.component';
 
-// Edits, in place, the list of a group of conditions: its leaves use app-condition-editor
-// and its inner groups use this same component, nested inside the row of the item.
+// Edits, in place, the list of a group of conditions: its leaves are shown as read only text
+// and edited one at a time in ConditionDialog; its inner groups use this same component,
+// nested inside the row of the item.
 @Component({
     selector: 'app-composite-condition-group',
     standalone: true,
@@ -28,7 +41,7 @@ import {
         CommonModule,
         FormsModule,
         MatIconModule,
-        ConditionEditorComponent,
+        ConditionResultComponent,
     ],
     templateUrl: './composite-condition-group.component.html',
     styleUrls: ['./composite-condition-group.component.scss'],
@@ -45,6 +58,7 @@ export class CompositeConditionGroupComponent {
     readonly negationType = NEGATION_TYPE;
 
     constructor(
+        private dialog: MatDialog,
         private confirmDialog: ConfirmDialogService,
         private cdr: ChangeDetectorRef,
     ) { }
@@ -78,13 +92,61 @@ export class CompositeConditionGroupComponent {
         item.operator = operator;
     }
 
-    // Updated in place, so the item keeps its kind, its operator and its identity in the list
-    changeLeaf(item: CompositeConditionDataType, condition: ConditionDataType) {
-        Object.assign(item, condition);
+    leafText(item: CompositeConditionDataType): string {
+        return conditionToText(item as LeafConditionDataType);
     }
 
-    addLeaf() {
-        this.group.list.push(CompositeConditionGroupComponent.emptyLeaf());
+    // Result of an item (leaf or group, negation included) against json
+    isTrue(item: CompositeConditionDataType): boolean {
+        return evaluateCompositeCondition(item, this.json);
+    }
+
+    // Tooltip of a leaf result with the resolved values, e.g. 41 >= 18 → true
+    leafDetail(item: CompositeConditionDataType): string {
+        const leaf = item as LeafConditionDataType;
+        const a = stringifyValue(resolveDynamicVariable(leaf.a, this.json));
+        const b = stringifyValue(resolveDynamicVariable(leaf.b, this.json));
+        const expression = `${a} ${leaf.type} ${b}`;
+        const detail = leaf.negated ? `NOT (${expression})` : expression;
+        return `${detail} → ${this.isTrue(leaf)}`;
+    }
+
+    // Edits one condition in its own dialog. Resolves the edited condition, or null on cancel.
+    private async openConditionDialog(value: ConditionDataType | null): Promise<ConditionDataType | null> {
+        const data: ConditionDialogData = {
+            json: this.json ?? {},
+            value,
+            title: value ? 'Edit condition' : 'New condition',
+        };
+        const dialogRef = this.dialog.open<ConditionDialog, ConditionDialogData, ConditionDialogResult>(ConditionDialog, {
+            // As wide as the display allows; maxWidth overrides the 80vw default of Material
+            width: '95vw',
+            maxWidth: '95vw',
+            autoFocus: false,
+            disableClose: true,
+            data,
+        });
+        const result = await firstValueFrom(dialogRef.afterClosed());
+        return result?.value ?? null;
+    }
+
+    async editLeaf(item: CompositeConditionDataType) {
+        const condition = await this.openConditionDialog(item as LeafConditionDataType);
+        if (condition) {
+            // Updated in place, so the item keeps its kind, its operator and its identity in the list
+            Object.assign(item, condition);
+        }
+        // The dialog closes outside any template event and the app is zoneless
+        this.cdr.markForCheck();
+    }
+
+    // The new condition is added only when its dialog is accepted
+    async addLeaf() {
+        const condition = await this.openConditionDialog(null);
+        if (condition) {
+            this.group.list.push({ ...CompositeConditionGroupComponent.emptyLeaf(), ...condition });
+        }
+        this.cdr.markForCheck();
     }
 
     addGroup() {

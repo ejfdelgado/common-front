@@ -7,6 +7,11 @@
             }
         </select>
         <span class="group_label">{{ root ? 'Conditions' : 'Group' }}</span>
+        @if (!root) {
+        <!-- The root result is in the preview of the dialog -->
+        <app-condition-result class="group_result" [value]="isTrue(group)"
+            [detail]="'Group result: ' + isTrue(group)"></app-condition-result>
+        }
     </div>
 
     @for (item of group.list; track item; let i = $index, first = $first, last = $last) {
@@ -24,8 +29,13 @@
 
         <div class="item_body">
             @if (item.kind === 'LEAF') {
-            <app-condition-editor [ngModel]="item" (ngModelChange)="changeLeaf(item, $event)"
-                [json]="json"></app-condition-editor>
+            <div class="leaf_view">
+                <span class="leaf_text" [title]="leafText(item)">{{ leafText(item) }}</span>
+                <app-condition-result [value]="isTrue(item)" [detail]="leafDetail(item)"></app-condition-result>
+                <button type="button" class="icon_button" (click)="editLeaf(item)" title="Edit condition">
+                    <mat-icon>edit</mat-icon>
+                </button>
+            </div>
             } @else {
             <app-composite-condition-group [group]="asGroup(item)" [json]="json"></app-composite-condition-group>
             }

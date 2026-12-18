@@ -19,16 +19,3 @@ mat-dialog-content {
     font-family: monospace;
     word-break: break-word;
 }
-
-.preview_result {
-    flex: none;
-    cursor: default;
-}
-
-.preview_result.is_true {
-    color: rgb(46, 160, 67);
-}
-
-.preview_result.is_false {
-    color: rgb(218, 54, 51);
-}

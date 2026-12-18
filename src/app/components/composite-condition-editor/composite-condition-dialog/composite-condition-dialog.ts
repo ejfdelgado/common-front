@@ -9,6 +9,7 @@ import {
   evaluateCompositeCondition,
 } from 'ejfdelgado-common-ts';
 import { CompositeConditionGroupComponent } from '../composite-condition-group.component';
+import { ConditionResultComponent } from '../condition-result.component';
 
 export interface CompositeConditionDialogData {
   // Json used to pick the variables paths
@@ -30,6 +31,7 @@ export interface CompositeConditionDialogResult {
     MatButtonModule,
     MatIcon,
     CompositeConditionGroupComponent,
+    ConditionResultComponent,
   ],
   templateUrl: './composite-condition-dialog.html',
   styleUrl: './composite-condition-dialog.scss',

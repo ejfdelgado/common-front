@@ -33,6 +33,11 @@
     font-size: 0.9em;
 }
 
+// At the right of the header
+.group_result {
+    margin-left: auto;
+}
+
 .group_empty {
     color: gray;
     font-style: italic;
@@ -55,6 +60,26 @@
 .item_body {
     flex: 1;
     min-width: 0;
+}
+
+// Read only condition with its edit button at the end, like app-composite-condition-editor
+.leaf_view {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    border: 1px solid gray;
+}
+
+.leaf_text {
+    flex: 1;
+    min-width: 0;
+    font-family: monospace;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .item_actions {

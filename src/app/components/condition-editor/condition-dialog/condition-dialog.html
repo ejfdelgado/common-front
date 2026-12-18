@@ -1,0 +1,8 @@
+<h2 mat-dialog-title>{{ data.title || 'Edit condition' }}</h2>
+<mat-dialog-content>
+    <app-condition-editor [ngModel]="value" (ngModelChange)="change($event)" [json]="data.json"></app-condition-editor>
+</mat-dialog-content>
+<mat-dialog-actions>
+    <button mat-flat-button (click)="accept()"><mat-icon>check</mat-icon>Accept</button>
+    <button mat-button (click)="close()"><mat-icon>close</mat-icon>Cancel</button>
+</mat-dialog-actions>

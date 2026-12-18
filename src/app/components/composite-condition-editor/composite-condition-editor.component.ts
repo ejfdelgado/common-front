@@ -14,7 +14,9 @@ import { MatIconModule } from '@angular/material/icon';
 import {
     CompositeConditionDataType,
     compositeConditionToText,
+    evaluateCompositeCondition,
 } from 'ejfdelgado-common-ts';
+import { ConditionResultComponent } from './condition-result.component';
 import {
     CompositeConditionDialog,
     CompositeConditionDialogData,
@@ -29,6 +31,7 @@ import {
     imports: [
         CommonModule,
         MatIconModule,
+        ConditionResultComponent,
     ],
     templateUrl: './composite-condition-editor.component.html',
     providers: [
@@ -76,6 +79,11 @@ export class CompositeConditionEditorComponent implements ControlValueAccessor {
         this.cdr.markForCheck();
     }
 
+    // Result against json, which may change while the value does not
+    isTrue(): boolean {
+        return evaluateCompositeCondition(this.value, this.json);
+    }
+
     private setValue(value: CompositeConditionDataType | null) {
         this.value = value;
         this.text = compositeConditionToText(value);
@@ -92,7 +100,8 @@ export class CompositeConditionEditorComponent implements ControlValueAccessor {
         };
         const dialogRef = this.dialog.open<CompositeConditionDialog, CompositeConditionDialogData, CompositeConditionDialogResult>(
             CompositeConditionDialog, {
-            width: '1000px',
+            // As wide as the display allows; maxWidth overrides the 80vw default of Material
+            width: '95vw',
             maxWidth: '95vw',
             autoFocus: false,
             // Avoid losing the edition with a click outside: use Accept or Cancel

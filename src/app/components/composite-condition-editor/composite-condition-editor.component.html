@@ -1,6 +1,7 @@
 <div class="composite-condition-editor" [ngClass]="{'disabled': disabled}">
   @if (text) {
   <span class="condition_text" [title]="text">{{ text }}</span>
+  <app-condition-result [value]="isTrue()" [detail]="'Result with the current data: ' + isTrue()"></app-condition-result>
   } @else {
   <span class="condition_text placeholder">{{ placeholder || '-' }}</span>
   }
