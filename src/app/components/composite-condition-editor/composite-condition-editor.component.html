@@ -1,11 +1,16 @@
-<div class="composite-condition-editor" [ngClass]="{'disabled': disabled}">
-  @if (text) {
-  <span class="condition_text" [title]="text">{{ text }}</span>
-  <app-condition-result [value]="isTrue()" [detail]="'Result with the current data: ' + isTrue()"></app-condition-result>
-  } @else {
-  <span class="condition_text placeholder">{{ placeholder || '-' }}</span>
+<div class="composite-condition-editor">
+  @if (placeholder) {
+  <div class="condition_label">{{ placeholder }}</div>
   }
-  @if (!disabled) {
-  <mat-icon class="edit_button" (click)="edit()" title="Edit">edit</mat-icon>
-  }
+  <div class="condition_row" [ngClass]="{'disabled': disabled}">
+    @if (text) {
+    <span class="condition_text" [title]="text">{{ text }}</span>
+    <app-condition-result [value]="isTrue()" [detail]="'Result with the current data: ' + isTrue()"></app-condition-result>
+    } @else {
+    <span class="condition_text placeholder">-</span>
+    }
+    @if (!disabled) {
+    <mat-icon class="edit_button" (click)="edit()" title="Edit">edit</mat-icon>
+    }
+  </div>
 </div>

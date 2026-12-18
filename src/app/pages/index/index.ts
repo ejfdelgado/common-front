@@ -171,7 +171,7 @@ export class Index implements AfterViewInit {
       condition: { jsonKey: 'raw' },
     },
     {
-      label: 'Raw composite condition',
+      label: 'Este es mi composite',
       type: 'composite_condition',
       key: 'rawCompositeCondition',
       required: false,

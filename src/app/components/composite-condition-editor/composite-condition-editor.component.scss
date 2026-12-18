@@ -1,6 +1,18 @@
+// Label above the row, like app-condition-editor
 .composite-condition-editor {
     --action_color: rgb(94, 180, 255);
     --action_color_hover: rgb(0, 21, 255);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.condition_label {
+    color: gray;
+    font-size: 0.9em;
+}
+
+.condition_row {
     display: flex;
     flex-direction: row;
     align-items: center;
