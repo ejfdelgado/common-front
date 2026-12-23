@@ -24,6 +24,7 @@ import { FlatJsonDataType } from '@components/form-simple/form-simple';
 import {
   AllFieldsDataType,
   CustomDate,
+  CustomDateTime,
   CustomLocation,
   FilePickedDataType,
   ImageGalleryType,
@@ -48,6 +49,8 @@ import { SnapshotType } from 'src/types/ActionGameTypes';
 import { PhotoGallery } from 'src/app/components/photo-gallery/photo-gallery';
 import { LocationFieldComponent } from '@components/fields/location-field/location-field';
 import { DateFieldComponent } from '@components/fields/date-field/date-field';
+import { DateTimeFieldComponent } from '@components/fields/date-time-field/date-time-field';
+import { describeCustomDateTime } from '@components/fields/date-time-field/custom-date-time.utils';
 
 // Helpers to write the sample composite condition: a path inside model.raw, a constant and a leaf
 const variable = (path: string): DynamicVariableRef => ({ type: 'VAR', variable: path, constant: null });
@@ -104,6 +107,7 @@ const SAMPLE_COMPOSITE_CONDITION: CompositeConditionDataType = {
     PhotoGallery,
     LocationFieldComponent,
     DateFieldComponent,
+    DateTimeFieldComponent,
   ],
   templateUrl: './index.html',
   styleUrl: './index.scss',
@@ -202,6 +206,8 @@ export class Index implements AfterViewInit {
         maxDate: { yearMonthDay: '2026-12-31' },
       },
     },
+    // CustomDateTime inside a form, no limits; the stored zone is used (runtime zone when missing)
+    { label: 'Meeting', type: 'datetime', key: 'meeting', required: false },
     {
       label: '3d Model',
       type: 'file',
@@ -261,12 +267,35 @@ export class Index implements AfterViewInit {
       lng: -74.075833,
     } as CustomLocation,
     eventDate: { yearMonthDay: '2026-02-28' } as CustomDate,
+    // No timeZone: the field falls back to getCurentIANAZone()
+    meeting: { epoch: Date.parse('2026-12-24T19:30:00Z') } as CustomDateTime,
   };
 
   // CustomDate edited standalone with [(ngModel)] and its own range (both ends included)
   birthDate: CustomDate | null = { yearMonthDay: '1984-02-29' };
   birthMinDate: CustomDate = { yearMonthDay: '1920-01-01' };
   birthMaxDate: CustomDate = { yearMonthDay: '2026-12-23' };
+
+  // CustomDateTime standalone with [(ngModel)]. Value, min and max use three different
+  // zones on purpose: the field compares them by epoch and shows them in the selected zone.
+  flightDeparture: CustomDateTime | null = {
+    epoch: Date.parse('2026-12-23T15:30:00+01:00'),
+    timeZone: 'Europe/Madrid',
+  };
+  // 1 Dec 2026, 8:00 AM in Bogotá
+  flightMinDate: CustomDateTime = {
+    epoch: Date.parse('2026-12-01T08:00:00-05:00'),
+    timeZone: 'America/Bogota',
+  };
+  // 31 Jan 2027, 11:59:59 PM in Tokyo
+  flightMaxDate: CustomDateTime = {
+    epoch: Date.parse('2027-01-31T23:59:59+09:00'),
+    timeZone: 'Asia/Tokyo',
+  };
+
+  describeDateTime(value: CustomDateTime | null): string {
+    return value ? describeCustomDateTime(value) : '';
+  }
 
   // CustomLocation edited standalone with [(ngModel)]; null shows the empty state
   standaloneLocation: CustomLocation | null = null;

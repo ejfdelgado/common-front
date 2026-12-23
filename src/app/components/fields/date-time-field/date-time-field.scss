@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.date-time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &.disabled .label {
+    opacity: 0.38;
+  }
+}
+
+.label,
+.range {
+  font-size: 0.75rem;
+  color: var(--mat-sys-on-surface-variant, #49454f);
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  mat-form-field {
+    min-width: 0;
+  }
+
+  .date {
+    flex: 2 1 22em;
+    width: auto;
+  }
+
+  .zone {
+    flex: 1 1 12em;
+  }
+}
+
+.time {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+
+  .number {
+    width: 5.5em;
+  }
+
+  .meridiem {
+    width: 6.5em;
+    margin-left: 4px;
+  }
+}
+
+.separator {
+  font-weight: bold;
+}

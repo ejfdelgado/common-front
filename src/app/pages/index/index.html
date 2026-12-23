@@ -66,6 +66,14 @@
 </div>
 
 <div class="form_sample">
+    <span>Date time field (standalone, ngModel, min in Bogotá / max in Tokyo)</span>
+    <app-date-time-field label="Flight departure" [(ngModel)]="flightDeparture"
+        [minDate]="flightMinDate" [maxDate]="flightMaxDate"></app-date-time-field>
+    <pre>{{ flightDeparture | json }}</pre>
+    <span>{{ describeDateTime(flightDeparture) }}</span>
+</div>
+
+<div class="form_sample">
     <app-form-simple-without [model]="model" [fields]="fields"></app-form-simple-without>
 </div>
 

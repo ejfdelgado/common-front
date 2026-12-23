@@ -32,7 +32,8 @@ export interface FieldDataType {
     | 'slider'
     | 'emoji'
     | 'location'
-    | 'date';
+    | 'date'
+    | 'datetime';
   label: string;
   key: string;
   required?: boolean;
@@ -220,7 +221,8 @@ export type AllFieldsDataType =
   | FieldToggleDataType
   | FieldSelectDataType
   | SliderDataType
-  | DateDataType;
+  | DateDataType
+  | DateTimeDataType;
 
 export interface JSONDetailDataType extends TemplateDetailDataType {
   fields: (
@@ -241,6 +243,7 @@ export interface JSONDetailDataType extends TemplateDetailDataType {
     | FieldSelectDataType
     | SliderDataType
     | DateDataType
+    | DateTimeDataType
   )[];
 }
 
@@ -263,6 +266,16 @@ export interface DateDetailDataType {
 
 export interface DateDataType extends FieldDataType {
   date?: DateDetailDataType;
+}
+
+export interface DateTimeDetailDataType {
+  // Both included; each may use its own time zone (compared by epoch)
+  minDate?: CustomDateTime;
+  maxDate?: CustomDateTime;
+}
+
+export interface DateTimeDataType extends FieldDataType {
+  dateTime?: DateTimeDetailDataType;
 }
 
 export interface CustomLocation {

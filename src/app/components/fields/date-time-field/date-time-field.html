@@ -1,0 +1,93 @@
+<div class="date-time-field" [class.disabled]="disabled">
+  @if (label) {
+  <span class="label">{{ label }}</span>
+  }
+  <div class="row">
+    <app-date-field
+      class="date"
+      [ngModel]="date"
+      (ngModelChange)="onDateChange($event)"
+      [disabled]="disabled"
+      [minDate]="dateMin"
+      [maxDate]="dateMax"
+    ></app-date-field>
+
+    <div class="time">
+      <mat-form-field appearance="outline" class="number" subscriptSizing="dynamic">
+        <mat-label>{{ "dateTimeField.hour" | translate : "general" | async }}</mat-label>
+        <input
+          matInput
+          type="number"
+          min="1"
+          max="12"
+          [(ngModel)]="hour"
+          (change)="onTimeChange()"
+          [disabled]="disabled"
+        />
+      </mat-form-field>
+      <span class="separator">:</span>
+      <mat-form-field appearance="outline" class="number" subscriptSizing="dynamic">
+        <mat-label>{{ "dateTimeField.minute" | translate : "general" | async }}</mat-label>
+        <input
+          matInput
+          type="number"
+          min="0"
+          max="59"
+          [(ngModel)]="minute"
+          (change)="onTimeChange()"
+          [disabled]="disabled"
+        />
+      </mat-form-field>
+      <span class="separator">:</span>
+      <mat-form-field appearance="outline" class="number" subscriptSizing="dynamic">
+        <mat-label>{{ "dateTimeField.second" | translate : "general" | async }}</mat-label>
+        <input
+          matInput
+          type="number"
+          min="0"
+          max="59"
+          [(ngModel)]="second"
+          (change)="onTimeChange()"
+          [disabled]="disabled"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="meridiem" subscriptSizing="dynamic">
+        <mat-label>{{ "dateTimeField.meridiem" | translate : "general" | async }}</mat-label>
+        <mat-select
+          [value]="meridiem"
+          [disabled]="disabled"
+          (selectionChange)="onMeridiemChange($event.value)"
+        >
+          <mat-option value="AM">{{ "dateTimeField.am" | translate : "general" | async }}</mat-option>
+          <mat-option value="PM">{{ "dateTimeField.pm" | translate : "general" | async }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="zone" subscriptSizing="dynamic">
+      <mat-label>{{ "dateTimeField.timeZone" | translate : "general" | async }}</mat-label>
+      <mat-select
+        [value]="timeZone"
+        [disabled]="disabled"
+        (selectionChange)="onTimeZoneChange($event.value)"
+      >
+        @for (zone of timeZones; track zone) {
+        <mat-option [value]="zone">{{ formatZone(zone) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (minText || maxText) {
+  <span class="range">
+    @if (minText) {
+    {{ "dateTimeField.min" | translate : "general" | async }} {{ minText }}
+    }
+    @if (minText && maxText) { · }
+    @if (maxText) {
+    {{ "dateTimeField.max" | translate : "general" | async }} {{ maxText }}
+    }
+  </span>
+  }
+</div>

@@ -58,6 +58,17 @@
       "Diciembre"
     ]
   },
+  "dateTimeField": {
+    "hour": "Hora",
+    "minute": "Min",
+    "second": "Seg",
+    "meridiem": "AM/PM",
+    "am": "a. m.",
+    "pm": "p. m.",
+    "timeZone": "Zona horaria",
+    "min": "Desde",
+    "max": "Hasta"
+  },
   "emoji_input": {
     "errors": {
       "required": "Se requiere un emoji"

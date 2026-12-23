@@ -40,6 +40,7 @@ import { CameraPicker } from '@components/fields/camera-picker/camera-picker';
 import { MicPicker } from '@components/fields/mic-picker/mic-picker';
 import { LocationFieldComponent } from '@components/fields/location-field/location-field';
 import { DateFieldComponent } from '@components/fields/date-field/date-field';
+import { DateTimeFieldComponent } from '@components/fields/date-time-field/date-time-field';
 import { SliderComponent } from '@components/fields/slider/slider';
 import { EmojiInputComponent } from '../fields/emoji-input/emoji-input';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
@@ -73,6 +74,7 @@ import { TranslatePipe } from 'src/app/pipes/translate.pipe';
     MicPicker,
     LocationFieldComponent,
     DateFieldComponent,
+    DateTimeFieldComponent,
     SliderComponent,
     EmojiInputComponent,
     TranslatePipe,
