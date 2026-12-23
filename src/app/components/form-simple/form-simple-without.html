@@ -78,6 +78,11 @@
         } @else if (field.type=='location') {
         <app-location-field [formControl]="formControlMap[field.key]"
             [label]="field.label | translate : languageFolder | async"></app-location-field>
+        } @else if (field.type=='date') {
+        <app-date-field [formControl]="formControlMap[field.key]"
+            [label]="field.label | translate : languageFolder | async"
+            [minDate]="castDateType(field).date?.minDate ?? null"
+            [maxDate]="castDateType(field).date?.maxDate ?? null"></app-date-field>
         } @else if (field.type=='slider') {
         <app-slider [label]="field.label | translate : languageFolder | async" [formControl]="formControlMap[field.key]"
             [config]="castSliderType(field).slider"></app-slider>

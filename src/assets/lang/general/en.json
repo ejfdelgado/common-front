@@ -38,6 +38,26 @@
     "notFound": "Address not found",
     "noAddress": "No address found for that place"
   },
+  "dateField": {
+    "year": "Year",
+    "month": "Month",
+    "day": "Day",
+    "calendar": "Open calendar",
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ]
+  },
   "emoji_input": {
     "errors": {
       "required": "Emoji is required"

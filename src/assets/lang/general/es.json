@@ -38,6 +38,26 @@
     "notFound": "No se encontró la dirección",
     "noAddress": "No se encontró una dirección para ese lugar"
   },
+  "dateField": {
+    "year": "Año",
+    "month": "Mes",
+    "day": "Día",
+    "calendar": "Abrir calendario",
+    "months": [
+      "Enero",
+      "Febrero",
+      "Marzo",
+      "Abril",
+      "Mayo",
+      "Junio",
+      "Julio",
+      "Agosto",
+      "Septiembre",
+      "Octubre",
+      "Noviembre",
+      "Diciembre"
+    ]
+  },
   "emoji_input": {
     "errors": {
       "required": "Se requiere un emoji"

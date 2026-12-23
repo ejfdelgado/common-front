@@ -1,0 +1,60 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &.disabled .label {
+    opacity: 0.38;
+  }
+}
+
+.label {
+  font-size: 0.75rem;
+  color: var(--mat-sys-on-surface-variant, #49454f);
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+
+  mat-form-field {
+    min-width: 0;
+  }
+
+  .year {
+    flex: 0 1 7.5em;
+  }
+
+  .month {
+    flex: 1 1 10em;
+  }
+
+  .day {
+    flex: 0 1 6em;
+  }
+}
+
+.calendar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.calendar-input {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

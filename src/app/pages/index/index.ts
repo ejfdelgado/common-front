@@ -23,6 +23,7 @@ import { FormSimpleWithout } from '@components/form-simple/form-simple-without';
 import { FlatJsonDataType } from '@components/form-simple/form-simple';
 import {
   AllFieldsDataType,
+  CustomDate,
   CustomLocation,
   FilePickedDataType,
   ImageGalleryType,
@@ -46,6 +47,7 @@ import { Point3D } from 'src/types/BodyTypes';
 import { SnapshotType } from 'src/types/ActionGameTypes';
 import { PhotoGallery } from 'src/app/components/photo-gallery/photo-gallery';
 import { LocationFieldComponent } from '@components/fields/location-field/location-field';
+import { DateFieldComponent } from '@components/fields/date-field/date-field';
 
 // Helpers to write the sample composite condition: a path inside model.raw, a constant and a leaf
 const variable = (path: string): DynamicVariableRef => ({ type: 'VAR', variable: path, constant: null });
@@ -101,6 +103,7 @@ const SAMPLE_COMPOSITE_CONDITION: CompositeConditionDataType = {
     Leaderboard,
     PhotoGallery,
     LocationFieldComponent,
+    DateFieldComponent,
   ],
   templateUrl: './index.html',
   styleUrl: './index.scss',
@@ -188,6 +191,17 @@ export class Index implements AfterViewInit {
     { label: 'Mic', type: 'mic-picker', key: 'mic', required: false },
     // CustomLocation edited inside a form: read-only text + pencil that opens the map dialog
     { label: 'Location', type: 'location', key: 'location', required: false },
+    // CustomDate edited inside a form: year / month / day selects + calendar, limited to 2026
+    {
+      label: 'Event date',
+      type: 'date',
+      key: 'eventDate',
+      required: false,
+      date: {
+        minDate: { yearMonthDay: '2026-01-15' },
+        maxDate: { yearMonthDay: '2026-12-31' },
+      },
+    },
     {
       label: '3d Model',
       type: 'file',
@@ -246,7 +260,13 @@ export class Index implements AfterViewInit {
       lat: 4.598056,
       lng: -74.075833,
     } as CustomLocation,
+    eventDate: { yearMonthDay: '2026-02-28' } as CustomDate,
   };
+
+  // CustomDate edited standalone with [(ngModel)] and its own range (both ends included)
+  birthDate: CustomDate | null = { yearMonthDay: '1984-02-29' };
+  birthMinDate: CustomDate = { yearMonthDay: '1920-01-01' };
+  birthMaxDate: CustomDate = { yearMonthDay: '2026-12-23' };
 
   // CustomLocation edited standalone with [(ngModel)]; null shows the empty state
   standaloneLocation: CustomLocation | null = null;

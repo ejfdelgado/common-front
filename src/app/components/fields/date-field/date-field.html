@@ -1,0 +1,70 @@
+<div class="date-field" [class.disabled]="disabled">
+  @if (label) {
+  <span class="label">{{ label }}</span>
+  }
+  <div class="row">
+    <mat-form-field appearance="outline" class="year" subscriptSizing="dynamic">
+      <mat-label>{{ "dateField.year" | translate : "general" | async }}</mat-label>
+      <mat-select
+        [value]="year"
+        [disabled]="disabled"
+        (selectionChange)="onYearChange($event.value)"
+        (closed)="onSelectClosed()"
+      >
+        @for (option of yearOptions; track option) {
+        <mat-option [value]="option">{{ option }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="month" subscriptSizing="dynamic">
+      <mat-label>{{ "dateField.month" | translate : "general" | async }}</mat-label>
+      <mat-select
+        [value]="month"
+        [disabled]="disabled"
+        (selectionChange)="onMonthChange($event.value)"
+        (closed)="onSelectClosed()"
+      >
+        @for (option of monthOptions; track option) {
+        <!-- months is an array in the lang files (numeric path segments are array indexes), so base 0 -->
+        <mat-option [value]="option">{{ "dateField.months." + (option - 1) | translate : "general" | async }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="day" subscriptSizing="dynamic">
+      <mat-label>{{ "dateField.day" | translate : "general" | async }}</mat-label>
+      <mat-select
+        [value]="day"
+        [disabled]="disabled"
+        (selectionChange)="onDayChange($event.value)"
+        (closed)="onSelectClosed()"
+      >
+        @for (option of dayOptions; track option) {
+        <mat-option [value]="option">{{ option }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Invisible input: the datepicker needs one to read/write its value and to anchor the popup -->
+    <span class="calendar">
+      <input
+        class="calendar-input"
+        tabindex="-1"
+        aria-hidden="true"
+        [matDatepicker]="picker"
+        [min]="minMoment"
+        [max]="maxMoment"
+        [value]="calendarValue"
+        [disabled]="disabled"
+        (dateChange)="onCalendarChange($event.value)"
+      />
+      <mat-datepicker-toggle
+        [for]="picker"
+        [disabled]="disabled"
+        [attr.title]="'dateField.calendar' | translate : 'general' | async"
+      ></mat-datepicker-toggle>
+      <mat-datepicker #picker [startAt]="calendarStartAt"></mat-datepicker>
+    </span>
+  </div>
+</div>

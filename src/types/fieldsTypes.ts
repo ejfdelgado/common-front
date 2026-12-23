@@ -31,7 +31,8 @@ export interface FieldDataType {
     | 'mic-picker'
     | 'slider'
     | 'emoji'
-    | 'location';
+    | 'location'
+    | 'date';
   label: string;
   key: string;
   required?: boolean;
@@ -218,7 +219,8 @@ export type AllFieldsDataType =
   | ImageGalleryDataType
   | FieldToggleDataType
   | FieldSelectDataType
-  | SliderDataType;
+  | SliderDataType
+  | DateDataType;
 
 export interface JSONDetailDataType extends TemplateDetailDataType {
   fields: (
@@ -238,6 +240,7 @@ export interface JSONDetailDataType extends TemplateDetailDataType {
     | FieldToggleDataType
     | FieldSelectDataType
     | SliderDataType
+    | DateDataType
   )[];
 }
 
@@ -250,6 +253,16 @@ export interface SliderDetailDataType {
 
 export interface SliderDataType extends FieldDataType {
   slider: SliderDetailDataType;
+}
+
+export interface DateDetailDataType {
+  // Both included; missing means 100 years back / 20 years ahead of today
+  minDate?: CustomDate;
+  maxDate?: CustomDate;
+}
+
+export interface DateDataType extends FieldDataType {
+  date?: DateDetailDataType;
 }
 
 export interface CustomLocation {

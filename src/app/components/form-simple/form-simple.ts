@@ -24,7 +24,8 @@ import {
   ImageGalleryDataType,
   MDDataType,
   MDDetailDataType,
-  SliderDataType
+  SliderDataType,
+  DateDataType
 } from 'types/fieldsTypes';
 
 // Shared empty json so template bindings keep a stable reference (avoids NG0100)
@@ -255,6 +256,10 @@ export abstract class FormSimple implements DifferedStore {
 
   castSliderType(el: FieldDataType): SliderDataType {
     return (el as SliderDataType);
+  }
+
+  castDateType(el: FieldDataType): DateDataType {
+    return (el as DateDataType);
   }
 
   castImageGalleryType(el: FieldDataType): ImageGalleryDataType {

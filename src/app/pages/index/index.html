@@ -59,6 +59,13 @@
 </div>
 
 <div class="form_sample">
+    <span>Date field (standalone, ngModel, min/max)</span>
+    <app-date-field label="Birth date" [(ngModel)]="birthDate"
+        [minDate]="birthMinDate" [maxDate]="birthMaxDate"></app-date-field>
+    <pre>{{ birthDate | json }}</pre>
+</div>
+
+<div class="form_sample">
     <app-form-simple-without [model]="model" [fields]="fields"></app-form-simple-without>
 </div>
 

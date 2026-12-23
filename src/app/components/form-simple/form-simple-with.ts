@@ -40,6 +40,7 @@ import { CompositeConditionEditorComponent } from '@components/composite-conditi
 import { CameraPicker } from '@components/fields/camera-picker/camera-picker';
 import { MicPicker } from '@components/fields/mic-picker/mic-picker';
 import { LocationFieldComponent } from '@components/fields/location-field/location-field';
+import { DateFieldComponent } from '@components/fields/date-field/date-field';
 import { SliderComponent } from '@components/fields/slider/slider';
 import { EmojiInputComponent } from '../fields/emoji-input/emoji-input';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
@@ -73,6 +74,7 @@ import { TranslatePipe } from 'src/app/pipes/translate.pipe';
     CameraPicker,
     MicPicker,
     LocationFieldComponent,
+    DateFieldComponent,
     SliderComponent,
     EmojiInputComponent,
     TranslatePipe,
