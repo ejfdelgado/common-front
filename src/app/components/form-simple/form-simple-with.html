@@ -79,6 +79,9 @@
         <app-camera-picker [formControl]="formControlMap[field.key]"></app-camera-picker>
         } @else if (field.type=='mic-picker') {
         <app-mic-picker [formControl]="formControlMap[field.key]"></app-mic-picker>
+        } @else if (field.type=='location') {
+        <app-location-field [formControl]="formControlMap[field.key]"
+            [label]="field.label | translate : languageFolder | async"></app-location-field>
         } @else if (field.type=='slider') {
         <app-slider [label]="field.label | translate : languageFolder | async" [formControl]="formControlMap[field.key]"
             [config]="castSliderType(field).slider"></app-slider>

@@ -25,6 +25,19 @@
     "title": "Select Camera",
     "camera": "Camera"
   },
+  "locationField": {
+    "title": "Location",
+    "address": "Address",
+    "complement": "Complement (apartment, floor, reference...)",
+    "lat": "Latitude",
+    "lng": "Longitude",
+    "search": "Search address",
+    "edit": "Edit location",
+    "empty": "No location",
+    "mapHint": "Double click on the map to pick a place",
+    "notFound": "Address not found",
+    "noAddress": "No address found for that place"
+  },
   "emoji_input": {
     "errors": {
       "required": "Emoji is required"

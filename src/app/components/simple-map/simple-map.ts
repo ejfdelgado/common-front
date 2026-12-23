@@ -1,4 +1,12 @@
-import { Component, ElementRef, ViewChild, AfterViewInit, Input } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  ViewChild,
+  AfterViewInit,
+  Input,
+  Output,
+  EventEmitter,
+} from '@angular/core';
 import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
 import { environment } from 'environments/environment';
 import { Subject } from 'rxjs';
@@ -29,6 +37,8 @@ export class SimpleMapComponent implements AfterViewInit {
   @Input() transform?: (a: MarkType) => Promise<string>;
   // Extra options merged over the defaults (e.g. renderingType VECTOR to allow heading)
   @Input() mapOptions: google.maps.MapOptions = {};
+  // Emits once the google.maps.Map instance exists (ngAfterViewInit is async)
+  @Output() mapReady = new EventEmitter<google.maps.Map>();
 
   map!: google.maps.Map;
   mapLib: any;
@@ -71,6 +81,7 @@ export class SimpleMapComponent implements AfterViewInit {
       };
 
       this.map = new Map(this.mapElement.nativeElement, mapOptions);
+      this.mapReady.emit(this.map);
 
     } catch (error) {
       console.error('Error loading Google Maps:', error);

@@ -53,6 +53,12 @@
 </div>
 
 <div class="form_sample">
+    <span>Location field (standalone, ngModel)</span>
+    <app-location-field label="Delivery address" [(ngModel)]="standaloneLocation"></app-location-field>
+    <pre>{{ standaloneLocation | json }}</pre>
+</div>
+
+<div class="form_sample">
     <app-form-simple-without [model]="model" [fields]="fields"></app-form-simple-without>
 </div>
 

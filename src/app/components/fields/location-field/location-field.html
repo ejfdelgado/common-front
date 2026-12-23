@@ -1,0 +1,25 @@
+<div class="location-field" [class.disabled]="disabled">
+  <div class="texts">
+    @if (label) {
+    <span class="label">{{ label }}</span>
+    }
+    @if (value?.formattedAddress) {
+    <span class="address">{{ value?.formattedAddress }}</span>
+    } @else {
+    <span class="address empty">{{ "locationField.empty" | translate : "general" | async }}</span>
+    }
+    @if (value?.complement) {
+    <span class="complement">{{ value?.complement }}</span>
+    }
+  </div>
+  <button
+    mat-icon-button
+    type="button"
+    class="edit-button"
+    [disabled]="disabled"
+    (click)="openEditor()"
+    [attr.aria-label]="'locationField.edit' | translate : 'general' | async"
+  >
+    <mat-icon>edit</mat-icon>
+  </button>
+</div>

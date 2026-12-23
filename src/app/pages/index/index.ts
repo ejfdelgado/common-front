@@ -21,7 +21,12 @@ import { LocationService } from '@services/location.service';
 import { AuthService } from '@services/auth.service';
 import { FormSimpleWithout } from '@components/form-simple/form-simple-without';
 import { FlatJsonDataType } from '@components/form-simple/form-simple';
-import { AllFieldsDataType, FilePickedDataType, ImageGalleryType } from 'types/fieldsTypes';
+import {
+  AllFieldsDataType,
+  CustomLocation,
+  FilePickedDataType,
+  ImageGalleryType,
+} from 'types/fieldsTypes';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import {
   CompositeConditionDataType,
@@ -40,6 +45,7 @@ import { AvatarService } from 'src/app/services/avatar.service';
 import { Point3D } from 'src/types/BodyTypes';
 import { SnapshotType } from 'src/types/ActionGameTypes';
 import { PhotoGallery } from 'src/app/components/photo-gallery/photo-gallery';
+import { LocationFieldComponent } from '@components/fields/location-field/location-field';
 
 // Helpers to write the sample composite condition: a path inside model.raw, a constant and a leaf
 const variable = (path: string): DynamicVariableRef => ({ type: 'VAR', variable: path, constant: null });
@@ -94,6 +100,7 @@ const SAMPLE_COMPOSITE_CONDITION: CompositeConditionDataType = {
     MoneyDisplayComponent,
     Leaderboard,
     PhotoGallery,
+    LocationFieldComponent,
   ],
   templateUrl: './index.html',
   styleUrl: './index.scss',
@@ -179,6 +186,8 @@ export class Index implements AfterViewInit {
     },
     { label: 'Camera', type: 'camera-picker', key: 'camera', required: false },
     { label: 'Mic', type: 'mic-picker', key: 'mic', required: false },
+    // CustomLocation edited inside a form: read-only text + pencil that opens the map dialog
+    { label: 'Location', type: 'location', key: 'location', required: false },
     {
       label: '3d Model',
       type: 'file',
@@ -231,7 +240,16 @@ export class Index implements AfterViewInit {
     rawCompositeCondition: SAMPLE_COMPOSITE_CONDITION,
     camera: null,
     document: null,
+    location: {
+      formattedAddress: 'Plaza de Bolívar, Bogotá, Colombia',
+      complement: 'Frente a la Catedral',
+      lat: 4.598056,
+      lng: -74.075833,
+    } as CustomLocation,
   };
+
+  // CustomLocation edited standalone with [(ngModel)]; null shows the empty state
+  standaloneLocation: CustomLocation | null = null;
 
   constructor(
     private indicatorSrv: IndicatorService,

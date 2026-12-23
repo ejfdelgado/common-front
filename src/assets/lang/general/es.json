@@ -25,6 +25,19 @@
     "title": "Selección de cámara",
     "camera": "Cámara"
   },
+  "locationField": {
+    "title": "Ubicación",
+    "address": "Dirección",
+    "complement": "Complemento (apartamento, piso, referencia...)",
+    "lat": "Latitud",
+    "lng": "Longitud",
+    "search": "Buscar dirección",
+    "edit": "Editar ubicación",
+    "empty": "Sin ubicación",
+    "mapHint": "Haga doble clic en el mapa para elegir un lugar",
+    "notFound": "No se encontró la dirección",
+    "noAddress": "No se encontró una dirección para ese lugar"
+  },
   "emoji_input": {
     "errors": {
       "required": "Se requiere un emoji"

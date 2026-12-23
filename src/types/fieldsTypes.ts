@@ -30,7 +30,8 @@ export interface FieldDataType {
     | 'camera-picker'
     | 'mic-picker'
     | 'slider'
-    | 'emoji';
+    | 'emoji'
+    | 'location';
   label: string;
   key: string;
   required?: boolean;

@@ -1,0 +1,77 @@
+<div mat-dialog-title>
+  <header>
+    <h1>
+      <mat-icon>location_on</mat-icon>
+      @if (data.title) {
+      {{ data.title }}
+      } @else {
+      {{ "locationField.title" | translate : "general" | async }}
+      }
+    </h1>
+    <span class="boton_cerrar" (click)="cancel()">
+      <mat-icon>close</mat-icon>
+    </span>
+  </header>
+</div>
+
+<div mat-dialog-content class="location-dialog-content">
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>{{ "locationField.address" | translate : "general" | async }}</mat-label>
+    <input
+      matInput
+      [(ngModel)]="draft.formattedAddress"
+      (keydown)="onAddressKeydown($event)"
+      autocomplete="off"
+      cdkFocusInitial
+    />
+    @if (busy) {
+    <mat-spinner matSuffix diameter="20" class="suffix-spinner"></mat-spinner>
+    } @else {
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      (click)="search()"
+      [disabled]="!draft.formattedAddress.trim()"
+      [attr.aria-label]="'locationField.search' | translate : 'general' | async"
+    >
+      <mat-icon>search</mat-icon>
+    </button>
+    }
+    @if (errorKey) {
+    <mat-hint class="error-hint">{{ errorKey | translate : "general" | async }}</mat-hint>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>{{ "locationField.complement" | translate : "general" | async }}</mat-label>
+    <input matInput [(ngModel)]="draft.complement" autocomplete="off" />
+  </mat-form-field>
+
+  <div class="coordinates">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ "locationField.lat" | translate : "general" | async }}</mat-label>
+      <input matInput readonly [value]="hasCoordinates ? (draft.lat | number : '1.6-6') : ''" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ "locationField.lng" | translate : "general" | async }}</mat-label>
+      <input matInput readonly [value]="hasCoordinates ? (draft.lng | number : '1.6-6') : ''" />
+    </mat-form-field>
+  </div>
+
+  <div class="map-wrapper">
+    <app-simple-map [mapOptions]="mapOptions" (mapReady)="onMapReady($event)"></app-simple-map>
+  </div>
+  <span class="map-hint">{{ "locationField.mapHint" | translate : "general" | async }}</span>
+</div>
+
+<div mat-dialog-actions class="bottom_buttons">
+  <button class="btn btn-secondary" (click)="cancel()">
+    <mat-icon class="peque">close</mat-icon>
+    <span>{{ "buttons.cancel" | translate : "general" | async }}</span>
+  </button>
+  <button class="btn btn-primary" (click)="accept()" [disabled]="busy">
+    <mat-icon class="peque">check</mat-icon>
+    <span>{{ "buttons.accept" | translate : "general" | async }}</span>
+  </button>
+</div>
