@@ -22,6 +22,7 @@ import { provideMomentDateAdapter } from '@angular/material-moment-adapter';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { CustomDate } from '@mytypes/fieldsTypes';
 import { TranslateService } from '@services/translate.service';
@@ -39,16 +40,25 @@ import {
 const range = (from: number, to: number): number[] =>
   from > to ? [] : Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
+const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
+
+/** Integer typed in a number input, or null when empty / not a number. */
+const readInt = (input: HTMLInputElement): number | null => {
+  const n = Math.round(Number(input.value));
+  return input.value.trim() === '' || !Number.isFinite(n) ? null : n;
+};
+
 /**
- * Edits a CustomDate with three selects (year, month by name, day) plus a calendar.
- * Day options follow the selected month/year, and every option respects
- * minDate / maxDate (both included). Selects and calendar stay in sync both ways.
+ * Edits a CustomDate with a year number input, a month select (by name), a day number
+ * input and a calendar. On blur / Enter a typed year or day jumps to the closest valid
+ * value: the day follows the month/year, and everything respects minDate / maxDate
+ * (both included). Fields and calendar stay in sync both ways.
  * The value is null until year, month and day are all chosen.
  */
 @Component({
   selector: 'app-date-field',
   standalone: true,
-  imports: [CommonModule, MatFormFieldModule, MatSelectModule, MatDatepickerModule, TranslatePipe],
+  imports: [CommonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatDatepickerModule, TranslatePipe],
   templateUrl: './date-field.html',
   styleUrl: './date-field.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -86,9 +96,12 @@ export class DateFieldComponent implements ControlValueAccessor, Validator, OnCh
   day: number | null = null;
   disabled = false;
 
-  yearOptions: number[] = [];
+  // Allowed ranges for the number inputs, and the month options
+  yearMin = 0;
+  yearMax = 0;
   monthOptions: number[] = [];
-  dayOptions: number[] = [];
+  dayMin = 1;
+  dayMax = 31;
   min!: YearMonthDay;
   max!: YearMonthDay;
   minMoment: Moment | null = null;
@@ -157,12 +170,15 @@ export class DateFieldComponent implements ControlValueAccessor, Validator, OnCh
     this.onValidatorChange = fn;
   }
 
-  // Select changes
+  // User changes. Number inputs use (change): blur, Enter or the spinner, not every keystroke
 
-  onYearChange(year: number) {
-    this.year = year;
+  onYearInput(input: HTMLInputElement) {
+    const year = readInt(input);
+    this.year = year == null ? null : clamp(year, this.yearMin, this.yearMax);
     this.clampToRange();
     this.commit();
+    // Set the DOM directly: if the clamped value equals the previous one, [value] wouldn't repaint
+    input.value = this.year == null ? '' : String(this.year);
   }
 
   onMonthChange(month: number) {
@@ -171,9 +187,11 @@ export class DateFieldComponent implements ControlValueAccessor, Validator, OnCh
     this.commit();
   }
 
-  onDayChange(day: number) {
-    this.day = day;
+  onDayInput(input: HTMLInputElement) {
+    const day = readInt(input);
+    this.day = day == null ? null : clamp(day, this.dayMin, this.dayMax);
     this.commit();
+    input.value = this.day == null ? '' : String(this.day);
   }
 
   // Calendar change
@@ -187,7 +205,7 @@ export class DateFieldComponent implements ControlValueAccessor, Validator, OnCh
     this.commit();
   }
 
-  onSelectClosed() {
+  markTouched() {
     this.onTouched();
   }
 
@@ -210,8 +228,8 @@ export class DateFieldComponent implements ControlValueAccessor, Validator, OnCh
       this.month = this.month < this.monthOptions[0] ? this.monthOptions[0] : this.monthOptions[this.monthOptions.length - 1];
       this.refresh();
     }
-    if (this.day != null && this.dayOptions.length && !this.dayOptions.includes(this.day)) {
-      this.day = this.day < this.dayOptions[0] ? this.dayOptions[0] : this.dayOptions[this.dayOptions.length - 1];
+    if (this.day != null && (this.day < this.dayMin || this.day > this.dayMax)) {
+      this.day = clamp(this.day, this.dayMin, this.dayMax);
       this.refresh();
     }
   }
@@ -226,15 +244,15 @@ export class DateFieldComponent implements ControlValueAccessor, Validator, OnCh
     this.cdr.markForCheck();
   }
 
-  /** Recomputes limits, option lists and the calendar state from year / month / day. */
+  /** Recomputes limits, ranges, month options and the calendar state from year / month / day. */
   private refresh() {
     const today = todayYearMonthDay();
     this.min = parseCustomDate(this.minDate) ?? { year: today.year - this.yearsBefore, month: 1, day: 1 };
     this.max = parseCustomDate(this.maxDate) ?? { year: today.year + this.yearsAfter, month: 12, day: 31 };
     const { min, max } = this;
 
-    // Newest first, the usual order for year pickers
-    this.yearOptions = range(min.year, max.year).reverse();
+    this.yearMin = min.year;
+    this.yearMax = max.year;
 
     let firstMonth = 1;
     let lastMonth = 12;
@@ -246,12 +264,12 @@ export class DateFieldComponent implements ControlValueAccessor, Validator, OnCh
     let lastDay = this.month == null ? 31 : daysInMonth(this.year, this.month);
     if (this.year === min.year && this.month === min.month) firstDay = min.day;
     if (this.year === max.year && this.month === max.month) lastDay = Math.min(lastDay, max.day);
-    this.dayOptions = range(firstDay, lastDay);
+    this.dayMin = firstDay;
+    this.dayMax = lastDay;
 
-    // A value written from outside the range is still shown (the validator flags it)
-    this.yearOptions = this.withSelected(this.yearOptions, this.year, true);
+    // A month written from outside the range is still shown (the validator flags it);
+    // year and day inputs show any number as is
     this.monthOptions = this.withSelected(this.monthOptions, this.month);
-    this.dayOptions = this.withSelected(this.dayOptions, this.day);
 
     this.minMoment = this.toMoment(min);
     this.maxMoment = this.toMoment(max);
@@ -268,11 +286,11 @@ export class DateFieldComponent implements ControlValueAccessor, Validator, OnCh
     this.calendarStartAt = this.calendarValue ?? this.toMoment(startAt);
   }
 
-  private withSelected(options: number[], selected: number | null, descending = false): number[] {
+  private withSelected(options: number[], selected: number | null): number[] {
     if (selected == null || options.includes(selected)) {
       return options;
     }
-    return [...options, selected].sort((a, b) => (descending ? b - a : a - b));
+    return [...options, selected].sort((a, b) => a - b);
   }
 
   private toMoment(ymd: YearMonthDay): Moment {

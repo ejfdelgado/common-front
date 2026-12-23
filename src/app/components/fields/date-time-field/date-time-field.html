@@ -59,6 +59,9 @@
           [disabled]="disabled"
           (selectionChange)="onMeridiemChange($event.value)"
         >
+          <!-- Own trigger: mat-select reads the option text before the translation arrives
+               and, being OnPush, never repaints it; this one lives in our view and does -->
+          <mat-select-trigger>{{ (meridiem === "PM" ? "dateTimeField.pm" : "dateTimeField.am") | translate : "general" | async }}</mat-select-trigger>
           <mat-option value="AM">{{ "dateTimeField.am" | translate : "general" | async }}</mat-option>
           <mat-option value="PM">{{ "dateTimeField.pm" | translate : "general" | async }}</mat-option>
         </mat-select>

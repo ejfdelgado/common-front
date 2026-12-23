@@ -5,16 +5,18 @@
   <div class="row">
     <mat-form-field appearance="outline" class="year" subscriptSizing="dynamic">
       <mat-label>{{ "dateField.year" | translate : "general" | async }}</mat-label>
-      <mat-select
-        [value]="year"
+      <input
+        #yearInput
+        matInput
+        type="number"
+        inputmode="numeric"
+        [min]="yearMin"
+        [max]="yearMax"
+        [value]="year ?? ''"
         [disabled]="disabled"
-        (selectionChange)="onYearChange($event.value)"
-        (closed)="onSelectClosed()"
-      >
-        @for (option of yearOptions; track option) {
-        <mat-option [value]="option">{{ option }}</mat-option>
-        }
-      </mat-select>
+        (change)="onYearInput(yearInput)"
+        (blur)="markTouched()"
+      />
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="month" subscriptSizing="dynamic">
@@ -23,8 +25,13 @@
         [value]="month"
         [disabled]="disabled"
         (selectionChange)="onMonthChange($event.value)"
-        (closed)="onSelectClosed()"
+        (closed)="markTouched()"
       >
+        <!-- Own trigger: mat-select reads the option text before the translation arrives
+             and, being OnPush, never repaints it; this one lives in our view and does -->
+        @if (month != null) {
+        <mat-select-trigger>{{ "dateField.months." + (month - 1) | translate : "general" | async }}</mat-select-trigger>
+        }
         @for (option of monthOptions; track option) {
         <!-- months is an array in the lang files (numeric path segments are array indexes), so base 0 -->
         <mat-option [value]="option">{{ "dateField.months." + (option - 1) | translate : "general" | async }}</mat-option>
@@ -34,16 +41,18 @@
 
     <mat-form-field appearance="outline" class="day" subscriptSizing="dynamic">
       <mat-label>{{ "dateField.day" | translate : "general" | async }}</mat-label>
-      <mat-select
-        [value]="day"
+      <input
+        #dayInput
+        matInput
+        type="number"
+        inputmode="numeric"
+        [min]="dayMin"
+        [max]="dayMax"
+        [value]="day ?? ''"
         [disabled]="disabled"
-        (selectionChange)="onDayChange($event.value)"
-        (closed)="onSelectClosed()"
-      >
-        @for (option of dayOptions; track option) {
-        <mat-option [value]="option">{{ option }}</mat-option>
-        }
-      </mat-select>
+        (change)="onDayInput(dayInput)"
+        (blur)="markTouched()"
+      />
     </mat-form-field>
 
     <!-- Invisible input: the datepicker needs one to read/write its value and to anchor the popup -->
