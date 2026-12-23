@@ -250,3 +250,80 @@ export interface SliderDetailDataType {
 export interface SliderDataType extends FieldDataType {
   slider: SliderDetailDataType;
 }
+
+export interface CustomLocation {
+  lat: number;
+  lng: number;
+  formattedAddress: string;
+  complement: string;
+}
+
+export interface CustomDate {
+  // Formatted using left padding and base 1
+  yearMonthDay: string;
+}
+
+export type { IANAType } from './IANATimeZones';
+import { IANAType, isIANAType } from './IANATimeZones';
+
+export interface CustomDateTime {
+  epoch: number;
+  // IANA Zone
+  timeZone: IANAType;
+}
+
+const UTC_ALIASES = new Set([
+  'UTC', 'Etc/UTC', 'Etc/UCT', 'UCT', 'Etc/Universal', 'Universal', 'Etc/Zulu', 'Zulu',
+  'GMT', 'Etc/GMT', 'Etc/GMT0', 'Etc/GMT+0', 'Etc/GMT-0', 'GMT0', 'GMT+0', 'GMT-0', 'Etc/Greenwich', 'Greenwich',
+]);
+
+function normalizeIANAZone(zone: unknown): IANAType | null {
+  if (typeof zone !== 'string' || zone.trim() === '') {
+    return null;
+  }
+  const value = zone.trim().replace(/^:/, ''); // POSIX TZ may start with ':'
+  if (UTC_ALIASES.has(value)) {
+    return 'UTC';
+  }
+  if (isIANAType(value)) {
+    return value;
+  }
+  // Ask the engine for the canonical name of an alias (e.g. "Asia/Calcutta" -> "Asia/Kolkata").
+  try {
+    const canonical = new Intl.DateTimeFormat('en-US', { timeZone: value }).resolvedOptions().timeZone;
+    if (UTC_ALIASES.has(canonical)) {
+      return 'UTC';
+    }
+    if (isIANAType(canonical)) {
+      return canonical;
+    }
+  } catch {
+    // RangeError: unknown time zone
+  }
+  return null;
+}
+
+/**
+ * Returns the IANA zone of the current runtime.
+ * - Browser: the zone configured in the user's OS/browser.
+ * - Node.js: the TZ environment variable if set, otherwise the host zone.
+ * Falls back to "UTC" when the zone can't be found or isn't a known IANA name.
+ */
+export function getCurentIANAZone(): IANAType {
+  // Works in browsers and in Node.js (with ICU, which is the default build).
+  try {
+    const zone = normalizeIANAZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    if (zone) {
+      return zone;
+    }
+  } catch {
+    // Intl not available (very old or stripped runtime)
+  }
+  // Node.js fallback, accessed through globalThis so browsers and front-end bundles don't need "process".
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  const zone = normalizeIANAZone(env?.['TZ']);
+  if (zone) {
+    return zone;
+  }
+  return 'UTC';
+}
