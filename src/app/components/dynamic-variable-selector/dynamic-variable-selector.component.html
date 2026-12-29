@@ -9,6 +9,19 @@
         @if (value.type == 'VAR') {
         <json-path-editor [ngModel]="value.variable || null" (ngModelChange)="changeVariable($event)" [json]="json"
             [allowNonLeaf]="allowNonLeaf" [placeholder]="placeholder" [disabled]="disabled"></json-path-editor>
+        } @else if (value.type == 'FUN') {
+        <div class="function_view" [ngClass]="{'disabled': disabled}">
+            @if (value.func?.name) {
+            <span class="function_text" [title]="functionText()">{{ functionText() }}</span>
+            } @else {
+            <span class="function_text placeholder">Choose a function</span>
+            }
+            @if (!disabled) {
+            <button type="button" class="edit_button" (click)="editFunction()" title="Edit function">
+                <mat-icon>edit</mat-icon>
+            </button>
+            }
+        </div>
         } @else {
         <json-leaf-editor [ngModel]="value.constant" (ngModelChange)="changeConstant($event)" [types]="leafTypes"
             [placeholder]="placeholder" [disabled]="disabled"></json-leaf-editor>

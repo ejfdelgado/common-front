@@ -25,10 +25,8 @@ import {
     NEGATION_TYPE,
     compositeConditionToText,
     conditionToText,
-    evaluateCompositeCondition,
-    resolveDynamicVariable,
-    stringifyValue,
 } from 'ejfdelgado-common-ts';
+import { ConditionResult, compositeConditionResult, conditionDetail } from '@components/condition-editor/condition-tools';
 import { ConditionResultComponent } from './condition-result.component';
 
 // Edits, in place, the list of a group of conditions: its leaves are shown as read only text
@@ -97,18 +95,13 @@ export class CompositeConditionGroupComponent {
     }
 
     // Result of an item (leaf or group, negation included) against json
-    isTrue(item: CompositeConditionDataType): boolean {
-        return evaluateCompositeCondition(item, this.json);
+    result(item: CompositeConditionDataType): ConditionResult {
+        return compositeConditionResult(item, this.json);
     }
 
     // Tooltip of a leaf result with the resolved values, e.g. 41 >= 18 → true
     leafDetail(item: CompositeConditionDataType): string {
-        const leaf = item as LeafConditionDataType;
-        const a = stringifyValue(resolveDynamicVariable(leaf.a, this.json));
-        const b = stringifyValue(resolveDynamicVariable(leaf.b, this.json));
-        const expression = `${a} ${leaf.type} ${b}`;
-        const detail = leaf.negated ? `NOT (${expression})` : expression;
-        return `${detail} → ${this.isTrue(leaf)}`;
+        return conditionDetail(item as LeafConditionDataType, this.json);
     }
 
     // Edits one condition in its own dialog. Resolves the edited condition, or null on cancel.

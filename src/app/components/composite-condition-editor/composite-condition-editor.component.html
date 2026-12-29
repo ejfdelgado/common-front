@@ -5,7 +5,7 @@
   <div class="condition_row" [ngClass]="{'disabled': disabled}">
     @if (text) {
     <span class="condition_text" [title]="text">{{ text }}</span>
-    <app-condition-result [value]="isTrue()" [detail]="'Result with the current data: ' + isTrue()"></app-condition-result>
+    <app-condition-result [value]="result()"></app-condition-result>
     } @else {
     <span class="condition_text placeholder">-</span>
     }

@@ -2,8 +2,7 @@
 <mat-dialog-content>
     <div class="preview">
         <span class="preview_text">{{ text() || '-' }}</span>
-        <app-condition-result [value]="isTrue()"
-            [detail]="'Result with the current data: ' + isTrue()"></app-condition-result>
+        <app-condition-result [value]="result()"></app-condition-result>
     </div>
     <app-composite-condition-group [group]="root" [json]="data.json" [root]="true"></app-composite-condition-group>
 </mat-dialog-content>

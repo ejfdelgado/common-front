@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>{{ data.title ? 'Edit function: ' + data.title : 'Edit function' }}</h2>
+<mat-dialog-content>
+    <div class="preview_row">
+        <div class="preview">{{ text() || '-' }}</div>
+        <button mat-stroked-button type="button" (click)="test()" [disabled]="testing || !isValid()"
+            title="Run the function with the current data"><mat-icon>play_arrow</mat-icon>Test</button>
+    </div>
+    @if (testing) {
+    <div class="test_result">Running…</div>
+    } @else if (testResult) {
+    <div class="test_result" [class.ok]="testResult.ok" [class.failed]="!testResult.ok">{{ testResult.ok ? '= ' :
+        'Error: ' }}{{ testResult.text }}</div>
+    }
+
+    <div class="function_row">
+        <select class="function_select" [ngModel]="spec?.name ?? ''" (ngModelChange)="selectFunction($event)"
+            title="Function">
+            <option value="" disabled>Choose a function</option>
+            @for (item of functions; track item.name) {
+            <option [value]="item.name">{{ item.name }}</option>
+            }
+        </select>
+        @if (spec?.description) {
+        <span class="description">{{ spec?.description }}</span>
+        }
+    </div>
+
+    @for (row of rows; track row.input.name) {
+    <div class="input_row">
+        <div class="input_header">
+            <span class="input_name">{{ row.input.name }}</span>
+            <span class="input_hint">{{ row.hint }}</span>
+            @if (row.input.description) {
+            <span class="description">{{ row.input.description }}</span>
+            }
+        </div>
+        <dynamic-variable-selector [ngModel]="sources[row.input.name]"
+            (ngModelChange)="changeSource(row.input.name, $event)" [json]="data.json" [leafTypes]="row.constantTypes"
+            [allowNonLeaf]="row.allowNonLeaf" [placeholder]="row.input.name"></dynamic-variable-selector>
+        @if (inputError(row.input); as error) {
+        <div class="input_error">{{ error }}</div>
+        }
+    </div>
+    } @empty {
+    @if (spec) {
+    <div class="description">This function has no inputs</div>
+    }
+    }
+</mat-dialog-content>
+<mat-dialog-actions>
+    <button mat-flat-button (click)="accept()" [disabled]="!isValid()"><mat-icon>check</mat-icon>Accept</button>
+    <button mat-button (click)="close()"><mat-icon>close</mat-icon>Cancel</button>
+</mat-dialog-actions>

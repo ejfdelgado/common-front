@@ -1,14 +1,17 @@
 import { Component, Input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { ConditionResult, conditionResultText } from '@components/condition-editor/condition-tools';
 
-// Green check when a condition is true, red cross when it is false
+// Green check when a condition is true, red cross when it is false, gray question mark when it
+// is only known when the flow runs
 @Component({
     selector: 'app-condition-result',
     standalone: true,
     imports: [MatIconModule],
     template: `
-        <mat-icon [class.is_true]="value" [class.is_false]="!value" [title]="detail || 'Result: ' + value">
-            {{ value ? 'check_circle' : 'cancel' }}
+        <mat-icon [class.is_true]="value === true" [class.is_false]="value === false"
+            [title]="detail || label + ': ' + resultText(value)">
+            {{ value === null ? 'help' : value ? 'check_circle' : 'cancel' }}
         </mat-icon>
     `,
     styles: [`
@@ -16,6 +19,7 @@ import { MatIconModule } from '@angular/material/icon';
             display: flex;
             flex: none;
             cursor: default;
+            color: gray;
         }
 
         .is_true {
@@ -28,7 +32,10 @@ import { MatIconModule } from '@angular/material/icon';
     `],
 })
 export class ConditionResultComponent {
-    @Input() value = false;
-    // Tooltip, e.g. 41 >= 18 → true
+    @Input() value: ConditionResult = false;
+    // Tooltip, e.g. 41 >= 18 → true. When missing, the label and the result.
     @Input() detail: string | null = null;
+    @Input() label = 'Result with the current data';
+
+    readonly resultText = conditionResultText;
 }

@@ -23,8 +23,6 @@
         <dynamic-variable-selector class="operand operand_b" [ngModel]="value.b" (ngModelChange)="changeB($event)"
             [json]="json" [allowNonLeaf]="true" placeholder="B" [disabled]="disabled"></dynamic-variable-selector>
 
-        <mat-icon class="condition_result" [ngClass]="isTrue() ? 'is_true' : 'is_false'" [title]="resultDetail()">
-            {{ isTrue() ? 'check_circle' : 'cancel' }}
-        </mat-icon>
+        <app-condition-result [value]="result()" [detail]="resultDetail()"></app-condition-result>
     </div>
 </div>

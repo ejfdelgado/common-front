@@ -14,8 +14,8 @@ import { MatIconModule } from '@angular/material/icon';
 import {
     CompositeConditionDataType,
     compositeConditionToText,
-    evaluateCompositeCondition,
 } from 'ejfdelgado-common-ts';
+import { ConditionResult, compositeConditionResult } from '@components/condition-editor/condition-tools';
 import { ConditionResultComponent } from './condition-result.component';
 import {
     CompositeConditionDialog,
@@ -80,8 +80,8 @@ export class CompositeConditionEditorComponent implements ControlValueAccessor {
     }
 
     // Result against json, which may change while the value does not
-    isTrue(): boolean {
-        return evaluateCompositeCondition(this.value, this.json);
+    result(): ConditionResult {
+        return compositeConditionResult(this.value, this.json);
     }
 
     private setValue(value: CompositeConditionDataType | null) {

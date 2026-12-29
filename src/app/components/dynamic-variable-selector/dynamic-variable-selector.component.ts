@@ -10,11 +10,15 @@ import {
     NG_VALUE_ACCESSOR
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import { JsonPathEditorComponent } from '@components/json-path-editor/json-path-editor.component';
 import { JsonLeafEditorComponent } from '@components/json-editor/json-leaf-editor/json-leaf-editor.component';
-import { JSON_VALUE_TYPES } from '@components/json-editor/json-value-tools';
-import { DynamicVariableRef, DynamicVariableType, VARIABLE_TYPE, resolveJsonPath, stringifyValue } from 'ejfdelgado-common-ts';
+import { JSON_VALUE_TYPES, JsonValueType } from '@components/json-editor/json-value-tools';
+import { DynamicVariableRef, DynamicVariableType, VARIABLE_TYPE, dynamicVariableToText, resolveJsonPath, stringifyValue } from 'ejfdelgado-common-ts';
+import { FunctionDialog, FunctionDialogData, FunctionDialogResult } from './function-dialog/function-dialog';
 
+// Edits a constant, a path inside json, or a function, which is edited in a dialog
 @Component({
     selector: 'dynamic-variable-selector',
     standalone: true,
@@ -23,6 +27,7 @@ import { DynamicVariableRef, DynamicVariableType, VARIABLE_TYPE, resolveJsonPath
         FormsModule,
         JsonPathEditorComponent,
         JsonLeafEditorComponent,
+        MatIconModule,
     ],
     templateUrl: './dynamic-variable-selector.component.html',
     providers: [
@@ -41,10 +46,10 @@ export class DynamicVariableSelectorComponent implements ControlValueAccessor {
     @Input() json: any = {};
     // When true the VAR path can also point to objects and arrays, not only leafs
     @Input() allowNonLeaf: boolean = false;
+    // Types of constant the user can pick. Objects and arrays are edited in a dialog.
+    @Input() leafTypes: JsonValueType[] = JSON_VALUE_TYPES;
 
     readonly variableTypes = VARIABLE_TYPE;
-    // Constants can also be objects and arrays, edited in a dialog
-    readonly leafTypes = JSON_VALUE_TYPES;
 
     value: DynamicVariableRef = DynamicVariableSelectorComponent.emptyValue();
     disabled = false;
@@ -52,7 +57,10 @@ export class DynamicVariableSelectorComponent implements ControlValueAccessor {
     onChange: any = () => { };
     onTouched: any = () => { };
 
-    constructor(private cdr: ChangeDetectorRef) { }
+    constructor(
+        private cdr: ChangeDetectorRef,
+        private dialog: MatDialog,
+    ) { }
 
     static emptyValue(): DynamicVariableRef {
         return {
@@ -108,5 +116,37 @@ export class DynamicVariableSelectorComponent implements ControlValueAccessor {
     changeVariable(variable: string | null) {
         this.update({ variable: variable ?? '' });
         this.onTouched();
+    }
+
+    // E.g. sum(person.age, 5)
+    functionText(): string {
+        return dynamicVariableToText(this.value);
+    }
+
+    editFunction() {
+        if (this.disabled) {
+            return;
+        }
+        const data: FunctionDialogData = {
+            json: this.json ?? {},
+            value: this.value.func ?? null,
+            title: this.placeholder,
+        };
+        const dialogRef = this.dialog.open<FunctionDialog, FunctionDialogData, FunctionDialogResult>(FunctionDialog, {
+            width: '800px',
+            maxWidth: '95vw',
+            autoFocus: false,
+            // Avoid losing the edition with a click outside: use Accept or Cancel
+            disableClose: true,
+            data,
+        });
+        dialogRef.afterClosed().subscribe((result) => {
+            this.onTouched();
+            if (result) {
+                this.update({ func: result.value });
+            }
+            // afterClosed runs outside any template event and the app is zoneless
+            this.cdr.markForCheck();
+        });
     }
 }

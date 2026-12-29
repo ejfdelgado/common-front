@@ -6,8 +6,8 @@ import {
   CompositeConditionDataType,
   GroupConditionDataType,
   compositeConditionToText,
-  evaluateCompositeCondition,
 } from 'ejfdelgado-common-ts';
+import { ConditionResult, compositeConditionResult } from '@components/condition-editor/condition-tools';
 import { CompositeConditionGroupComponent } from '../composite-condition-group.component';
 import { ConditionResultComponent } from '../condition-result.component';
 
@@ -64,8 +64,8 @@ export class CompositeConditionDialog {
     return compositeConditionToText(this.root);
   }
 
-  isTrue(): boolean {
-    return evaluateCompositeCondition(this.root, this.data.json);
+  result(): ConditionResult {
+    return compositeConditionResult(this.root, this.data.json);
   }
 
   close(): void {

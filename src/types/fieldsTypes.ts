@@ -153,7 +153,7 @@ export interface FieldJSONPathDataType extends FieldDataType {
   jsonPath: FieldJSONPathDetailDataType;
 }
 
-// Dynamic variable (DynamicVariableRef: a constant or a path inside a json)
+// Dynamic variable (DynamicVariableRef: a constant, a path inside a json or a function)
 
 export interface FieldDynamicVariableDataType extends FieldDataType {
   // Same source options as json_path: the json used to pick the path when type is VAR

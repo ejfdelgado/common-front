@@ -1,0 +1,92 @@
+mat-dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.preview_row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.preview_row button {
+    flex: none;
+}
+
+.preview {
+    flex: 1;
+    min-width: 0;
+    padding: 6px;
+    border-radius: 5px;
+    border: 1px solid gray;
+    font-family: monospace;
+    word-break: break-word;
+}
+
+.test_result {
+    max-height: 30vh;
+    overflow: auto;
+    color: gray;
+    font-family: monospace;
+    word-break: break-word;
+}
+
+.test_result.ok {
+    color: rgb(46, 160, 67);
+}
+
+.test_result.failed {
+    color: rgb(218, 54, 51);
+}
+
+.function_row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.function_select {
+    padding: 5px;
+    border-radius: 5px;
+    border: 1px solid gray;
+    font-weight: bold;
+}
+
+.description,
+.input_hint {
+    color: gray;
+    font-size: 0.9em;
+}
+
+.input_row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-left: 10px;
+    border-left: 4px solid rgb(94, 180, 255);
+}
+
+.input_header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.input_name {
+    font-weight: bold;
+}
+
+.input_hint {
+    font-family: monospace;
+}
+
+.input_error {
+    color: rgb(218, 54, 51);
+    font-size: 0.9em;
+}

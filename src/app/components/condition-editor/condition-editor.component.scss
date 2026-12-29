@@ -29,16 +29,3 @@
     border: 1px solid gray;
     font-weight: bold;
 }
-
-.condition_result {
-    flex: none;
-    cursor: default;
-}
-
-.condition_result.is_true {
-    color: rgb(46, 160, 67);
-}
-
-.condition_result.is_false {
-    color: rgb(218, 54, 51);
-}

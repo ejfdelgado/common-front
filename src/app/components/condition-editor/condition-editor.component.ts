@@ -12,7 +12,7 @@ import {
     NG_VALUE_ACCESSOR
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { MatIconModule } from '@angular/material/icon';
+import { ConditionResultComponent } from '@components/composite-condition-editor/condition-result.component';
 import { DynamicVariableSelectorComponent } from '@components/dynamic-variable-selector/dynamic-variable-selector.component';
 import {
     CONDITION_TYPE,
@@ -22,12 +22,11 @@ import {
     DynamicVariableRef,
     NEGATION_TYPE,
     SelectOptionString,
-    evaluateCondition,
-    resolveDynamicVariable,
-    stringifyValue
+    resolveDynamicVariable
 } from 'ejfdelgado-common-ts';
+import { ConditionResult, conditionDetail, conditionResult } from './condition-tools';
 
-// Edits a condition "a <type> b" where a and b are constants or paths inside json
+// Edits a condition "a <type> b" where a and b are constants, paths inside json or functions
 @Component({
     selector: 'app-condition-editor',
     standalone: true,
@@ -35,7 +34,7 @@ import {
         CommonModule,
         FormsModule,
         DynamicVariableSelectorComponent,
-        MatIconModule,
+        ConditionResultComponent,
     ],
     templateUrl: './condition-editor.component.html',
     providers: [
@@ -128,7 +127,7 @@ export class ConditionEditorComponent implements ControlValueAccessor, OnChanges
         const a = resolveDynamicVariable(this.value.a, this.json);
         let options: SelectOptionString[];
         if (a === undefined) {
-            // a not resolved yet (e.g. variable path missing in json): allow every type
+            // a not resolved yet (e.g. variable path missing in json, or a function): allow every type
             options = CONDITION_TYPE;
         } else {
             try {
@@ -164,16 +163,12 @@ export class ConditionEditorComponent implements ControlValueAccessor, OnChanges
     }
 
     // Result of the condition evaluated against json
-    isTrue(): boolean {
-        return evaluateCondition(this.value, this.json);
+    result(): ConditionResult {
+        return conditionResult(this.value, this.json);
     }
 
     // Tooltip with the evaluated expression, e.g. 41 >= 18
     resultDetail(): string {
-        const a = stringifyValue(resolveDynamicVariable(this.value.a, this.json));
-        const b = stringifyValue(resolveDynamicVariable(this.value.b, this.json));
-        const expression = `${a} ${this.value.type} ${b}`;
-        const detail = this.value.negated ? `NOT (${expression})` : expression;
-        return `${detail} → ${this.isTrue()}`;
+        return conditionDetail(this.value, this.json);
     }
 }
