@@ -279,7 +279,6 @@ New file `src/app/tools/FlowTools.ts`. It must import Angular services only with
 
 - Run the flow in the editor and show the active node. Before that:
   - Solve the pending bug in the [bugs.md of the library](../common-ts/bugs.md), about editing the functions of a node that failed.
-  - Publish the library as 1.10.1 and update it here. The installed version lacks a fix, as [bugs.md](bugs.md) explains.
 - Share a flow with other people, as rooms and clients do with `SharedWith`. It needs a rule and an index by `owners`.
 - Import and export the design as a JSON file.
 - Add functions and node types of this project, besides the ones of the library. With a second node type, add the field to choose it in the dialog of the node (7.1).
