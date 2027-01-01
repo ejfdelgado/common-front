@@ -17,6 +17,7 @@ import { FullscreenService } from '@services/fullscreen.service';
 import { IndicatorService } from '@services/indicator.service';
 import { LocationService } from '@services/location.service';
 import { ShareSrv } from '@services/share.service';
+import { UINotificationSrv } from '@services/uinotifications.service';
 import { Unsubscribe } from 'firebase/firestore';
 import { Subscription } from 'rxjs';
 import { MenuOptionType } from 'types/StatusBar';
@@ -49,6 +50,7 @@ export class NotesList extends AuthenticatedComponent implements OnInit, OnDestr
     private http: HttpClient,
     private fileSrv: FileService,
     private firestoreSrv: FirestoreService,
+    private notifSrv: UINotificationSrv,
     public override cdr: ChangeDetectorRef,
     public locationSrv: LocationService,
     private dialog: MatDialog,
@@ -158,6 +160,8 @@ export class NotesList extends AuthenticatedComponent implements OnInit, OnDestr
       this.notes.push(...(page as NoteDataType[]));
       this.cdr.detectChanges();
     } catch (err) {
+      console.error(err);
+      this.notifSrv.show('No se pudieron cargar las notas');
     } finally {
       indicator.done();
     }

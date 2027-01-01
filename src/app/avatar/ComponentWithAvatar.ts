@@ -37,7 +37,7 @@ import { ArmsPointerController } from './controllers/ArmsPointerController';
 import { QuestionaireController } from './controllers/QuestionaireController';
 import { SpeechSynthesisService } from '../services/speechsynthesis.service';
 import { removeEmojis } from '../tools/StringUtils';
-import { html2text } from '../tools/HtmlUtil';
+import { cleanHtml, html2text } from '../tools/HtmlUtil';
 import { VoiceRecognitionService } from '../services/voicerecognition.service';
 import { FileService } from '../services/file.srv';
 import { HandsNavigationController } from './controllers/HandsNavigationController';
@@ -187,7 +187,7 @@ export abstract class ComponentWithAvatar
   async setHudDisplay(data: HudDisplayData): Promise<void> {
     this.hudData[data.key] = data.value;
     if (typeof data.value == 'string') {
-      this.hudData[data.key] = this.sanitizer.bypassSecurityTrustHtml(data.value);
+      this.hudData[data.key] = cleanHtml(this.sanitizer, data.value);
       this.cdr.detectChanges();
     }
     if (data.speak === true) {

@@ -148,7 +148,7 @@ export class EditableInput extends CommonComponent implements ControlValueAccess
   }
 
   private setText(value: string): void {
-    this.editable.nativeElement.innerHTML = value;
+    this.editable.nativeElement.innerHTML = this.sanitizeText(value);
   }
 
 

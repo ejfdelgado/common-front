@@ -17,6 +17,7 @@ import { FullscreenService } from '@services/fullscreen.service';
 import { IndicatorService } from '@services/indicator.service';
 import { LocationService } from '@services/location.service';
 import { ShareSrv } from '@services/share.service';
+import { UINotificationSrv } from '@services/uinotifications.service';
 import { Unsubscribe } from 'firebase/firestore';
 import { Subscription } from 'rxjs';
 import { MenuOptionType } from 'types/StatusBar';
@@ -51,6 +52,7 @@ export class IndexEnglish extends AuthenticatedComponent implements OnInit, OnDe
     private http: HttpClient,
     private fileSrv: FileService,
     private firestoreSrv: FirestoreService,
+    private notifSrv: UINotificationSrv,
     public override cdr: ChangeDetectorRef,
     public locationSrv: LocationService,
     private dialog: MatDialog,
@@ -164,6 +166,8 @@ export class IndexEnglish extends AuthenticatedComponent implements OnInit, OnDe
       this.english.push(...(page as EnglishDataType[]));
       this.cdr.detectChanges();
     } catch (err) {
+      console.error(err);
+      this.notifSrv.show('The list could not be loaded');
     } finally {
       indicator.done();
     }

@@ -34,14 +34,14 @@ export class ErrorInterceptor implements HttpInterceptor {
                 } else {
                     // Server-side error
                     errorMessage = error.error?.message || error.message;
+                    if (error.status === 401 && !error.error?.message) {
+                        errorMessage = 'Sign in to continue';
+                    }
 
                     if (!errorMessage) {
                         switch (error.status) {
                             case 400:
                                 errorMessage = error.error?.message || 'Bad request';
-                                break;
-                            case 401:
-                                // Handled by AuthInterceptor
                                 break;
                             case 403:
                                 errorMessage = 'You do not have permission to access this resource';
@@ -67,10 +67,7 @@ export class ErrorInterceptor implements HttpInterceptor {
                     errorMessage = 'An error occurred';
                 }
 
-                // Show error message to user (except for 401)
-                if (error.status !== 401) {
-                    this.showErrorMessage(errorMessage);
-                }
+                this.showErrorMessage(errorMessage);
 
                 console.error('HTTP Error:', error);
 

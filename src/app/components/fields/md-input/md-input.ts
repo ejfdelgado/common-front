@@ -16,12 +16,13 @@ import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { EmojiPickerComponent } from '@components/emoji-picker/emoji-picker.component';
 import { CommonComponent } from '@components/common.component';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
 import { Marked } from 'marked';
 import { PDFService } from '@services/pdf.service';
 import { MatIconModule } from '@angular/material/icon';
 import { debounceTime, Subject, Subscription, tap } from 'rxjs';
 import { FullscreenService } from '@services/fullscreen.service';
+import { cleanHtml } from '@tools/HtmlUtil';
 
 export type EditModeType = 'edit' | 'preview' | 'both';
 
@@ -71,7 +72,7 @@ export class MDInput extends CommonComponent implements ControlValueAccessor, On
   focused = false;
   private composing = false;
   savedScroll: number = 0;
-  preview: SafeHtml = '';
+  preview: string = '';
   previewSubject: Subject<void> = new Subject();
   previewSubscription!: Subscription;
 
@@ -306,18 +307,18 @@ export class MDInput extends CommonComponent implements ControlValueAccessor, On
 
   async computePreviewRaw() {
     const input = this.value;
-    const rawHTML = await marked.parse(input);
-    this.preview = this.sanitizer.bypassSecurityTrustHtml(rawHTML);
+    const html = cleanHtml(this.sanitizer, await marked.parse(input));
+    this.preview = html;
     this.cdr.detectChanges();
     return {
-      rawHTML,
+      html,
     };
   }
 
   async exportPDF() {
-    const { rawHTML } = await this.computePreviewRaw();
+    const { html } = await this.computePreviewRaw();
     const element = document.createElement('div');
-    element.innerHTML = rawHTML;
+    element.innerHTML = html;
     element.className = 'preview_scroll_content printed';
     await this.pdfSrv.exportHtmlToPdf(element, this.saveName ? this.saveName : 'download.pdf');
   }

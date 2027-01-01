@@ -18,6 +18,7 @@ import { FullscreenService } from '@services/fullscreen.service';
 import { IndicatorService } from '@services/indicator.service';
 import { LocationService } from '@services/location.service';
 import { ShareSrv } from '@services/share.service';
+import { UINotificationSrv } from '@services/uinotifications.service';
 import { Unsubscribe } from 'firebase/firestore';
 import { Subscription } from 'rxjs';
 import { MenuOptionType } from 'types/StatusBar';
@@ -52,6 +53,7 @@ export class BookCollection extends AuthenticatedComponent implements OnInit, On
     private http: HttpClient,
     private fileSrv: FileService,
     private firestoreSrv: FirestoreService,
+    private notifSrv: UINotificationSrv,
     public override cdr: ChangeDetectorRef,
     public locationSrv: LocationService,
     private dialog: MatDialog,
@@ -172,6 +174,8 @@ export class BookCollection extends AuthenticatedComponent implements OnInit, On
       this.notes.push(...(page as NoteDataType[]));
       this.cdr.detectChanges();
     } catch (err) {
+      console.error(err);
+      this.notifSrv.show('No se pudieron cargar los libros');
     } finally {
       indicator.done();
     }

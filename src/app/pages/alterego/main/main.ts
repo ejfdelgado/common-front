@@ -680,7 +680,11 @@ export class AlterEgoMain extends AuthenticatedComponent implements OnInit, OnDe
         // Load the html to display...
         const url = this.getBucketFilePath(this.currentHistorySelected.reportId);
         firstValueFrom(this.http.get(url, { responseType: 'text' })).then((content) => {
-          this.reportHTML = this.sanitizeText(content);
+          // It has what the visitors wrote, without escaping. It is safe because the iframe has a
+          // sandbox that doesn't allow scripts, and this way it keeps its styles
+          this.reportHTML = this.sanitizer.bypassSecurityTrustHtml(
+            `<!DOCTYPE html><base target="_blank">${content}`,
+          );
           this.cdr.detectChanges();
         });
         this.historyFields = [

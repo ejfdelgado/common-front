@@ -46,3 +46,5 @@ Thumbs.db
 /appengine/public
 
 package-lock.json
+# Notes that are only for this computer
+/bugs.md

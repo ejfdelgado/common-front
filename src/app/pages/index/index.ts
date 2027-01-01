@@ -484,6 +484,7 @@ export class Index implements AfterViewInit {
       },
     );
 
+    // Safe: the template is ours and the data is the one above
     this.html = this.sanitizer.bypassSecurityTrustHtml(text);
     this.cdr.detectChanges();
   }

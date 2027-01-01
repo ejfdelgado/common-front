@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -19,10 +19,12 @@ import { LocationService } from '@services/location.service';
 import { ShareSrv } from '@services/share.service';
 import { getUrlQueryParams } from '@tools/UrlUtil';
 import { Unsubscribe } from 'firebase/firestore';
+import { Subscription } from 'rxjs';
 import { ImageGalleryType } from 'types/fieldsTypes';
 import { MenuOptionType } from 'types/StatusBar';
 
 const MODEL_NAME = "book";
+const PAGE_SIZE = 10;
 
 export interface BookDataType extends BasicDataType {
   description: string;
@@ -42,7 +44,7 @@ export interface BookDataType extends BasicDataType {
   templateUrl: './book-single.html',
   styleUrl: './book-single.scss',
 })
-export class BookSingle extends AuthenticatedComponent implements OnInit {
+export class BookSingle extends AuthenticatedComponent implements OnInit, OnDestroy {
   menuOptions: MenuOptionType[] = [];
   notes: BookDataType[] = [];
   liveSubscription: Unsubscribe | null = null;
@@ -50,6 +52,10 @@ export class BookSingle extends AuthenticatedComponent implements OnInit {
   searchable: string = "";
   collection: BasicDataType | null = null;
   cardActions: string[] = [];
+  hasMore: boolean = false;
+  private top: number = PAGE_SIZE;
+  private addOption: MenuOptionType;
+  private authSubscriptionLocal: Subscription;
 
   constructor(
     private indicatorSrv: IndicatorService,
@@ -71,14 +77,16 @@ export class BookSingle extends AuthenticatedComponent implements OnInit {
       this.cardActions = ['location_on'];
     }
 
-    this.menuOptions.push({
+    this.addOption = {
       label: "Agregar capítulo",
       icon: "add",
+      visible: false,
       children: [],
       callback: () => {
         this.openDialog({});
       },
-    });
+    };
+    this.menuOptions.push(this.addOption);
 
     this.menuOptions.push({
       label: "Regresar a biblioteca",
@@ -90,6 +98,28 @@ export class BookSingle extends AuthenticatedComponent implements OnInit {
         });
       },
     });
+
+    this.authSubscriptionLocal = this.authSrv.authState$.subscribe(() => this.updateMenu());
+  }
+
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
+    this.authSubscriptionLocal.unsubscribe();
+    this.liveSubscription?.();
+  }
+
+  // The backend refuses the chapters of anybody else
+  isOwner(): boolean {
+    if (!this.user || !this.collection) {
+      return false;
+    }
+    const { owners, author } = this.collection;
+    return (owners ?? [author]).includes(this.user.uid);
+  }
+
+  private updateMenu() {
+    this.addOption.visible = this.isOwner();
+    this.cdr.markForCheck();
   }
 
   getTitle(): string {
@@ -116,6 +146,7 @@ export class BookSingle extends AuthenticatedComponent implements OnInit {
       } else {
         this.collection = null;
       }
+      this.updateMenu();
       this.cdr.detectChanges();
     }
   }
@@ -130,6 +161,9 @@ export class BookSingle extends AuthenticatedComponent implements OnInit {
   }
 
   async openDialog(payload: any) {
+    if (!this.isOwner()) {
+      return;
+    }
     let model: any = null;
     if (payload) {
       model = payload.model;
@@ -200,17 +234,24 @@ export class BookSingle extends AuthenticatedComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
+  seeMore() {
+    this.top += PAGE_SIZE;
+    this.setRefreshMethod(true);
+  }
+
   setRefreshMethod(live: boolean) {
     this.liveMode = live;
     if (this.liveSubscription != null) {
       this.liveSubscription();
     }
     if (live) {
+      // One more than what is shown, to know if there are more
       this.liveSubscription = this.firestoreSrv.livePaging(this.getCollectionName(), (page: any) => {
+        this.hasMore = page.length > this.top;
         this.notes.splice(0, this.notes.length);
-        this.notes.push(...(page as BookDataType[]));
+        this.notes.push(...(page as BookDataType[]).slice(0, this.top));
         this.cdr.detectChanges();
-      });
+      }, "created", "desc", this.top + 1);
     } else {
       this.pageNotes(true);
     }

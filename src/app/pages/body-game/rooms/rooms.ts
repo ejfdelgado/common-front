@@ -16,6 +16,7 @@ import { FirestoreService, PageDataType } from '@services/firestore.service';
 import { FullscreenService } from '@services/fullscreen.service';
 import { IndicatorService } from '@services/indicator.service';
 import { ShareSrv } from '@services/share.service';
+import { UINotificationSrv } from '@services/uinotifications.service';
 import { Subscription } from 'rxjs';
 import { TranslatePipe } from 'src/app/pipes/translate.pipe';
 import { getAssistanteIframeSrc } from '../../alterego/common';
@@ -52,6 +53,7 @@ export class RoomsComponent extends AuthenticatedComponent implements OnInit, On
     //
     private dialog: MatDialog,
     private firestoreSrv: FirestoreService,
+    private notifSrv: UINotificationSrv,
     private indicatorSrv: IndicatorService,
     public shareSrv: ShareSrv,
     private router: Router,
@@ -196,6 +198,8 @@ export class RoomsComponent extends AuthenticatedComponent implements OnInit, On
       this.rooms.push(...(page as RoomGameType[]));
       this.cdr.detectChanges();
     } catch (err) {
+      console.error(err);
+      this.notifSrv.show('The rooms could not be loaded');
     } finally {
       indicator.done();
     }

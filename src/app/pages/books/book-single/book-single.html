@@ -14,6 +14,9 @@
                             <app-photo-gallery [gallery]="note.gallery" [height]="'50vh'"></app-photo-gallery>
                             <p [innerHTML]="sanitizeText(note.description)" (click)="openDialog({'model': note})"></p>
                             }
+                            @if (hasMore) {
+                            <button mat-button (click)="seeMore()">Ver más</button>
+                            }
                         </div>
                     </div>
                 </div>

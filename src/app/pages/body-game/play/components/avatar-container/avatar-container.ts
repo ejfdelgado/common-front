@@ -231,15 +231,7 @@ export class AvatarContainer
   }
 
   hasText(val: any) {
-    if (!val) {
-      return false;
-    }
-    const innerText = (val as any)['changingThisBreaksApplicationSecurity'];
-    if (!(typeof innerText == 'string')) {
-      return false;
-    }
-    const rawText = html2text(innerText);
-    return typeof rawText == 'string' && rawText.trim().length > 0;
+    return typeof val == 'string' && html2text(val).trim().length > 0;
   }
 
   hasNumber(val: any) {

@@ -40,6 +40,7 @@ export interface BasicDataType extends SimpleDataType {
     author: string;
     author_name: string;
     author_picture: string;
+    owners?: string[];
 }
 
 @Injectable({

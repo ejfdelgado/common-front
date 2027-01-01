@@ -15,6 +15,7 @@ import { FullscreenService } from '@services/fullscreen.service';
 import { IndicatorService } from '@services/indicator.service';
 import { LocationService } from '@services/location.service';
 import { ShareSrv } from '@services/share.service';
+import { UINotificationSrv } from '@services/uinotifications.service';
 import { Unsubscribe } from 'firebase/firestore';
 import { Subscription } from 'rxjs';
 import { AssistantDataType } from 'types/ragTypes';
@@ -48,6 +49,7 @@ export class ClientIndexComponent extends AuthenticatedComponent implements OnIn
     private indicatorSrv: IndicatorService,
     public override authSrv: AuthService,
     private firestoreSrv: FirestoreService,
+    private notifSrv: UINotificationSrv,
     public override cdr: ChangeDetectorRef,
     public locationSrv: LocationService,
     private dialog: MatDialog,
@@ -182,6 +184,8 @@ export class ClientIndexComponent extends AuthenticatedComponent implements OnIn
       this.notes.push(...(page as AssistantDataType[]));
       this.cdr.detectChanges();
     } catch (err) {
+      console.error(err);
+      this.notifSrv.show('The clients could not be loaded');
     } finally {
       indicator.done();
     }

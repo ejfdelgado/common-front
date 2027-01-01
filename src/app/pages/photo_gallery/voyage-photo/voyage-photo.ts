@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -52,7 +52,7 @@ const MODEL_NAME = "photogps";
   templateUrl: './voyage-photo.html',
   styleUrl: './voyage-photo.scss',
 })
-export class VoyagePhoto extends AuthenticatedComponent implements OnInit {
+export class VoyagePhoto extends AuthenticatedComponent implements OnInit, OnDestroy {
   @ViewChild("simple_map") simpleMap!: SimpleMapComponent;
   @ViewChild("local_gallery") localGallery!: PhotoGallery;
   menuOptions: MenuOptionType[] = [];
@@ -101,6 +101,11 @@ export class VoyagePhoto extends AuthenticatedComponent implements OnInit {
         });
       },
     });
+  }
+
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
+    this.unsubscribeLiveUpdates();
   }
 
   getAlbumTitle(): string {

@@ -1,4 +1,4 @@
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
 import { FullscreenService } from '@services/fullscreen.service';
 import { getBucketFilePath, getSquarePath, getThumbnailPath } from '@tools/BucketPaths';
 import { epochTo } from '@tools/DateUtils';
@@ -6,7 +6,7 @@ import { isMobile } from '@tools/mobile';
 import { DateOptionType } from 'types/DateTypes';
 import { ImageTypeData } from 'types/ImageTypes';
 import { Marked } from 'marked';
-import { html2text } from '../tools/HtmlUtil';
+import { cleanHtml, html2text } from '../tools/HtmlUtil';
 
 const renderer: any = {
   link({ href, raw, text, tokens, type }: any) {
@@ -17,7 +17,7 @@ const renderer: any = {
 const marked = new Marked({ renderer, breaks: true });
 
 export abstract class CommonComponent {
-  cache: { [key: string]: SafeHtml } = {};
+  cache: { [key: string]: string } = {};
   onChangeList: Function[] = [];
   onTouchedList: Function[] = [];
   isFullScreen: boolean = false;
@@ -86,7 +86,7 @@ export abstract class CommonComponent {
     if (text in this.cache) {
       return this.cache[text];
     } else {
-      this.cache[text] = this.sanitizer.bypassSecurityTrustHtml(text);
+      this.cache[text] = cleanHtml(this.sanitizer, text);
       return this.cache[text];
     }
   }
