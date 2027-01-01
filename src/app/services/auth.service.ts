@@ -90,6 +90,23 @@ export class AuthService {
     return roles.find((el) => r.indexOf(el) >= 0) != undefined;
   }
 
+  /**
+   * The token to send to the backend, or null without a session. It lasts one hour, and Firebase
+   * renews it only when it has expired. Rejects if it can't be renewed.
+   */
+  async getValidToken(): Promise<string | null> {
+    const user = this._user();
+    if (!user || !this._token()) {
+      return null;
+    }
+    const token = await user.getIdToken();
+    // The session may have changed while it was renewed
+    if (this._user() === user) {
+      this._token.set(token);
+    }
+    return token;
+  }
+
   async waitForToken() {
     return new Promise<boolean>((resolve) => {
       let resolved = false;

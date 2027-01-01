@@ -1,0 +1,42 @@
+<div class="main_container">
+  <app-side-menu [options]="menuOptions"></app-side-menu>
+  <div class="inner_container">
+    <app-statusbar [title]="'Flujos'"></app-statusbar>
+    @if (!user) {
+    <div class="message">
+      <p>Ingresa para ver tus flujos</p>
+      <button mat-flat-button (click)="signIn()"><mat-icon>login</mat-icon>Ingresar</button>
+    </div>
+    } @else {
+    <app-search-input (search)="search($event)" />
+    <div class="scroll_parent">
+      @if (flows.length > 0) {
+      <div class="grid_flows">
+        @for (flow of flows; track flow.id) {
+        <app-card-doc [config]="cardConfig" [model]="flow" [user]="user" (openDocument)="openDocument($event)"
+          (createUpdate)="openDialog($event.model)" (delete)="deleteFlow($event)"></app-card-doc>
+        }
+        @if (hasMore) {
+        <button mat-button class="see_more" (click)="loadFlows(false)">Ver más</button>
+        }
+      </div>
+      }
+      @if (failed) {
+      <div class="message">
+        <p>No se pudieron cargar los flujos</p>
+        <button mat-stroked-button (click)="loadFlows(flows.length === 0)"><mat-icon>refresh</mat-icon>Reintentar</button>
+      </div>
+      } @else if (hasMore === false && flows.length === 0) {
+      <div class="message">
+        @if (searchable) {
+        <p>Ningún flujo coincide con la búsqueda</p>
+        } @else {
+        <p>Todavía no tienes flujos</p>
+        <button mat-flat-button (click)="openDialog()"><mat-icon>add</mat-icon>Agregar flujo</button>
+        }
+      </div>
+      }
+    </div>
+    }
+  </div>
+</div>

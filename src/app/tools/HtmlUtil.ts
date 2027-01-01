@@ -9,3 +9,17 @@ export function html2text(value: string): string {
   div.innerHTML = value;
   return div.innerText;
 }
+
+// Where the keys are part of typing / moving between fields, so shortcuts must ignore them
+export function isTextEntry(element: HTMLElement): boolean {
+  if (element.isContentEditable || element.tagName === 'TEXTAREA') {
+    return true;
+  }
+  if (element.tagName === 'INPUT') {
+    const type = (element as HTMLInputElement).type;
+    return !['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'color'].includes(
+      type,
+    );
+  }
+  return false;
+}

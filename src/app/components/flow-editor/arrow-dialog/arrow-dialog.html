@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>Editar flecha</h2>
+<mat-dialog-content>
+  <p class="ends">De <b>{{ data.originName }}</b> a <b>{{ data.destinationName }}</b></p>
+
+  <label class="field">
+    <span class="field_label">Se sigue cuando</span>
+    <select class="select" [(ngModel)]="value.kind">
+      @for (kind of kinds; track kind.value) {
+      <option [value]="kind.value">{{ kind.label }}</option>
+      }
+    </select>
+  </label>
+
+  <div class="field">
+    <span class="field_label">Y se cumple la condición</span>
+    <app-composite-condition-editor [(ngModel)]="value.conditions" [json]="data.json"></app-composite-condition-editor>
+    <span class="hint">Sin condición, se sigue siempre</span>
+  </div>
+
+  <div class="sides">
+    <label class="field">
+      <span class="field_label">Sale por</span>
+      <select class="select" [(ngModel)]="value.originAnchor">
+        @for (side of sides; track side.value) {
+        <option [value]="side.value">{{ side.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      <span class="field_label">Entra por</span>
+      <select class="select" [(ngModel)]="value.destinationAnchor">
+        @for (side of sides; track side.value) {
+        <option [value]="side.value">{{ side.label }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  @if (!isValid()) {
+  <div class="error">Una flecha al mismo nodo debe entrar por otro lado</div>
+  }
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button mat-button (click)="close()"><mat-icon>close</mat-icon>Cancelar</button>
+  <button mat-flat-button (click)="accept()" [disabled]="!isValid()"><mat-icon>check</mat-icon>Aceptar</button>
+</mat-dialog-actions>

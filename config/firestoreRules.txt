@@ -104,5 +104,10 @@ service cloud.firestore {
     match /pro-leaderboard_history/{document=**} {
       allow read: if true;
     }
+    match /pro-flow/{document=**} {
+      allow read: if
+      request.auth != null &&
+      resource.data.author == request.auth.uid;
+    }
   }
 }

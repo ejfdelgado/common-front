@@ -1,0 +1,38 @@
+<h2 mat-dialog-title>Editar nodo</h2>
+<mat-dialog-content>
+  <label class="field">
+    <span class="field_label">Nombre</span>
+    <input type="text" class="text_input" [(ngModel)]="name" (keydown.enter)="accept()" autocomplete="off">
+  </label>
+
+  <div class="checks">
+    <mat-checkbox [(ngModel)]="isStart">Es inicio</mat-checkbox>
+    <mat-checkbox [(ngModel)]="isEnd">Es fin</mat-checkbox>
+  </div>
+
+  <div class="field">
+    <span class="field_label">Funciones, en el orden en que corren</span>
+    @for (row of rows; track row; let i = $index, first = $first, last = $last) {
+    <div class="function_row">
+      <span class="function_text" [title]="row.text">{{ row.text }}</span>
+      <button mat-icon-button type="button" (click)="moveFunction(i, -1)" [disabled]="first" title="Subir"
+        aria-label="Subir"><mat-icon>arrow_upward</mat-icon></button>
+      <button mat-icon-button type="button" (click)="moveFunction(i, 1)" [disabled]="last" title="Bajar"
+        aria-label="Bajar"><mat-icon>arrow_downward</mat-icon></button>
+      <button mat-icon-button type="button" (click)="editFunction(row)" title="Editar"
+        aria-label="Editar"><mat-icon>edit</mat-icon></button>
+      <button mat-icon-button type="button" (click)="removeFunction(i)" title="Eliminar"
+        aria-label="Eliminar"><mat-icon>delete</mat-icon></button>
+    </div>
+    } @empty {
+    <span class="empty">Este nodo no hace nada</span>
+    }
+  </div>
+  <button mat-stroked-button type="button" class="add_button" (click)="addFunction()">
+    <mat-icon>add</mat-icon>Agregar función
+  </button>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button mat-button (click)="close()"><mat-icon>close</mat-icon>Cancelar</button>
+  <button mat-flat-button (click)="accept()" [disabled]="!isValid()"><mat-icon>check</mat-icon>Aceptar</button>
+</mat-dialog-actions>

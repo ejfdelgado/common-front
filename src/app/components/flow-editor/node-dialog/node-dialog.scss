@@ -1,0 +1,54 @@
+mat-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field_label {
+  font-weight: bold;
+}
+
+.text_input {
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid gray;
+  font-size: 1em;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.function_row {
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  border-left: 4px solid rgb(94, 180, 255);
+}
+
+.function_row button {
+  flex: none;
+}
+
+.function_text {
+  flex: 1;
+  min-width: 0;
+  font-family: monospace;
+  word-break: break-word;
+}
+
+.empty {
+  color: gray;
+}
+
+.add_button {
+  align-self: flex-start;
+}

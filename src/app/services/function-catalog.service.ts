@@ -15,9 +15,14 @@ import {
 export class FunctionCatalogService {
   canvas = new FlowCanvasExecution();
 
+  // The functions a node can run
+  getFunctions(): FlowCatalogFunction[] {
+    return this.canvas.getFunctionCatalog();
+  }
+
   // Only the functions with outputs, as the value of a FUN is its first output
   getValueFunctions(): FlowCatalogFunction[] {
-    return this.canvas.getFunctionCatalog().filter((item) => item.outputs.length > 0);
+    return this.getFunctions().filter((item) => item.outputs.length > 0);
   }
 
   // Runs the function of a FUN with the data of json and returns its value. Nothing is written

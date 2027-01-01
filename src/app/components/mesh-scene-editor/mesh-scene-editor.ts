@@ -60,6 +60,7 @@ import { AvatarService } from 'src/app/services/avatar.service';
 import { FileService } from 'src/app/services/file.srv';
 import { AuthService } from 'src/app/services/auth.service';
 import { getBucketPath } from 'src/app/tools/BucketPaths';
+import { isTextEntry } from 'src/app/tools/HtmlUtil';
 import { SnapshotType } from '@mytypes/ActionGameTypes';
 import { Point3D } from '@mytypes/BodyTypes';
 import { Subscription } from 'rxjs';
@@ -961,7 +962,7 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       return;
     }
     const target = event.target as HTMLElement | null;
-    if (target && (this.isTextEntry(target) || target.closest('.cdk-overlay-container'))) {
+    if (target && (isTextEntry(target) || target.closest('.cdk-overlay-container'))) {
       return;
     }
     const selectedId = this.lastSelected.id;
@@ -982,20 +983,6 @@ export class MeshSceneEditorComponent implements OnChanges, OnDestroy {
       event.preventDefault();
       this.removeInstance(index).catch((err) => console.error(err));
     }
-  }
-
-  // Where Tab is part of typing / moving between fields
-  private isTextEntry(element: HTMLElement): boolean {
-    if (element.isContentEditable || element.tagName === 'TEXTAREA') {
-      return true;
-    }
-    if (element.tagName === 'INPUT') {
-      const type = (element as HTMLInputElement).type;
-      return !['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'color'].includes(
-        type,
-      );
-    }
-    return false;
   }
 
   // Enters location editing for this instance: it becomes the selected one and the 3D view takes the mouse

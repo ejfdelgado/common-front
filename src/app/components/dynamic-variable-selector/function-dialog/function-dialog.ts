@@ -19,6 +19,7 @@ import {
   detectJsonType,
 } from '@components/json-editor/json-value-tools';
 import { FunctionCatalogService } from '@services/function-catalog.service';
+import { executionToText, isVariablePath, listPaths } from '@tools/FlowTools';
 import { DynamicVariableSelectorComponent } from '../dynamic-variable-selector.component';
 
 export interface FunctionDialogData {
@@ -27,6 +28,9 @@ export interface FunctionDialogData {
   // Function to edit, null to choose one
   value: FunctionType | null;
   title?: string | null;
+  // For the functions that a node runs: offers also the ones without outputs, and the variable
+  // where each output is saved
+  forNode?: boolean;
 }
 
 export interface FunctionDialogResult {
@@ -85,6 +89,10 @@ export class FunctionDialog {
   // Value of each input by name. Inputs of other functions are kept, so changing the function
   // back and forth doesn't lose them.
   sources: { [name: string]: DynamicVariableRef } = {};
+  // Variable where each output is saved by name, empty when it isn't. Only with forNode.
+  targets: { [name: string]: string } = {};
+  // Variables suggested for the outputs
+  paths: string[] = [];
   testing = false;
   // Of the last test, null once the function is edited
   testResult: TestResult | null = null;
@@ -97,7 +105,8 @@ export class FunctionDialog {
     private catalog: FunctionCatalogService,
     private cdr: ChangeDetectorRef,
   ) {
-    this.functions = catalog.getValueFunctions();
+    this.functions = data.forNode ? catalog.getFunctions() : catalog.getValueFunctions();
+    this.paths = data.forNode ? listPaths(data.json) : [];
     const value = data.value;
     if (!value?.name) {
       return;
@@ -108,6 +117,9 @@ export class FunctionDialog {
     }
     for (const { name, source } of value.inputs ?? []) {
       this.sources[name] = structuredClone(source);
+    }
+    for (const { name, source } of value.outputs ?? []) {
+      this.targets[name] = source?.variable ?? '';
     }
     this.setFunction(value.name);
   }
@@ -180,12 +192,35 @@ export class FunctionDialog {
     return empty && input.required && !hasValue(input.defaultValue) ? 'Needs a value' : null;
   }
 
-  isValid(): boolean {
-    return !!this.spec && this.rows.every(({ input }) => !this.inputError(input));
+  // The outputs to edit, none for a function used as a value
+  outputs(): FunConnectorType[] {
+    return this.data.forNode ? this.spec?.outputs ?? [] : [];
   }
 
-  // E.g. sum(person.age, 5)
+  outputError({ name }: FunConnectorType): string | null {
+    const path = this.targets[name]?.trim();
+    return path && !isVariablePath(path) ? 'Use names separated by dots, without spaces' : null;
+  }
+
+  isValid(): boolean {
+    return (
+      !!this.spec &&
+      this.rows.every(({ input }) => !this.inputError(input)) &&
+      this.outputs().every((output) => !this.outputError(output))
+    );
+  }
+
+  // The test shows the value returned by the function
+  canTest(): boolean {
+    return !this.spec || this.spec.outputs.length > 0;
+  }
+
+  // E.g. sum(person.age, 5), or total = sum(person.age, 5) in a node
   text(): string {
+    if (this.data.forNode) {
+      const func = this.buildFunction();
+      return func ? executionToText(func) : '';
+    }
     const ref = this.buildRef();
     return ref ? dynamicVariableToText(ref) : '';
   }
@@ -234,9 +269,20 @@ export class FunctionDialog {
     return {
       name,
       inputs: (inputs ?? []).map((input) => ({ name: input.name, source: this.sources[input.name] })),
-      // Empty means the first output of the function. Saved ones choose another output.
-      outputs: name === this.data.value?.name ? this.data.value.outputs ?? [] : [],
+      outputs: this.data.forNode ? this.buildOutputs() : this.valueOutputs(name),
     };
+  }
+
+  // Empty means the first output of the function. Saved ones choose another output.
+  private valueOutputs(name: string): FunConnectorType[] {
+    return name === this.data.value?.name ? this.data.value.outputs ?? [] : [];
+  }
+
+  private buildOutputs(): FunConnectorType[] {
+    return this.outputs()
+      .map(({ name }) => ({ name, variable: this.targets[name]?.trim() }))
+      .filter(({ variable }) => !!variable)
+      .map(({ name, variable }) => ({ name, source: { type: 'VAR', variable, constant: null } }));
   }
 
   close(): void {

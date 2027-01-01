@@ -90,3 +90,14 @@ mat-dialog-content {
     color: rgb(218, 54, 51);
     font-size: 0.9em;
 }
+
+.input_row.output {
+    border-left-color: rgb(46, 160, 67);
+}
+
+.output_input {
+    padding: 6px;
+    border-radius: 5px;
+    border: 1px solid gray;
+    font-family: monospace;
+}

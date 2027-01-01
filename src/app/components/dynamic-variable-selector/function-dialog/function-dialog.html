@@ -2,8 +2,10 @@
 <mat-dialog-content>
     <div class="preview_row">
         <div class="preview">{{ text() || '-' }}</div>
+        @if (canTest()) {
         <button mat-stroked-button type="button" (click)="test()" [disabled]="testing || !isValid()"
             title="Run the function with the current data"><mat-icon>play_arrow</mat-icon>Test</button>
+        }
     </div>
     @if (testing) {
     <div class="test_result">Running…</div>
@@ -45,6 +47,31 @@
     @if (spec) {
     <div class="description">This function has no inputs</div>
     }
+    }
+
+    @for (output of outputs(); track output.name) {
+    <div class="input_row output">
+        <div class="input_header">
+            <span class="input_name">{{ output.name }}</span>
+            <span class="input_hint">output</span>
+            @if (output.description) {
+            <span class="description">{{ output.description }}</span>
+            }
+        </div>
+        <input class="output_input" type="text" list="function_dialog_paths" autocomplete="off" spellcheck="false"
+            placeholder="Variable where it is saved. Empty to ignore it" [(ngModel)]="targets[output.name]"
+            [attr.aria-label]="'Variable for ' + output.name">
+        @if (outputError(output); as error) {
+        <div class="input_error">{{ error }}</div>
+        }
+    </div>
+    }
+    @if (paths.length > 0) {
+    <datalist id="function_dialog_paths">
+        @for (path of paths; track path) {
+        <option [value]="path"></option>
+        }
+    </datalist>
     }
 </mat-dialog-content>
 <mat-dialog-actions>

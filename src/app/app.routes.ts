@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { unsavedChangesGuard } from './guards/unsaved-changes.guard';
 
 const routes: Routes = [
   {
@@ -55,6 +56,16 @@ const routes: Routes = [
   {
     path: 'books_gallery/this',
     loadComponent: () => import('./pages/books/book-single/book-single').then((m) => m.BookSingle),
+  },
+  {
+    path: 'flows/all',
+    loadComponent: () =>
+      import('./pages/flows/flow-collection/flow-collection').then((m) => m.FlowCollection),
+  },
+  {
+    path: 'flows/this',
+    loadComponent: () => import('./pages/flows/flow-single/flow-single').then((m) => m.FlowSingle),
+    canDeactivate: [unsavedChangesGuard],
   },
   {
     path: 'docs/all',

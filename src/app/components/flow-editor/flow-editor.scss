@@ -1,0 +1,337 @@
+:host {
+  --flow_line: #526b7a;
+  --flow_error: rgb(218, 54, 51);
+  --flow_warning: rgb(191, 135, 0);
+  --flow_selected: rgb(0, 102, 255);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 8px;
+  background-color: #f6f7f9;
+  background-image: radial-gradient(#cfd8df 1px, transparent 1px);
+  cursor: grab;
+  // The gestures are handled here, not by the browser
+  touch-action: none;
+  user-select: none;
+}
+
+.viewport.panning {
+  cursor: grabbing;
+}
+
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.arrows {
+  position: absolute;
+  overflow: visible;
+}
+
+.arrow,
+.preview {
+  fill: none;
+  stroke: var(--flow_line);
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.arrow.onError {
+  stroke: var(--flow_error);
+  stroke-dasharray: 7 5;
+}
+
+.arrow.selected,
+.preview {
+  stroke: var(--flow_selected);
+}
+
+.arrow.selected {
+  stroke-width: 3;
+}
+
+// Wider and invisible, to click it easily
+.arrow .hit {
+  stroke: transparent;
+  stroke-width: 18;
+  stroke-dasharray: none;
+}
+
+marker {
+  fill: var(--flow_line);
+  stroke: none;
+}
+
+marker.onError {
+  fill: var(--flow_error);
+}
+
+marker.selected {
+  fill: var(--flow_selected);
+}
+
+.arrow_text {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  max-width: 180px;
+  padding: 2px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--flow_line);
+  border-radius: 10px;
+  background: white;
+  font-family: monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.node {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 2px solid var(--flow_line);
+  border-radius: 8px;
+  background: white;
+  cursor: move;
+}
+
+.warning {
+  border-color: var(--flow_warning);
+}
+
+.onError,
+.error {
+  border-color: var(--flow_error);
+}
+
+.node.selected,
+.arrow_text.selected {
+  border-color: var(--flow_selected);
+}
+
+// flow-editor.ts has the same heights
+.node_header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px;
+}
+
+.node_header mat-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.start {
+  color: rgb(46, 160, 67);
+}
+
+.end {
+  color: var(--flow_error);
+}
+
+.node_name {
+  flex: 1;
+  font-weight: bold;
+}
+
+.node_name,
+.node_line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node_line {
+  padding: 0 8px;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.more {
+  color: gray;
+}
+
+// What is used to edit keeps its size with any zoom
+.control,
+.anchor {
+  position: absolute;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  transform: scale(var(--inverse));
+}
+
+.control {
+  border: 2px solid var(--flow_selected);
+  background: white;
+}
+
+.top-left,
+.bottom-right {
+  cursor: nwse-resize;
+}
+
+.top-right,
+.bottom-left {
+  cursor: nesw-resize;
+}
+
+.control.left,
+.control.right {
+  cursor: ew-resize;
+}
+
+.control.top,
+.control.bottom {
+  cursor: ns-resize;
+}
+
+.anchor {
+  border-radius: 50%;
+  background: var(--flow_selected);
+  cursor: crosshair;
+}
+
+// Away from the control of the same side
+.anchor.left {
+  translate: calc(-22px * var(--inverse));
+}
+
+.anchor.right {
+  translate: calc(22px * var(--inverse));
+}
+
+.anchor.top {
+  translate: 0 calc(-22px * var(--inverse));
+}
+
+.anchor.bottom {
+  translate: 0 calc(22px * var(--inverse));
+}
+
+// Larger area to touch than what is seen
+.control::after,
+.anchor::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+@media (pointer: coarse) {
+  .anchor::after {
+    inset: -12px;
+  }
+}
+
+.actions,
+.tools,
+.problem_count {
+  position: absolute;
+  display: flex;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  cursor: default;
+}
+
+.actions {
+  transform-origin: 50% 0;
+}
+
+.over_node {
+  transform: translateX(-50%) scale(var(--inverse)) translateY(calc(-100% - 36px));
+}
+
+.over_arrow {
+  transform: translateX(-50%) scale(var(--inverse)) translateY(16px);
+}
+
+.tools {
+  left: 10px;
+}
+
+.tools.top {
+  top: 10px;
+}
+
+.tools.bottom {
+  bottom: 10px;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.problem_count {
+  top: 10px;
+  right: 10px;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border: none;
+  color: var(--flow_warning);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.problem_count.error,
+.problem.error mat-icon {
+  color: var(--flow_error);
+}
+
+.problems {
+  flex: none;
+  max-height: 30%;
+  overflow-y: auto;
+}
+
+.problems_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.problem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.problem:hover {
+  background: var(--mat-sys-surface-bright);
+}
+
+.problem.warning mat-icon {
+  color: var(--flow_warning);
+}
