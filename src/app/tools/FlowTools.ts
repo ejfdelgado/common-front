@@ -44,6 +44,17 @@ export interface ArrowPath {
   label: Point2D;
 }
 
+export type ArrowEnd = 'origin' | 'destination';
+
+// Where an end of an arrow is drawn. It has no normal while it is being dragged outside the nodes.
+export type EndPoint = Point2D & { normal?: Point2D };
+
+// The nodes and sides that an arrow connects
+export type ArrowEnds = Pick<
+  FlowArrow,
+  'originNodeId' | 'originAnchor' | 'destinationNodeId' | 'destinationAnchor'
+>;
+
 /* ========= Design ========= */
 
 export function getDesign(canvas: FlowCanvasExecution): FlowDesign {
@@ -83,9 +94,13 @@ export function getBounds(canvas: FlowCanvasExecution): Box | null {
 }
 
 // The path of each arrow by id. They are computed together to separate the ones with the same ends.
-export function getArrowPaths(canvas: FlowCanvasExecution): Map<string, ArrowPath> {
-  const groups = new Map<string, FlowArrow[]>();
-  for (const arrow of canvas.arrows) {
+// Other arrows can be given to see how they would look.
+export function getArrowPaths(
+  canvas: FlowCanvasExecution,
+  allArrows: (ArrowEnds & { id: string })[] = canvas.arrows,
+): Map<string, ArrowPath> {
+  const groups = new Map<string, typeof allArrows>();
+  for (const arrow of allArrows) {
     const key = arrowEnds(arrow).sort().join(' ');
     groups.set(key, [...(groups.get(key) ?? []), arrow]);
   }
@@ -113,35 +128,41 @@ export function getArrowPaths(canvas: FlowCanvasExecution): Map<string, ArrowPat
   return paths;
 }
 
-function arrowEnds(arrow: FlowArrow): string[] {
+function arrowEnds(arrow: ArrowEnds): string[] {
   return [
     `${arrow.originNodeId}:${arrow.originAnchor}`,
     `${arrow.destinationNodeId}:${arrow.destinationAnchor}`,
   ];
 }
 
-// A curve that leaves and enters following the normals. "to" has no normal while it is being drawn.
-export function getCurvePath(
-  from: FlowAnchor,
-  to: Point2D & { normal?: Point2D },
-  offset = 0,
-): ArrowPath {
+export function getEndPoints(
+  canvas: FlowCanvasExecution,
+  { originNodeId, originAnchor, destinationNodeId, destinationAnchor }: ArrowEnds,
+): Record<ArrowEnd, EndPoint> | null {
+  const origin = canvas.getNode(originNodeId)?.getAnchor(originAnchor);
+  const destination = canvas.getNode(destinationNodeId)?.getAnchor(destinationAnchor);
+  return origin && destination ? { origin, destination } : null;
+}
+
+// A curve that leaves and enters following the normals
+export function getCurvePath(from: EndPoint, to: EndPoint, offset = 0): ArrowPath {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const distance = Math.hypot(dx, dy);
   const reach = Math.min(Math.max(distance / 2, 30), 200);
-  const normal = to.normal ?? { x: 0, y: 0 };
+  const normal1 = from.normal ?? { x: 0, y: 0 };
+  const normal2 = to.normal ?? { x: 0, y: 0 };
   // Perpendicular to the line between both ends
   const side = distance > 0 ? { x: -dy / distance, y: dx / distance } : { x: 0, y: 0 };
   // The middle of the curve moves 3/4 of what its control points do
   const shift = (offset * 4) / 3;
   const control1 = {
-    x: from.x + from.normal.x * reach + side.x * shift,
-    y: from.y + from.normal.y * reach + side.y * shift,
+    x: from.x + normal1.x * reach + side.x * shift,
+    y: from.y + normal1.y * reach + side.y * shift,
   };
   const control2 = {
-    x: to.x + normal.x * reach + side.x * shift,
-    y: to.y + normal.y * reach + side.y * shift,
+    x: to.x + normal2.x * reach + side.x * shift,
+    y: to.y + normal2.y * reach + side.y * shift,
   };
   return {
     d: `M ${print(from)} C ${print(control1)}, ${print(control2)}, ${print(to)}`,
@@ -325,12 +346,20 @@ export function newNodeName(canvas: FlowCanvasExecution): string {
   return `Nodo ${i}`;
 }
 
-// The node at a point, the one on top if there are several
-export function getNodeAt(canvas: FlowCanvasExecution, { x, y }: Point2D): FlowNode | undefined {
+// The node at a point, the one on top if there are several. With a margin, also around the node.
+export function getNodeAt(
+  canvas: FlowCanvasExecution,
+  { x, y }: Point2D,
+  margin = 0,
+): FlowNode | undefined {
   return [...canvas.nodes]
     .reverse()
     .find(
-      (node) => x >= node.x && x <= node.x + node.width && y >= node.y && y <= node.y + node.height,
+      (node) =>
+        x >= node.x - margin &&
+        x <= node.x + node.width + margin &&
+        y >= node.y - margin &&
+        y <= node.y + node.height + margin,
     );
 }
 
@@ -341,4 +370,39 @@ export function getDropSide(node: FlowNode, point: Point2D, except?: FlowAnchorS
   return node.anchors
     .filter(({ side }) => side !== except)
     .reduce((best, anchor) => (distance(anchor) < distance(best) ? anchor : best));
+}
+
+// What an arrow would connect if one of its ends is dropped at a point, null if there is no node. The
+// margin makes it possible to drop it a bit outside, because the sides are at the border.
+export function getDropEnds(
+  canvas: FlowCanvasExecution,
+  arrow: ArrowEnds,
+  end: ArrowEnd,
+  point: Point2D,
+  margin = 0,
+): ArrowEnds | null {
+  // Being inside a node is better than being close to another one
+  const node = getNodeAt(canvas, point) ?? getNodeAt(canvas, point, margin);
+  if (!node) {
+    return null;
+  }
+  const { originNodeId, originAnchor, destinationNodeId, destinationAnchor } = arrow;
+  if (end === 'origin') {
+    const except = node.id === destinationNodeId ? destinationAnchor : undefined;
+    const { side } = getDropSide(node, point, except);
+    return { originNodeId: node.id, originAnchor: side, destinationNodeId, destinationAnchor };
+  }
+  const except = node.id === originNodeId ? originAnchor : undefined;
+  const { side } = getDropSide(node, point, except);
+  return { originNodeId, originAnchor, destinationNodeId: node.id, destinationAnchor: side };
+}
+
+// Changes what an arrow connects. It keeps its id, kind and conditions. Each node has a list of its
+// arrows, which the library only updates when they are added or removed.
+export function setArrowEnds(canvas: FlowCanvasExecution, arrow: FlowArrow, ends: ArrowEnds) {
+  canvas.getNode(arrow.originNodeId)?.removeArrowOrigin(arrow.id);
+  canvas.getNode(arrow.destinationNodeId)?.removeArrowDestination(arrow.id);
+  Object.assign(arrow, ends);
+  canvas.getNode(arrow.originNodeId)?.addArrowAsOrigin(arrow.id);
+  canvas.getNode(arrow.destinationNodeId)?.addArrowAsDestination(arrow.id);
 }

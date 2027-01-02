@@ -3,6 +3,7 @@
   --flow_error: rgb(218, 54, 51);
   --flow_warning: rgb(191, 135, 0);
   --flow_selected: rgb(0, 102, 255);
+  --flow_hover: rgb(0, 174, 255);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -23,7 +24,7 @@
   user-select: none;
 }
 
-.viewport.panning {
+.viewport.grabbing {
   cursor: grabbing;
 }
 
@@ -68,6 +69,13 @@
   stroke-dasharray: none;
 }
 
+// To drag an end without selecting the arrow first
+.arrow .hit_end {
+  stroke: none;
+  fill: transparent;
+  cursor: grab;
+}
+
 marker {
   fill: var(--flow_line);
   stroke: none;
@@ -79,6 +87,26 @@ marker.onError {
 
 marker.selected {
   fill: var(--flow_selected);
+}
+
+marker.hover {
+  fill: var(--flow_hover);
+}
+
+// The arrow whose end is under the mouse. On a touch screen it would stay after the touch.
+@media not (pointer: coarse) {
+  .arrow:has(.hit_end:hover),
+  .layer:has(.arrow_end:hover) .arrow.selected {
+    stroke: var(--flow_hover);
+
+    .line {
+      marker-end: url(#flow_head_hover);
+    }
+  }
+
+  .arrow_end:hover {
+    background: var(--flow_hover);
+  }
 }
 
 .arrow_text {
@@ -179,11 +207,6 @@ marker.selected {
   transform: scale(var(--inverse));
 }
 
-.control {
-  border: 2px solid var(--flow_selected);
-  background: white;
-}
-
 .top-left,
 .bottom-right {
   cursor: nwse-resize;
@@ -208,6 +231,17 @@ marker.selected {
   border-radius: 50%;
   background: var(--flow_selected);
   cursor: crosshair;
+}
+
+// After .anchor, because the ends of an arrow are also anchors
+.control,
+.arrow_end {
+  border: 2px solid var(--flow_selected);
+  background: white;
+}
+
+.arrow_end {
+  cursor: grab;
 }
 
 // Away from the control of the same side

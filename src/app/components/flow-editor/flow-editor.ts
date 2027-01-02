@@ -21,17 +21,22 @@ import {
 } from '@components/json-editor/json-leaf-editor/json-node-dialog/json-node-dialog';
 import { UINotificationSrv } from '@services/uinotifications.service';
 import {
+  ArrowEnd,
+  EndPoint,
   executionToText,
   getArrowPaths,
   getBounds,
   getCurvePath,
   getDesign,
+  getDropEnds,
   getDropSide,
+  getEndPoints,
   getKnownVariables,
   getNodeAt,
   loadDesign,
   newNodeName,
   problemToText,
+  setArrowEnds,
 } from '@tools/FlowTools';
 import { isTextEntry } from '@tools/HtmlUtil';
 import {
@@ -68,8 +73,12 @@ type GestureKind =
   | { kind: 'resize'; node: FlowNode; control: FlowControlId }
   | { kind: 'connect'; node: FlowNode; anchor: FlowAnchor; point: Point2D }
   | { kind: 'select'; id: string }
+  // Drags an end of an arrow to another side or node
+  | { kind: 'reconnect'; arrow: FlowArrow; end: ArrowEnd; point: Point2D }
   // Two fingers
   | { kind: 'pinch'; view: View; distance: number };
+
+type Reconnection = Extract<GestureKind, { kind: 'reconnect' }>;
 
 type Gesture = GestureKind & { pointerId: number; start: Point2D };
 
@@ -86,6 +95,7 @@ interface ArrowView {
   arrow: FlowArrow;
   d: string;
   label: Point2D;
+  ends: Record<ArrowEnd, EndPoint>;
   text: string;
   severity?: FlowValidationSeverity;
 }
@@ -104,6 +114,8 @@ const ZOOM_STEP = 1.25;
 const FIT_PADDING = 60;
 // Pixels the pointer must move to be a drag and not a click
 const DRAG_THRESHOLD = 4;
+// Pixels around a node where the end of an arrow can also be dropped
+const DROP_MARGIN = 24;
 const DOUBLE_TAP_MILLIS = 400;
 // Same measures as in flow-editor.scss
 const NODE_HEADER_HEIGHT = 34;
@@ -136,6 +148,7 @@ export class FlowEditor implements OnInit, AfterViewInit, OnDestroy {
   history!: FlowHistory;
 
   readonly controlIds = FLOW_CONTROL_IDS;
+  readonly arrowEnds: ArrowEnd[] = ['origin', 'destination'];
 
   // Where each finger or the mouse is, in pixels of the screen
   private pointers = new Map<number, Point2D>();
@@ -253,11 +266,31 @@ export class FlowEditor implements OnInit, AfterViewInit, OnDestroy {
         severity: this.severities.get(node.id),
       };
     });
-    const paths = getArrowPaths(this.canvas);
-    this.arrowViews = this.canvas.arrows.flatMap((arrow) => {
-      const path = paths.get(arrow.id);
+    this.updateArrowViews();
+  }
+
+  private updateArrowViews() {
+    const { canvas, gesture } = this;
+    const dragged = gesture?.kind === 'reconnect' && this.moved ? gesture : null;
+    const dropEnds = dragged && this.dropEnds(dragged);
+    // The dragged arrow is drawn as it would be if it is dropped now
+    const arrows = canvas.arrows.map((arrow) =>
+      arrow === dragged?.arrow && dropEnds ? { id: arrow.id, ...dropEnds } : arrow,
+    );
+    const paths = getArrowPaths(canvas, arrows);
+    this.arrowViews = canvas.arrows.flatMap((arrow, i) => {
+      let path = paths.get(arrow.id);
+      const ends = getEndPoints(canvas, arrows[i]);
+      if (!path || !ends) {
+        return [];
+      }
+      if (arrow === dragged?.arrow && !dropEnds) {
+        // There is no node to drop it, so that end follows the pointer
+        ends[dragged.end] = dragged.point;
+        path = getCurvePath(ends.origin, ends.destination);
+      }
       const text = compositeConditionToText(arrow.conditions);
-      return path ? [{ arrow, ...path, text, severity: this.severities.get(arrow.id) }] : [];
+      return [{ arrow, ...path, ends, text, severity: this.severities.get(arrow.id) }];
     });
   }
 
@@ -343,13 +376,11 @@ export class FlowEditor implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  private async editArrow(edited: FlowArrow) {
-    const { id, kind, conditions, originAnchor, destinationAnchor } = edited;
+  private async editArrow({ id, kind, conditions, originNodeId, destinationNodeId }: FlowArrow) {
     const value = await this.openDialog<FlowArrowDialogData, FlowArrowValue>(FlowArrowDialog, {
-      value: { kind, conditions, originAnchor, destinationAnchor },
-      originName: this.canvas.getNode(edited.originNodeId)?.name ?? '',
-      destinationName: this.canvas.getNode(edited.destinationNodeId)?.name ?? '',
-      isLoop: edited.originNodeId === edited.destinationNodeId,
+      value: { kind, conditions },
+      originName: this.canvas.getNode(originNodeId)?.name ?? '',
+      destinationName: this.canvas.getNode(destinationNodeId)?.name ?? '',
       json: getKnownVariables(this.canvas),
     });
     const arrow = this.canvas.getArrow(id);
@@ -478,6 +509,13 @@ export class FlowEditor implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  // Without moving it is like a click on the arrow
+  onArrowEndDown(event: PointerEvent, arrow: FlowArrow, end: ArrowEnd) {
+    if (this.begin(event, { kind: 'reconnect', arrow, end, point: this.pointOf(event) })) {
+      this.selection = { type: 'arrow', id: arrow.id };
+    }
+  }
+
   onControlDown(event: PointerEvent, node: FlowNode, control: FlowControlId) {
     this.begin(event, { kind: 'resize', node, control });
   }
@@ -568,6 +606,10 @@ export class FlowEditor implements OnInit, AfterViewInit, OnDestroy {
       case 'connect':
         gesture.point = point;
         break;
+      case 'reconnect':
+        gesture.point = point;
+        this.updateArrowViews();
+        break;
     }
   }
 
@@ -586,6 +628,8 @@ export class FlowEditor implements OnInit, AfterViewInit, OnDestroy {
       this.commit();
     } else if (gesture.kind === 'connect') {
       this.connect(gesture.node, gesture.anchor, this.pointOf(event));
+    } else if (gesture.kind === 'reconnect') {
+      this.reconnect({ ...gesture, point: this.pointOf(event) });
     }
   }
 
@@ -594,6 +638,8 @@ export class FlowEditor implements OnInit, AfterViewInit, OnDestroy {
     const gesture = this.release(event);
     if (this.moved && (gesture?.kind === 'move' || gesture?.kind === 'resize')) {
       this.commit();
+    } else if (gesture?.kind === 'reconnect') {
+      this.updateArrowViews();
     }
   }
 
@@ -619,6 +665,8 @@ export class FlowEditor implements OnInit, AfterViewInit, OnDestroy {
       key = gesture.node.id;
     } else if (gesture.kind === 'select') {
       key = gesture.id;
+    } else if (gesture.kind === 'reconnect') {
+      key = gesture.arrow.id;
     } else if (gesture.kind !== 'pan') {
       return;
     }
@@ -650,6 +698,20 @@ export class FlowEditor implements OnInit, AfterViewInit, OnDestroy {
       this.selection = { type: 'arrow', id: arrow.id };
       this.commit();
     });
+  }
+
+  private dropEnds({ arrow, end, point }: Reconnection) {
+    return getDropEnds(this.canvas, arrow, end, point, DROP_MARGIN / this.view.scale);
+  }
+
+  // Outside the nodes, the arrow goes back to where it was
+  private reconnect(reconnection: Reconnection) {
+    const ends = this.dropEnds(reconnection);
+    if (ends) {
+      setArrowEnds(this.canvas, reconnection.arrow, ends);
+    }
+    this.updateArrowViews();
+    this.commit();
   }
 
   // The arrow that is being drawn
@@ -691,8 +753,9 @@ export class FlowEditor implements OnInit, AfterViewInit, OnDestroy {
       event.preventDefault();
       this.removeSelection();
     } else if (key === 'escape') {
-      if (this.gesture?.kind === 'connect') {
+      if (this.gesture?.kind === 'connect' || this.gesture?.kind === 'reconnect') {
         this.gesture = null;
+        this.updateArrowViews();
       } else if (!this.gesture) {
         this.selection = null;
       }

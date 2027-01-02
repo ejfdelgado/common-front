@@ -16,30 +16,8 @@
     <app-composite-condition-editor [(ngModel)]="value.conditions" [json]="data.json"></app-composite-condition-editor>
     <span class="hint">Sin condición, se sigue siempre</span>
   </div>
-
-  <div class="sides">
-    <label class="field">
-      <span class="field_label">Sale por</span>
-      <select class="select" [(ngModel)]="value.originAnchor">
-        @for (side of sides; track side.value) {
-        <option [value]="side.value">{{ side.label }}</option>
-        }
-      </select>
-    </label>
-    <label class="field">
-      <span class="field_label">Entra por</span>
-      <select class="select" [(ngModel)]="value.destinationAnchor">
-        @for (side of sides; track side.value) {
-        <option [value]="side.value">{{ side.label }}</option>
-        }
-      </select>
-    </label>
-  </div>
-  @if (!isValid()) {
-  <div class="error">Una flecha al mismo nodo debe entrar por otro lado</div>
-  }
 </mat-dialog-content>
 <mat-dialog-actions>
   <button mat-button (click)="close()"><mat-icon>close</mat-icon>Cancelar</button>
-  <button mat-flat-button (click)="accept()" [disabled]="!isValid()"><mat-icon>check</mat-icon>Aceptar</button>
+  <button mat-flat-button (click)="accept()"><mat-icon>check</mat-icon>Aceptar</button>
 </mat-dialog-actions>

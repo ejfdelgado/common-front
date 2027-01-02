@@ -1,13 +1,13 @@
-<div class="viewport" #viewport [class.panning]="gesture?.kind === 'pan'" (pointerdown)="onBackgroundDown($event)"
-  (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)" (pointercancel)="onPointerCancel($event)"
-  (wheel)="onWheel($event)" [style.background-position]="view.x + 'px ' + view.y + 'px'"
+<div class="viewport" #viewport [class.grabbing]="gesture?.kind === 'pan' || gesture?.kind === 'reconnect'"
+  (pointerdown)="onBackgroundDown($event)" (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerCancel($event)" (wheel)="onWheel($event)" [style.background-position]="view.x + 'px ' + view.y + 'px'"
   [style.background-size]="20 * view.scale + 'px ' + 20 * view.scale + 'px'">
 
   <div class="layer" [style.transform]="'translate(' + view.x + 'px, ' + view.y + 'px) scale(' + view.scale + ')'"
     [style.--inverse]="1 / view.scale">
     <svg class="arrows" width="1" height="1">
       <defs>
-        @for (kind of ['onSuccess', 'onError', 'selected']; track kind) {
+        @for (kind of ['onSuccess', 'onError', 'selected', 'hover']; track kind) {
         <marker [attr.id]="'flow_head_' + kind" [attr.class]="kind" viewBox="0 0 10 10" refX="9" refY="5"
           markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z"></path>
@@ -21,6 +21,10 @@
         <path class="line" [attr.d]="item.d"
           [attr.marker-end]="'url(#flow_head_' + (chosen ? 'selected' : item.arrow.kind) + ')'"></path>
         <path class="hit" [attr.d]="item.d"></path>
+        @for (end of arrowEnds; track end) {
+        <circle class="hit_end" r="16" [attr.cx]="item.ends[end].x" [attr.cy]="item.ends[end].y"
+          (pointerdown)="onArrowEndDown($event, item.arrow, end)"></circle>
+        }
       </g>
       }
       @if (previewPath(); as path) {
@@ -74,9 +78,15 @@
     }
     }
     @if (selectedArrow(); as item) {
+    @if (gesture?.kind !== 'reconnect') {
     <div class="actions over_arrow" [style.left.px]="item.label.x" [style.top.px]="item.label.y">
       <ng-container [ngTemplateOutlet]="actions"></ng-container>
     </div>
+    }
+    @for (end of arrowEnds; track end) {
+    <div class="anchor arrow_end" [style.left.px]="item.ends[end].x" [style.top.px]="item.ends[end].y"
+      title="Arrastra para cambiar el lado o el nodo" (pointerdown)="onArrowEndDown($event, item.arrow, end)"></div>
+    }
     }
   </div>
 

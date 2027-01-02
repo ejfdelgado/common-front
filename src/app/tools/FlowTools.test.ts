@@ -6,7 +6,9 @@ import {
   getArrowPaths,
   getBounds,
   getDesign,
+  getDropEnds,
   getDropSide,
+  getEndPoints,
   getKnownVariables,
   getNodeAt,
   isVariablePath,
@@ -14,6 +16,7 @@ import {
   loadDesign,
   newNodeName,
   problemToText,
+  setArrowEnds,
 } from './FlowTools';
 
 let failures = 0;
@@ -135,6 +138,34 @@ async function main() {
   const a = canvas.getNode('a')!;
   check('closest side', getDropSide(a, { x: 190, y: 50 }).side, 'right');
   check('another side', getDropSide(a, { x: 190, y: 50 }, 'right').side !== 'right', true);
+
+  // Move the ends of an arrow
+  canvas = await sample();
+  await canvas.addNode({ type: '', id: 'c', name: 'C', x: 400, y: 300, width: 200, height: 100 });
+  const ab = canvas.getArrow('ab')!;
+  ab.kind = 'onError';
+  const ends = { originNodeId: 'a', originAnchor: 'right', destinationNodeId: 'b', destinationAnchor: 'left' };
+  check('to another side', getDropEnds(canvas, ab, 'destination', { x: 500, y: 60 }), { ...ends, destinationAnchor: 'top' });
+  check('to another node', getDropEnds(canvas, ab, 'destination', { x: 410, y: 350 }), { ...ends, destinationNodeId: 'c' });
+  check('the origin', getDropEnds(canvas, ab, 'origin', { x: 500, y: 390 }), { ...ends, originNodeId: 'c', originAnchor: 'bottom' });
+  check('no node to drop it', getDropEnds(canvas, ab, 'destination', { x: 500, y: 250 }), null);
+  check('close to a node', getDropEnds(canvas, ab, 'destination', { x: 500, y: 290 }, 20), { ...ends, destinationNodeId: 'c', destinationAnchor: 'top' });
+  check('inside is better than close', getDropEnds(canvas, ab, 'destination', { x: 410, y: 149 }, 200)?.destinationNodeId, 'b');
+  check('a loop has two sides', getDropEnds(canvas, ab, 'destination', { x: 199, y: 50 })?.destinationAnchor !== 'right', true);
+  check('a loop has two sides, from the origin', getDropEnds(canvas, ab, 'origin', { x: 401, y: 100 })?.originAnchor !== 'left', true);
+
+  const moved = { ...ends, destinationNodeId: 'c', destinationAnchor: 'top' } as const;
+  const preview = getArrowPaths(canvas, [{ id: 'ab', ...moved } as any]).get('ab');
+  setArrowEnds(canvas, ab, moved as any);
+  check('drawn as it was shown', getArrowPaths(canvas).get('ab'), preview);
+  const points = getEndPoints(canvas, ab);
+  check('end points', [points?.origin.x, points?.origin.y, points?.destination.x, points?.destination.y], [200, 50, 500, 300]);
+  check('only the ends change', canvas.getArrow('ab')!.getJson(), { ...ab.getJson(), id: 'ab', kind: 'onError', ...moved });
+  check('same problems after loading it', canvas.validate(), (await reload(canvas)).validate());
+  await canvas.removeNode('b');
+  check('it is no longer of the old node', canvas.arrows.map(({ id }) => id), ['loop', 'ab']);
+  await canvas.removeNode('c');
+  check('it is of the new node', canvas.arrows.map(({ id }) => id), ['loop']);
 
   console.log(failures ? `${failures} failed` : 'All passed');
   process.exitCode = failures ? 1 : 0;
