@@ -16,7 +16,7 @@
       </defs>
       @for (item of arrowViews; track item.arrow.id) {
       @let chosen = isSelected('arrow', item.arrow.id);
-      <g [attr.class]="'arrow ' + item.arrow.kind" [class.selected]="chosen"
+      <g [class]="'arrow ' + item.arrow.kind" [class.selected]="chosen"
         (pointerdown)="onArrowDown($event, item.arrow)">
         <path class="line" [attr.d]="item.d"
           [attr.marker-end]="'url(#flow_head_' + (chosen ? 'selected' : item.arrow.kind) + ')'"></path>
